@@ -1,0 +1,237 @@
+# decisions.log — Book 2 rulings (no prose quotes, committable)
+
+Format: `sectNNN | topic | ruling | reason`
+Example: `sect045 | evade | Evade takes effect after 2 rounds per section text | explicit`
+
+(Rulings appended during P2/P3 porting.)
+
+book02 | scaffold | toolkit.ink copied from book01 P8 verbatim except header book01->book02; crt.ink identical; ingest/draft repathed 01fftd->02fotw | reuse investigation Nov 20
+book02 | ingest_signals | Extended SIGNALS with sommerswerd/seal/ship/gamble/shop for economy+quest triage | Book 2 denser economy
+book02 | rnt-modifier | Draft supports +N RNT totals: unconditional (roll_rnt()+N) and conditional ({has_disc(D)} roll+N); partition asserted 0-(9+N) | sect12 (+2 SixthSense, 7-11) + sect116 (+5) new vs Book1 0-9
+book02 | rnt-mix | Discipline-bypass choice emitted before RNT branch when mixed in one RNT section | sect122 1-gated+2-RNT pattern
+book02 | rnt-gameloop | RNT prompt with non-RNT choices falls through to generic choices + TODO(hand-rnt) for enrich loop | sect238 Cartwheel bet loop (stake/win/40-cap), sect308 Portholes similar single
+book02 | rnt-nway | Generic N-way RNT branch emit (2-way shape + N-loop match Book1 2/3-way exactly) | sect300 5-way 0-1/2-3/4-5/6-7/8-9
+book02 | rnt-singles | Single-choice RNT (gold calc) drafts as roll+divert+TODOs, enrich adds calc | sect21 (x3, 0=10, pay1), sect57 (loss, 0=10), sect116 (+5 win, pay1), sect308
+book02 | signpost | div.signpost flavor dropped in draft (14 files, incl sect111); parser captures p/h3 only | revisit in enrich if flavor wanted; no link impact
+book02 | draft-p1 | draft_book02.py full run: 350 knots, 590 diverts, 144 TODOs, 16 long-knots, cover 480x800 from EPUB, inklecate exit 0 (462KB draft.json) | baseline before enrich
+book02 | sommerswerd-item | SpecialGear += MagicSpear, Sommerswerd (weapon-like Special, no slot cost) | footnote type + 059/106 gates
+book02 | sommerswerd-double | VAR double_eloss honored by combat/capped/drain (x2 if 0<eloss<999), cleared all exits, reset new_character | undead 5/17/30/66/128/237 + knockout 306
+book02 | sommerswerd-cs | bonus_sommerswerd +8 in effective_cs; WS Sword/Broadsword +2 with sword; unarmed 0 with sword | rule +10=+8+2; dormant until P4 acquire 79/123
+book02 | combat-drain | combat_drain(...,drain) = combat + drain/round unless Mindshield after CRT before win/dead | 106/332 -2/round incl killing round, mutual kill=dead
+book02 | cart-vars | VAR got_238_token + cart_won (global 40 profit cap), reset new_character | 238 once-token + farm-prevent 186<->238
+sect005 | undead-double | eloss x2, immune_mb=1, win->166 no-evade | CS22/END20
+sect007 | r1-bonus | R1 +2 manual + residual END combat, immune_mb=1, win->33 | 283 precedent, phase-2 rounds restart
+sect017 | pre-cost+double | -5 END pre-combat + death check, eloss x2, immune_mb=1, win->166 | explicit wound + undead CS22/END30
+sect021 | rnt-gold | face 0=10 win face*3 3-30 then -1 room ->314; Dagger to P4 | explicit formula, belt 50
+sect030 | undead-double | eloss x2, immune_mb=1, win->258 | CS13/END16
+sect057 | rnt-loss | loss 0=10 1-10 clamped to held ->282 | explicit + floor-rule
+sect059 | gate | have MagicSpear->332 else->311, immune enforced in 332 | explicit branch, pre-sword Spear-only
+sect066 | undead-double | eloss x2, immune_mb=1, win->218 | CS15/END15
+sect106 | spear-drain | pre-2 unconditional + Spear-only WS (suppress+2 if WS=Spear) + drain2 via combat_drain, add MagicSpear on win ->320 | auto-wield, MB-immune, no evade
+sect110 | temp-fp | -4 iff weapons==0 FP (toolkit auto), allow=1 floor=0 evaded->65 win->331 | explicit
+sect116 | rnt-mod-gold | keep roll+5 win5-14 then -1 ->314, 0=5 no 0=10 | draft-verified
+sect128 | undead-double | eloss x2, immune_mb=0 MB-vulnerable, win->237 | CS13/END19, TODO-less
+sect131 | bare-chain | -4 unconditional bare 3 foes manual+suppress (WS off no -8), re-assert after autoclear, evade-safe, 121/301 | Leader15/23 Thief13/21 Thief13/20
+sect157 | temp-fp | same as 110 FP, allow=1 floor=0 evaded->65 win->331 | explicit
+sect218 | evade-deferred | pre-combat 43 fight / 105 evade, no combat() | explicit
+sect237 | undead-double | eloss x2, immune_mb=1, win->309 | CS23/END30
+sect238 | cartwheel | net +8x exact +5x circular-adj else -stake; stepper 1..gold + 0-9 button-only; profit truncated to cart_won 40 global; token +1 once; weapons retained no-code | cap+farm-prevent; ->169 broke / ->186 leave
+sect254 | evade-deferred | pre-combat 344 SixthSense / 69 fight / 183 evade, no combat() | explicit
+sect268 | evade | allow=1 floor=2 evaded->125 win->333, as-one no cap | CS16/END25
+sect270 | r1-bonus | mirror 007, immune_mb=1, win->33 | explicit
+sect271 | evade-deferred | pre-combat 151 Camouflage / 157 fight / 65 evade, no combat() | explicit
+sect298 | bare-chain | same as 131 open-handed, 121/301 | explicit
+sect306 | knockout-double | eloss x2 non-undead, win->35, keep 1-link-other for P3 | explicit knockout
+sect308 | portholes | 2d10x3 0-18 double-0 auto; self-high +6 any-foe-higher -3 tie-push 0; gold<3 forced ->197; self-portholes beats foe | tie+precedence ruling
+sect332 | spear-drain | Spear-only WS wrapper (inferred from 059/106) + drain2, allow=1 floor=0 evaded->183 win->92 | single-entry from 059, 332 silent on WS
+sect344 | immunity-flavor | no combat call, TODO removed, ->183 | no stat block
+sect348 | evade | same as 268 allow=1 floor=2 evaded->125 win->333 no cap | explicit
+book02 | enrich-p2 | 27 sects (25 TODO + 128/306 doubling), TODO 144->109, inklecate 0 errors 489KB, BFS 350/350, fuzz 347/350 0 softlocks, RNT 29 incl 5-way 300 | P2 done Nov 20
+book02 | ticket-special | Ticket moved PackGear->SpecialGear (theft/swap branches removed); gates on special ? Ticket | sect10 Special Item explicit, retained 346, never consumed
+sect010 | fare-deduct | -20 at entry single-inbound from 136 same-txn, Ticket acquire to P4 | explicit fare, gate gold>=20 at 136
+sect027 | restore | +2 END capped at max ->312 | explicit refresh
+sect039 | gate | have Ticket->346 else->156, room-cost flavor to P4 FP | explicit ticket check, Ticket retained
+sect070 | gate | have Pendant->219 else->44 | explicit antivenom branch
+sect136 | fare-gate | gold>=20 ->10 else->238, deduct at 10 | explicit fare 20
+sect144 | single-defer | divert 349 verified, +2 Meals + steal-all-gold to P4 | explicit feast+theft
+sect195 | toll-gate | gold>=1 ->249 via pay195 stitch -1 else->50 (249 multi-inbound 6x) | explicit toll 1, deduct-at-choice
+sect273 | flavor-single | Lower weapon ->160 verified, no state | explicit
+sect306 | win-single | win->35 verified (knockout P2 kept) | explicit knockout, TODO-less after
+sect328 | gate | have Pendant->113 + Tracking->204 + 73/267 open (ever-given=have, never lost) | explicit + Book1 349 carryover
+sect329 | single-defer | divert 197 verified, +10 pouch to P4 | explicit winnings
+book02 | enrich-p3 | 11 knots (10 sects + 10 deduct), TODO 109->97 (nav5+1link5+gold2 cleared), inklecate 0 errors 500KB, BFS 350/350, fuzz 343/350 0 softlocks, RNT 29/29, digits9 mechanics, untodoed 242FP/338P4 | P3 done Nov 20
+book02 | seal-new | Seal as new SpecialGear + start-kit grant (Ring left unused) | 289 footnote implies start-with; 194 strips, 231 re-acquires, 165 sells, 196 hands off
+sect194 | strip-strict | strict main text (gold/pack/weapons/specials incl Seal/Map/Pendant, worn END-max reversed); CE Seal-only variant logged not coded | explicit all-stolen; Ticket/Sommerswerd unholdable here (10/79/123 never reach 194)
+sect231 | seal-reacquire | +5GC +Dagger +Seal auto at entry (single-in 104) | explicit recovery list
+sect289 | seal-gate | {special ? Seal} on ->165 else ->186 only (footnote continuity) | 289 always post-194, Seal iff 231 visited
+sect165 | seal-sale | +40 -Seal at entry (single-in 289) | offer in 289, handoff in 165
+sect196 | seal-handoff | erase no-op-safe (sold-Seal path reaches 196) | explicit erase; no footnote for sold case
+sect040 | restore-potion | full END restore + LaumspurPotion(+5 new item, HealingPotion mirrors +4) | explicit restore + single +5 potion
+sect103 | laumspur-dose | add_laumspur(1) (footnote matches engine meal/+3 semantics) | explicit 1-meal herb + footnote
+sect262 | loot-failsafe | +6/Sword/Mace/Qstaff/Meal/OrangePotion, Meal+Potion fail-safe if no pack; OrangePotion tracked, effect unstated | explicit list + footnote backpack-block
+book02 | shortsword-map | Short Sword -> Sword (Armory has no ShortSword) | 124/235/301 + book01 P6 precedent
+sect346 | meal-room | meal: own? eat : pay1 : starve-3 (Hunting off); room gate gold>=1 ->280 (deduct at 280 entry, single-in) else ->205 | explicit 1+1 crowns, ticket returned
+sect321 | possess-noconsume | meals==0 ? -2 END, no decrement; wager ->12 ungated (loss floors 0 in 58) | no erase instruction; stake covered by floor
+sect093 | donate-p5 | v1 donate 0 no-op (P5: amount stepper) | variable amount, single divert
+sect091 | pick2-p5 | v1 Backpack+Dagger (P5: 2-pick cargo UI w/ backpack-dependency) | pick-any-2 + must-take-Backpack rule
+sect055 | shop-p5 | v1 skip buy (P5: 12GC Broadsword offer, either exit) | purchase orthogonal to exits
+sect181 | shop-p5 | v1 skip (P5: multi-buy 8-price UI; FurBlanket untracked flavor) | price list, no auto form
+sect266 | shop-p5 | v1 skip (P5: buy/sell-1 9-weapon UI) | buy list + sell price-1
+sect327 | papers-autobuy | v1 auto-buy min(gold,6) + got_327_papers flag (P5: buy/decline); papers untracked per footnote | price 6-or-all-incl-0, prevents endless wandering
+sect342 | toll-split | gate {>=1} ->72 (deduct -1 +heal1 at 72 entry, single-in) + stitch {>=2} ->56; ->226 free | single ale charge across 342/72
+sect056 | room-3way | deduct-at-choice stitches from 72/226/342 (56 multi-inbound) | 2GC room ×3 sources
+sect117 | fares | stitches 3->37 / 1->148, ->292 free (37/148 multi-inbound) | explicit 3/1/0 fares
+sect233 | fares-missed | same stitches as 117 (draft emitted no TODO; short-form Crowns) | identical 3/1/0 fares
+sect168 | room-stitch | gate {>=1} + stitch -1 ->314 (multi-inbound), ->25 free | explicit 1GC room
+sect075 | pass-gate | gate {>=10} ->142 (deduct+Pass at 142 entry, single-in), ->318 free | explicit 10GC fee
+sect217 | info-gate | gate {>=1} ->199 (deduct at 199 entry, single-in), ->143 free | explicit 1GC info
+sect339 | toll-stitch | gate {>=1} + stitch -1 ->249 (multi-inbound), ->50 free | explicit 1GC toll
+sect314 | meal-branch | require_meal(0) at 178 entry (single-in; Hunting served by ->290 branch) | pack-Meal-or--3 on ->178 only
+sect338 | crash-erase | -2 entry + erase MagicSpear via stitch on ->349 (multi-inbound); ->269 keeps | explicit crash + leave-it choice
+sect337 | storm-strip | lose weapons/pack/meals/doses, keep gold/pack-flag/specials; -3 at 171 entry (single-in) | explicit keep/lose lists
+sect144 | theft | gold=0 + 2 meals gift | explicit steal-all + gift
+sect031 | physician-pack | +6 capped + has_backpack=1 (footnote grant; draft missed both) | explicit restore + no-pack footnote
+sect108 | accident | -2 entry (draft missed) | explicit stun loss
+sect041 | sleep-branch | +1 capped via stitch on ->194 branch (multi-inbound) | explicit sleep restore
+sect154 | supper | -2 direct + dead-guard (draft missed; wager in 308 P2) | explicit poor-meal loss, no pack-meal
+sect058 | wager-loss | -10 entry (single-in 12, floor covers poor) | explicit handover
+sect012 | wager-fp | no txn (settles 58/329/167) | RNT branches carry txns
+sect021 | dagger-v1 | auto Dagger v1 (P5: take/skip; P2 gold done) | optional take
+sect187 | loot-firstfit | v1 +6 +Spear+Sword first-fit cap2 (P5: choice UI) | 4 weapons overflow
+sect076 | bundle-v1 | auto +2GC +Dagger v1 (P5: take/skip; TODO miscat gold) | single take-or-skip
+sect124 | loot-v1 | auto +42 +Sword+Dagger v1 (P5: offer) | optional take-all
+sect301 | loot-v1 | auto +3 +Dagger+Sword v1 (3x Dagger LIST=1; P5: offer) | optional take-all
+sect331 | loot-v1 | auto +3 +Sword+Dagger v1 (P5: offer) | optional take-all
+sect132 | spear-v1 | auto Spear v1 (P5: offer) | optional take
+sect235 | sword-v1 | auto Sword v1 (P5: offer) | Short Sword on hook
+sect260 | sword-v1 | auto Sword v1 (P5: offer) | optional take
+sect139 | meals2 | +2 stored (free eat-fill no END stated -> no-op) | explicit store, no END value
+sect228 | meals2 | +2 stored (free fruit no-op, no require_meal) | no -3 clause
+sect284 | meal-transient | require_meal(0); take/return explicit no-op; Seal shown assumed | explicit no-adjust + must-eat
+sect150 | meal-w1 | require_meal(1) (Hunting explicit, Durenor Forest edge) | explicit Hunting-allowed
+book02 | meal-w0 | w0 urban/coach/inn: 32/37/127/148/284 (no Hunting text) | standard must-eat
+sect123 | sw-missed | +Sommerswerd (draft missed acquire; 79 had TODO) | sheathe-the-Sommerswerd beat
+sect196 | sw-divert | SixthSense ->79/123 drafted, kept | P4 only erases Seal
+sect060 | surprise-p6 | free-rounds (no END r1-2) NOT coded -> P6 combat review | engine has no free-round param
+sect062 | redpass-p5 | no gate on Pass/papers -> P5 verify 62/318 wiring | 263 Pass + 327 papers feed it
+sect284 | seal-assumed | no-Seal path to 284 exists (avoids 231); narrative assumes held, no gate | single divert, P6 narrative review
+book02 | enrich-p4 | 89 knots (78 TODO + 11 untodoed), TODO 97->0, P5-deferred 16, inklecate 0 errors 512KB, BFS 350/350, fuzz 338/350 0 softlocks, RNT 29/29, digits4 mechanics | P4 done Nov 20
+book02 | p5-gold-auto | loot gold stays auto-take (cap 50, no reason to refuse); weapons/pack via offer UI | 76/124/187/301/331 bundles
+sect055 | shop-buy1 | offer_buy_weapon(Broadsword,12) before exits (either exit) | single-price offer + Skip
+sect181 | shop-multibuy | loop 5 weapons + Backpack@1 + Leave; Short Sword line merged to Sword@4; FurBlanket unoffered (untracked flavor) | price list, prose list dropped so UI carries prices
+sect266 | shop-buysell | loop buy 8 weapons + sell 8 @price-1 + Leave; Short Sword merged Sword@4/3; sells gated gold<50 | buy list + sell price-1; cap-guard prevents pointless sale at 50
+sect091 | pick2-cargo | 2-pick loop: Staff/Dagger weapons, Rope/Meal Backpack-gated, Backpack flag, Blanket untracked, Done escape; Leave in offer does not consume pick (state-checked) | pick-any-2 + must-take-Backpack rule; Done = minor leniency vs must-take-2
+sect093 | donate-stepper | loop Give 1/5 + Done, any amount, shows gave/pouch | variable amount, single divert
+sect103 | herb-branches | backpack? offer_laumspur_pickup(1) : Eat-now +3 capped / Leave | no-pack footnote; eat-now direct (no pack Herbs for eat_laumspur)
+sect327 | papers-choice | Buy 6 / Take-for-all incl 0 / Decline, converge to exits | price 6-or-all; Decline blocks 62->126
+sect062 | redpass-gates | Seal->263, papers->126 (forgery trap death), 318 always open | explicit have/show wording; 126 single-inbound from 62
+book02 | p5-toolkit | +offer_buy_weapon/offer_buy_backpack (gold-gated, swap UI, Skip free); P9 print backport 46x (weapon 9/pack 19/herbs 18) | shop support + silent-pickup fix parity with book01 P9
+book02 | enrich-p5 | 17 knots (16 deferred + 62 gates), deferrals 16->0, inklecate 0 errors 540KB, BFS 350/350, fuzz 343/350 0 softlocks, RNT 22 branch + 7 amount/combat/loop by design, digits4 known | P5 done Nov 20
+book02 | toolkit-p6 | +combat_surprise(free)/offer_laumspur_potion/pickup offers + Laumspur/Orange remove/swap | 60 free-2, 40/15/302 potions, swap soft-lock prevent
+book02 | healing-value | HealingPotion stays +4 global (equip + start-kit); 15/302 +3 sources get +1 buff | equip/start majority +4, no errata, avoid per-source churn
+sect015 | loot-offer | gold12 auto + pack auto-if-missing + Broadsword/Mace/Qstaff + meals3 + HealingPotion1 via offers ->244 | list + take-choice, single-in 80
+sect302 | loot-offer | same as 15 (Mace/Broadsword/Qstaff order) ->244 | list + take-whatever, single-in win 162
+sect283 | shop-loop | buy Sword4/Dagger2/Broadsword6/Spear5 + Meal2 + Backpack1 + Leave; Rings/Blankets flavor-skip | price list, single-in 173, single-out 245
+sect052 | gate | have MagicSpear->338 else->234, no free choice | explicit branch, mirror 59 (338 crash/234 death)
+sect069 | mindshield | lose2 iff !Mindshield, else no loss | explicit conditional
+sect160 | gate | Weaponskill choice gated has_disc + weapons>0, 348 fallback open | explicit carrying-Weapon requirement
+sect299 | spear-give | !have->118, have: Give (erase)->118 vs Keep->102; bread/meat FP no END | explicit give-or-none vs keep
+sect307 | seal-gate | Seal->140 only, bribe->57 (floors) + fight->282 open | explicit if-still-have
+sect060 | surprise | free-2 via combat_surprise (ignore all LW losses incl K R1-2), win->76 | explicit do-not-deduct
+sect276 | contest | Mindblast pre-gate->14, else save+combat+restore, win->305/lose->192, no healing/death | explicit non-lethal + restore + pre-gate
+sect095 | gate-or | Healing OR healing_potion>0 OR laumspur_potion>0 OR laumspur>0 ->239, attack->28 open, no consume | explicit OR, 239 Camouflage/attack no cost
+sect262 | loot-offer | gold6 auto + Sword/Mace/Qstaff + meals1 + OrangePotion via offers (swap UI) | take-any, 3-weapon overflow fix (P4 v1 lost 3rd)
+sect274 | loot-offer | gold6 auto + Sword/Mace via offers | take-what-you-wish, overflow fix
+sect040 | potion-offer | restore + offer_laumspur_potion_pickup(1) (was auto) | swap UI when full, +5 after-combat
+sect284 | seal-leniency | no gate, single ->9, comment only (no-Seal path via 349 exists) | narrative assumes held, gating would softlock
+book02 | meal-after | offer_laumspur after require_meal 7 knots (32/37/127/148/150/178/284) | Book01 P5 parity, Herbs use
+book02 | healing-post | win-only Healing+Laumspur offers after end1, 30 knots (excl 276 restore), match combat/capped/drain/surprise | Book01 P6 parity extended, no evaded/timeout/dead fire
+book02 | potion-skip | pre-combat offer_potion skipped (0 targets, no Alether in Book2) | zero Potion sources, toolkit Potion dead code
+book02 | enrich-p6 | 15 explicit +7 meal +30 heal, TODO 0, 0 errors 571KB, BFS 350/350, fuzz 318/350 0 softlocks (pay-stitch/gold-fail/rare, BFS proves), RNT 29/29, digits4 known, 276 heal-missing intentional | P6 done Nov 20
+book02 | toolkit-p7 | +Sword-WS guard (non-sword WS + sword = +8 not +10)/WhitePass+RedPass split/take_gold+take_special/vordak 19 prints/drink dead-guards/surprise clamp/last_* reset | review audit Nov 20 (P0 parity + rules)
+book02 | pass-split | SpecialGear Pass -> WhitePass (142) + RedPass (263); 194 strip + 337 keep safe (special=()/keep-all) | 246 White/Red/no-pass forced branch, wrong-color + no-pass bypass fix
+sect036 | laumspur-partition | 3-gated: {laumspur>0}->145 + {Healing}->210 + {neither}->275 (no ungated) | explicit if-have/if-have/if-neither, herb-less dodge fix
+sect145 | laumspur-consume | -1 dose + Herbs flag clear at 0, keep -5, no END restore | explicit consume + purge-no-restore parenthetical
+sect290 | footnote-meal | require_meal(0) + offer_laumspur at entry (single-in 314) | footnote must-eat-another-or--3, Hunting-branch free-lunch fix
+sect134 | spear-forced | {MagicSpear}->38 else->304, no free choice (mirror 59/52) | explicit if-have/if-not, bluff-survival inverted fix
+sect232 | seal-gate | {Seal} on ->223 only (SixthSense/merchant/bribe unchanged) | explicit if-still-have-it, bluff fix
+sect246 | pass-forced | {RedPass}->202 else {WhitePass}->170 else->327 (Red first, both-held = Red) | explicit White/Red/none; 170 reject->327, 202 accept->31
+sect142 | white-grant | add_special(WhitePass) (was Pass) | color split
+sect263 | red-grant | add_special(RedPass) (was Pass) | color split
+book02 | undead-sword-gate | double_eloss iff {Sommerswerd} on 5/17/30/66/128/237; 306 knockout unconditional (non-Sword double) | Sword power vs undead; Swordless = no double (rules-correct, text-assumes-Sword is book continuity)
+sect346 | meal-after | offer_laumspur after custom resolve (was require_meal-only pass miss) | P6 parity, Herbs use
+sect238 | cart-actual | cart_won += actual pouch delta (before/after snapshot), not theoretical gain | 50-cap divergence fix (display Won/40 = real profit)
+book02 | rnt-29 | 29 = 27 branch signals + R1-manual 7/270; P5 22 branch + 7 amount/loop | reconciliation (audit doc gap)
+book02 | digits-def | digits4/digits9 = QA label-digit check (section-number leaks); mechanics numbers (CS/END/gold/RNT) allowed | P7 regex tightened to Turn-to/Section only, 314/337/342/346 FP cleared
+book02 | mech-regex | MECH_CODE_RE += add_meals_partial/add_special + drain/surprise; JSON glob draft*.json | P7 QA: 39/242 FP remain (room-price-in-346 + lore), 79/139/228 cleared
+book02 | enrich-p7 | 16 explicit (36/145/290/134/232/246/142/263/5/17/30/66/128/237/346/238), TODO 0, 0 errors 575KB, BFS 350/350, fuzz 316/350 0 softlocks (pay-stitch/rare, BFS proves), RNT 29/29, digits FP 0, 306 untouched | P7 done Nov 20
+book02 | defer-p8 | Veteran/New wizard + Pendant carryover + death-cluster warnings (39/346/117/233/52/134) + qa_fuzz pay-stitch/238-bust/directed + Monte Carlo + 350 split + signpost flavor | P7 scope: HIGH/Medium rules + parity; deaths explicit not softlocks, harness gaps BFS-proven
+book02 | bold-reprint-p8 | format_choice [Label] **Label** (book01 P10 parity) draft + 276/36; regex gates agnostic, UI silent | consistent echo, JSON 538KB (bracket smaller, book01 399KB precedent)
+book02 | enrich-p8 | rerun draft+p2..p7, TODO 0, 0 errors 538KB, BFS 350/350, fuzz 317/350 0 softlocks, RNT 29/29, viol_* [], MECH [39/242] FP | P8 done Nov 21
+book02 | defer-p9 | Veteran/New wizard + Pendant carryover + death warnings + fuzz pay-stitch/Monte Carlo + 350 split + signpost (was defer-p8) | P8 scope: bold only
+book02 | toolkit-p9 | +Sommerswerd-suppress/take_meals/take_special-dup/offer-dead-guards/kit-Seal/capped-indent | review round 2 Nov 21 (P1-1/P1-2/P2-1/P2-2 audit)
+sect240 | heal-restore | full if Healing else half lost via INT(lost/2), prints END | explicit restore/half, multi-in x10 entry-safe
+book02 | take-migrate-p9 | 38 gold +6 special auto -> take_* tunnels; skip 93/266/283/308/327 (prints/pouch) + 238 loop (Spin prints, token migrates) | silent-pickup fix (book01 P9 parity)
+sect086 | loot-offer | take_gold(3) + offer_weapon(Mace) (was auto silent) | feedback + overflow-safe
+sect231 | loot-offer | take_gold(5) + offer_weapon(Dagger) + take_special(Seal) (was auto) | feedback + overflow-safe
+sect165 | sale-feedback | take_gold(40) + Sold print, Seal erase kept | silent sale fix
+sect139 | meals-feedback | take_meals(2) (was add_meals_partial silent) | partial-aware feedback
+sect144 | meals-feedback | take_meals(2), theft gold=0 kept silent (prose covers) | gift feedback, theft stays auto (book01 P5 precedent)
+sect228 | meals-feedback | take_meals(2) (was silent) | feedback
+sect338 | drop-feedback | Dropped print after MagicSpear erase in drop338 stitch | explicit erase feedback
+sect350 | continue-split | Continue stitch after P2 (23.8+22.6, preserves END, 0 sect edges) | victory 46.4 wrapped e-ink paging
+book02 | draft-guard-p9 | wipe-guard checks P5-DONE+P7+P9 (was P5/P6, missed P7) + msg p2..p9 | silent-wipe brittle fix
+book02 | qa-full-p9 | MECH_CODE_RE += special ?/take_ + MECH_KW += restor/regain + NODIGIT scan + readability per-page split | 39 FP cleared, 242 FP remains (lore, toolkit global), 240-class caught, 350 0 viol
+book02 | qa-fuzz-p9 | stitch-resolve pay/cart/shop + extra-div bust + deterministic seeds + drain/surprise + stale 231/339 cleanup | 89.4%->98.9% (N200, 4 rare) ->100% (N500), RNT walk 25/29->28/29 (151 rare, unit 29/29)
+book02 | cover-fit-p9 | 600x800 EPUB -> 480x800 cover-fit + contrast (PIL, was raw copy) | eenky downscale-only + FW no-scale crop risk
+book02 | enrich-p9 | 240/86/231/165/139/144/228/338/350 + 38+6 migrate + toolkit/QA/cover, TODO 0, 0 errors 529KB, BFS 350/350, fuzz 346/350 0 softlocks (N200, 4 rare; N500 100%), RNT 29/29, viol_* [], MECH [242] FP, NODIGIT 0 | P9 done Nov 21
+book02 | defer-p10 | Veteran/New wizard + Pendant carryover + death warnings + Monte Carlo + signpost (was defer-p9 minus fuzz/350/cover done) | P9 scope: review round 2 fixes; deaths explicit not softlocks
+book02 | toolkit-p10 | +veteran_mode/undo6/can_undo6/learn-undo-6th + new_character->choose_path dispatcher + veteran_character wizard (CS10-19/END20-29/Gold0-50/Meals0-8, 6 discs, WS picker, 2 weapons toggle paged, Pendant/Helmet/Chainmail toggles, Backpack) + New forces Pendant absent, both Seal present | 2591 lines, idempotent skip, 0 draft churn
+book02 | vet-ranges | CS 10-19, ENDmax 20-29, Gold 0-50, Meals 0-8, weapons up to 2 (toggle paged 4+4+Done), END stepper final (Helmet/Chainmail Special only) | manual carryover, 6-choice device limit
+book02 | pendant-p10 | New forces Pendant absent, Veteran Pendant toggle, gates 70/328 unchanged | Book1 carryover manual, no auto-import
+sect117 | death-warn | danger suffix on ->292 choice (label + marker, 85-char cap) | direct death leaf, 0 divert
+sect233 | death-warn | danger suffix on ->292 choice (label + marker, 85-char cap) | direct death leaf, 0 divert
+sect346 | death-warn | danger suffix on ->205 choice (label + marker, 85-char cap) | broke funnel, 0 divert
+sect052 | death-warn | entry notice when !MagicSpear before ->234 (text-only, 0 divert) | forced spear gate
+sect134 | death-warn | entry notice when !MagicSpear before ->304 (text-only, 0 divert) | forced spear gate
+sect039 | death-warn | entry notice when !Ticket before choices (text-only, 0 divert) | ticket funnel
+book02 | signpost-p10 | draft captures div.signpost in order (leaf, 0 sect-links, assert), 14 lines (2+8+4), 590 diverts unchanged | P1 dropped 14 incl 111, now flavor present
+book02 | draft-guard-p10 | wipe-guard +P10 marker (was P5-DONE+P7+P9) + msg p2..p10 | silent-wipe fix
+book02 | enrich-p9-fix | committed 350-split insert had literal newline (SyntaxError), fixed to escaped newline, rerun gold38/special6 | HEAD P9 unusable, fix required for P10 regen
+book02 | enrich-p10-fix | CHOICE_RE consumed newline (292/205 + next knot concat, 3 inklecate errors), fixed to space-tab class, rerun danger3/notices3 | newline-strip bug, clean regen
+book02 | enrich-p10 | toolkit-p10 + draft signpost14 + p9-fix + p10 warnings6 (117/233/346 danger + 52/134/39 notices), TODO 0, 0 errors 558KB, BFS 350/350, fuzz 346/350 0 softlocks (N200 4 rare 110/151/204/262; N500 100%), RNT 29/29 (walk N200 28/29 151 rare, N500 29/29, unit 29/29), viol_* [], MECH [242] FP, NODIGIT 0, montecarlo PASS 46/31 | P10 done Nov 21, defer-p10 resolved
+book02 | toolkit-p11 | +Shield Special + bonus_shield +2 CS in effective_cs, suppress when suppress_unarmed (bare/Spear-only), stacks WS/MB/Sword, unarmed -4 still with Shield (net -2) | Book2 Armoury Shield Special +2 when used
+book02 | new-gold+10 | RNT+10 (10-19) init + reroll, creation_bonus retired -1 | Book2 pouch RNT+10, Veteran adds to carryover
+book02 | new-baseline-p11 | weapons empty, meals 0, Backpack+Map+Seal free, Pendant absent, no Axe/bonus | Book2 Equipment replaces Book1 Axe/bonus; Backpack gap-fill (Meals/Potion need pack)
+book02 | new-pick2 | Armoury pick-2 UI paged 5+4 + More/First + Done, 9 opts (Sword/Meals2/Chainmail/Mace/Potion/Qstaff/Spear/Shield/Broadsword), Done-early leniency, Chainmail +4 END, Shield +2 CS, no-weapons warning | take-any-2 + 6-choice limit; sect091 pick2 precedent
+book02 | shortsword-merge-p11 | Short Sword merged Sword in pick-2 (9 not 10 opts) | shops 181/266 + P4 shortsword-map precedent
+book02 | vet-shield-p11 | Shield toggle after Chainmail (Yes/No/Back), Gold prompt include +10 pouch | Veteran manual superset + Shield pick-2, carryover + pouch
+book02 | p9-kit-fix-p11 | patch_kit_print skips when armoury present (Royal Armoury issue shows Seal) | P11 finish_kit replaced Axe print, P9 anchor obsolete
+book02 | draft-guard-p11 | wipe-guard +P11 marker + msg p2..p11 | silent-wipe fix
+book02 | qa-montecarlo-p11 | +shield_item +2 (bare/spear suppressed), HIGH Shield True, SHIELD table + shieldMean assert | drain shield=Mindshield kept distinct
+sect200 | spike-warn | danger suffix on ->7 Dorier + ->270 Ganon (85-char cap, 0 divert) | CS28/30 R1+2 immune pair, Monte Carlo mid 0.5/0.8% (ALLOW)
+book02 | spike-review-7/270 | mid-nosword-noshield 0.5/0.8%, Sword 81.7/80.0%, Shield +3.1% each (3.7/3.9%), HIGH Sword+Shield 100%, ALLOW retained, warnings justified | intentional assassin-guess punishment, not softlock
+book02 | enrich-p11 | toolkit-p11 + p9-fix + 200 warnings2, TODO 0, 0 errors 560KB (573440B), BFS 350/350, fuzz 346/350 0 softlocks (N200 4 rare 110/151/204/262; N500 100%), RNT 29/29 (unit 29/29), viol_* [], MECH [242] FP, NODIGIT 0, montecarlo PASS 46/31 (SHIELD mean 79.9->83.5) | P11 done Nov 21, defer-p10 resolved (New rules-correct + spike)
+book02 | toolkit-p12 | +Shield-unsuppress/MagicSpear-armed/vet-restart/armoury-Done0/meals-swap-print/vet-prompts; Orange inert + Sword+Broadsword verified no-change | review round 3 Nov 21 (audit P1/P2 triage)
+book02 | shield-unsuppress | bonus_shield drops suppress_unarmed guard (armour stacks bare/Spear-only; P11 suppress reverted) | Shield not weapon; bare -4 is unarmed penalty, Shield offsets to net -2
+book02 | spear-armed | unarmed 0 if MagicSpear; WS Spear +2 with MagicSpear even if weapons empty (Sword blocks first, Sword+8 preferred) | weapon-like Special, Sommerswerd parity; 106/332 wrappers still force Spear-only via suppress
+sect149 | seal-gate | Show->223 gated {special ? Seal}, merchant->250 open | explicit no-Seal alternative in second choice
+sect250 | seal-gate | Reveal->223 gated {special ? Seal}, detour->244/bribe->68 open | explicit still-possess-it qualifier
+sect080 | seal-gate | Show->15 gated {special ? Seal}, do-not->189 open (pre-194 always-held, defense) | explicit do-not-have alternative
+sect181 | shortsword-3gc | +Short Sword 3GC buy (gives Sword; Sword 4GC kept) | merged Armory lacks ShortSword; cheap option restored
+sect266 | shortsword-3gc | +Buy Short Sword 3GC (gives Sword); sell Sword 3GC unchanged (buy-3/sell-3 no-loss harmless, no profit) | 9-line price list; merge precedent
+book02 | sword-ws-verified | Sword+Broadsword WS +2 with Sommerswerd kept (no change) | footnote: Short/Sword/Broadsword each grant proficiency; Short merged to Sword
+book02 | orange-inert | OrangePotion tracked, no drink fn (no change) | 262 effect unstated; store/swap only
+sect308 | feedback-verified | per-spin result prints adequate (no change) | no profit cap unlike 238; status shows +6/-3
+book02 | vet-restart | Restart -> veteran_character re-entry (was vet_cs kept state) | full reset, temps re-init
+book02 | vet-prompts | CS excludes Shield (auto), END includes Helmet+2/Chainmail+4 | carryover final-value semantics, no double-add
+book02 | armoury-done0 | Done on page 0+1 (was page-1-only) | Done-early leniency both pages
+book02 | meals-swap-print | swap branches print Took got/n (was vague pack-updated) | feedback parity with Take branch; Ink temp knot-scope (decl once)
+book02 | qa-montecarlo-p12 | eff_cs Shield stacks bare/spear (local QA script); SHIELD mean 83.5->86.4 | P12 rules change; 7/270 deltas +3.1 unchanged, MID baseline unchanged
+book02 | draft-guard-p12 | wipe-guard +P12 marker + msg p2..p12 | silent-wipe fix
+book02 | enrich-p12 | toolkit-p12 + 149/250/80 gates + 181/266 short + QA/montecarlo, TODO 0, 0 errors 563KB, BFS 350/350, fuzz 346/350 0 softlocks (N200 4 rare 110/151/204/262; N500 100%), RNT 29/29, viol_* [], MECH [242] FP, NODIGIT 0, montecarlo PASS 46/31 (SHIELD mean 79.9->86.4) | P12 done Nov 21, full regen deterministic
+book02 | bold-cond-fix | tools/fix_bold_cond.py prepends empty-string literal to all indented bold in toolkit.ink (187) + sections (15: 15/39/52/122/134/238/240/302/308) + per-knot marker; idempotent, run after enrich_p12 before inklecate | inklecate v1.1.1 parses bare bold in braces as nested choice ERROR (book03 P8 parity, full-bold ae43893 broke B1/B2)
+book02 | bold-cond-regen | draft/enrich left emitting bare bold (book03 precedent: draft still bare, fixup converts); fix_bold_cond is required pipeline step, README updated | robustness, byte-identical output semantics
+book02 | inkcpp-loop-blowup | 18-choice looping gather compiles exponential: 8-loop 3KB, 12-loop 34KB, 18-loop 2.1MB minimal (doubles past ~10); tunnels not required, prose irrelevant; paged 7-max still 6MB real | sect266 P12 619KB JSON -> 12MB bin (19x) vs B1/B3 0.85x; P11 17-loop already 985KB (1.7x)
+sect266 | stepper-p13 | Top Buy/Sell/Leave (3) + Buy stepper Prev/Next/Buy-OR/Back (4, 9 items) + Sell stepper Prev/Next/Sell-OR/Back (4, 8 items); buy dispatcher tunnels P12 prices, sell dispatcher drop/add/print P5 prices gold<50; 0 logic change, max 4/gather | loop fan-in fix; 616KB JSON -> 523KB bin (0.85x, B1/B3 parity); enrich_p13.py + fix_bold_cond (8 Sold prefixes)
+book02 | enrich-p13 | sect266 stepper only, TODO 0, 0 errors 616KB (616557B), BFS 350/350, fuzz 346/350 0 softlocks (N200 4 rare 110/151/204/262; N500 100%), RNT 29/29 (unit 29/29), viol_* [], MECH [242] FP, NODIGIT 0, montecarlo PASS 46/31 (SHIELD 79.9->86.4, 7=0.5 270=0.8) | P13 done Nov 21, bin 12MB->523KB; draft-guard +P13, README pipeline

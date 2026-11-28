@@ -1,0 +1,242 @@
+{
+  "id": "02",
+  "code": "02fotw",
+  "number": 2,
+  "title": "Lone Wolf 2: Fire on the Water",
+  "author": "Joe Dever",
+  "materials_dir": "02 - Fire on the Water",
+  "source_subdir": "xhtml/en/xhtml/lw/02fotw",
+  "cover_src": "FireontheWater.jpg",
+  "cover_epub": "02fotw.epub",
+  "cover_name": "cover.jpg",
+  "section_count": 350,
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p4",
+    "enrich_p5",
+    "enrich_p6",
+    "enrich_p7",
+    "enrich_p9",
+    "enrich_p10",
+    "enrich_p11",
+    "enrich_p12",
+    "enrich_p13",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "summary_title": "Book 2",
+  "signal_method_note": null,
+  "signals": [
+    {
+      "name": "combat",
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_camouflage",
+      "keywords": [
+        "camouflage"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_hunting",
+      "keywords": [
+        "hunting"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_sixth_sense",
+      "keywords": [
+        "sixth sense"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_tracking",
+      "keywords": [
+        "tracking"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_healing",
+      "keywords": [
+        "healing"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_weaponskill",
+      "keywords": [
+        "weaponskill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_mindshield",
+      "keywords": [
+        "mindshield"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_mindblast",
+      "keywords": [
+        "mindblast"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_animal_kinship",
+      "keywords": [
+        "animal kinship"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_mind_over_matter",
+      "keywords": [
+        "mind over matter"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "rnt",
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "meal",
+      "keywords": [
+        "meal",
+        "eat"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "gold",
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "item",
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "evade",
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "death",
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "sommerswerd",
+      "keywords": [
+        "sommerswerd"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "seal",
+      "keywords": [
+        "hammerdal",
+        "seal of"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "ship",
+      "keywords": [
+        "ship",
+        "passage",
+        "boat",
+        "sail",
+        "captain"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "gamble",
+      "keywords": [
+        "cartwheel",
+        "gamble",
+        "bet",
+        "wager"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "shop",
+      "keywords": [
+        "shop",
+        "buy",
+        "sell",
+        "pay",
+        "price",
+        "cost"
+      ],
+      "word_boundary": false
+    }
+  ],
+  "build_notes": [
+    "Note: sect266 shop uses P13 stepper (Top/Buy/Sell <=4/gather) -- do not re-flatten to 18-loop",
+    "  (inkcpp exponential blowup: 18-loop -> 12MB bin). See decisions.log P13 + ../TOOLCHAIN.md."
+  ]
+}

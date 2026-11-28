@@ -1,0 +1,423 @@
+#!/usr/bin/env python3
+"""Unified Monte Carlo combat QA. Live-parses sections_*.ink, sims toolkit order.
+
+Numbers only: sect IDs + stats. No prose, no enemy names.
+Exit 0 iff all asserts pass (or SKIP when disabled for the book), 1 on fail.
+Superset sim: plain/drain/surprise/capped/carry/ally/javek/kalkoth, R1 bonus,
+double damage, Shield/Helm/Waist/Bone items, partial MB, residual chains.
+Per-book expects/ALLOW/checks come from bookNN/qa_config.py.
+"""
+import argparse
+import ast
+import pathlib
+import random
+import re
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _common
+
+CRT_FALLBACK = {
+    1: [(0, 999), (0, 999), (0, 8), (0, 6), (1, 6), (2, 5), (3, 5), (4, 5), (5, 4), (6, 4), (7, 4), (8, 3), (9, 3)],
+    2: [(0, 999), (0, 8), (0, 7), (1, 6), (2, 5), (3, 5), (4, 4), (5, 4), (6, 4), (7, 4), (8, 3), (9, 3), (10, 2)],
+    3: [(0, 8), (0, 7), (1, 6), (2, 5), (3, 5), (4, 4), (5, 4), (6, 3), (7, 3), (8, 2), (9, 2), (10, 2), (11, 2)],
+    4: [(0, 8), (1, 7), (2, 6), (3, 5), (4, 4), (5, 4), (6, 3), (7, 3), (8, 2), (9, 2), (10, 2), (11, 2), (12, 2)],
+    5: [(1, 7), (2, 6), (3, 5), (4, 4), (5, 4), (6, 3), (7, 2), (8, 2), (9, 2), (10, 2), (11, 1), (12, 1), (14, 1)],
+    6: [(2, 6), (3, 6), (4, 5), (5, 4), (6, 3), (7, 2), (8, 2), (9, 2), (10, 2), (11, 1), (12, 1), (14, 1), (16, 1)],
+    7: [(3, 5), (4, 5), (5, 4), (6, 3), (7, 2), (8, 2), (9, 1), (10, 1), (11, 1), (12, 0), (14, 0), (16, 0), (18, 0)],
+    8: [(4, 4), (5, 4), (6, 3), (7, 2), (8, 1), (9, 1), (10, 0), (11, 0), (12, 0), (14, 0), (16, 0), (18, 0), (999, 0)],
+    9: [(5, 3), (6, 3), (7, 2), (8, 0), (9, 0), (10, 0), (11, 0), (12, 0), (14, 0), (16, 0), (18, 0), (999, 0), (999, 0)],
+    0: [(6, 0), (7, 0), (8, 0), (9, 0), (10, 0), (11, 0), (12, 0), (14, 0), (16, 0), (18, 0), (999, 0), (999, 0), (999, 0)],
+}
+
+
+def ratio_to_col(r):
+    if r <= -11:
+        return 0
+    if r <= -9:
+        return 1
+    if r <= -7:
+        return 2
+    if r <= -5:
+        return 3
+    if r <= -3:
+        return 4
+    if r <= -1:
+        return 5
+    if r == 0:
+        return 6
+    if r <= 2:
+        return 7
+    if r <= 4:
+        return 8
+    if r <= 6:
+        return 9
+    if r <= 8:
+        return 10
+    if r <= 10:
+        return 11
+    return 12
+
+
+def main():
+    ap = argparse.ArgumentParser(description="unified qa_montecarlo")
+    _common.add_book_args(ap)
+    ap.add_argument("--n", type=int, default=2000, help="sims per cell (default 2000)")
+    args = ap.parse_args()
+    book_dir = _common.resolve_book_dir(args, __file__)
+    cfg = _common.load_qa_config(book_dir)
+    book = cfg.get("book", "?")
+    if not cfg.get("montecarlo_enabled", False):
+        print(f"BOOK {book} MONTECARLO SKIP (no gate for this book)")
+        sys.exit(0)
+    n = int(args.n)
+    print(f"BOOK {book} dir={book_dir.name} N={n}")
+
+    gen_path = book_dir / "tools" / "gen_crt.py"
+    crt = None
+    if gen_path.exists():
+        try:
+            gen_text = gen_path.read_text(encoding="utf-8")
+            m = re.search(r"^CRT = (\{.*?^\})", gen_text, re.M | re.S)
+            if m:
+                crt = ast.literal_eval(m.group(1))
+        except Exception:
+            crt = None
+    if crt is None:
+        crt = CRT_FALLBACK
+
+    knot_re = re.compile(r"^===\s*sect(\d+)\s*===")
+    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped|_capped_carry|_ally|_javek|_kalkoth)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(-?\d+))?\)')
+    kalk_full = {"k1_end": 35, "k2_end": 32, "k3_end": 30,
+                 "kalkoth1_end": 35, "kalkoth2_end": 32, "kalkoth3_end": 30}
+    chunks = _common.chunk_paths(book_dir)
+    sects = {}
+    for p in chunks:
+        cur, buf = None, []
+
+        def flush():
+            if cur is None:
+                return
+            t = "\n".join(buf)
+            fights = []
+            for m in call_re.finditer(t):
+                kind, _, a, b, c, d, e, x = m.groups()
+                if kind == "combat_javek":
+                    ecs, eend, allow, ev0, immune = int(a), int(b), 0, 0, 1
+                else:
+                    ecs = int(a)
+                    if b is not None and b.isdigit():
+                        eend = int(b)
+                    elif b in kalk_full:
+                        eend = kalk_full[b]
+                    elif b == "capped_foe_end":
+                        eend = "capped_foe_end"
+                    elif b is not None:
+                        me = re.search(r"%s\s*=\s*(\d+)" % re.escape(b), t)
+                        eend = int(me.group(1)) if me else b
+                    else:
+                        continue
+                    allow, ev0, immune = int(c), int(d), int(e)
+                x = int(x) if x is not None else 0
+                fights.append(dict(ecs=ecs, eend=eend, allow=allow, ev0=ev0, immune=immune,
+                                   drain=x if kind == "combat_drain" else 0,
+                                   free=x if kind == "combat_surprise" else 0,
+                                   cap=x if kind in ("combat_capped", "combat_capped_carry") else 0,
+                                   carry=1 if kind == "combat_capped_carry" else 0,
+                                   dot=x if kind == "combat_ally" else 0,
+                                   javek=1 if kind == "combat_javek" else 0))
+            if fights:
+                dbl = "double_eloss = 1" in t
+                sects[cur] = dict(fights=fights,
+                    dbl=("cond" if "{ special ? Sommerswerd" in t or "has_sommerswerd()" in t else "uncond") if dbl else None,
+                    r1=("r1_cs" in t and cur != 158), r1b=("r1_cs" in t and cur != 158),
+                    bare="lw_cs = lw_cs - 4" in t,
+                    spear=("suppress_unarmed = 1" in t) and ("lw_cs = lw_cs - 4" not in t),
+                    pmb1="partial MB +1" in t or ("lw_cs = lw_cs + 1" in t and "Mindblast" in t),
+                    pre=2 if "~ lw_end = lw_end - 2" in t else 0)
+        for ln in p.read_text(encoding="utf-8").splitlines():
+            m = knot_re.match(ln.strip())
+            if m:
+                flush()
+                cur, buf = int(m.group(1)), []
+            elif cur is not None:
+                buf.append(ln)
+        flush()
+    for p in chunks:
+        t = p.read_text(encoding="utf-8")
+        if "=== sect158 ===" in t and 158 not in sects and "r1_eloss" in t and "r1_lloss" in t:
+            sects[158] = dict(fights=[dict(ecs=20, eend=28, allow=0, ev0=0, immune=0,
+                                           drain=0, free=0, cap=1, carry=0, dot=0, javek=0, single1=1)],
+                              dbl=None, r1=False, r1b=False, bare=False, spear=False, pmb1=False, pre=0)
+
+    def eff_cs(b, f, s):
+        e = b["cs"] + (-4 if s["bare"] else 0)
+        if b["mb"] and not f["immune"]:
+            e += 2
+        if s["pmb1"] and b["mb"] and f["immune"]:
+            e += 1
+        if b.get("shield_item"):
+            e += 2
+        if b.get("helm_item"):
+            e += 2
+        if s["bare"]:
+            return e
+        if s["spear"]:
+            return e + (2 if b["spear"] else 0)
+        if b["ws"]:
+            e += 2
+        if b["sword"]:
+            e += 8
+        if b.get("bone_item"):
+            e += 1
+        return e
+
+    def dbl_for(b, s):
+        return s["dbl"] == "uncond" or (s["dbl"] == "cond" and b["sword"])
+
+    def sim_fight(f, s, eff, lw, dbl_on, shield, policy, rng, foe_in=None):
+        foe, maxr = (foe_in if foe_in is not None else f["eend"]), f["cap"] or 50
+        for rnd in range(1, maxr + 1):
+            e2 = eff + (2 if rnd == 1 and s.get("r1b") else 0)
+            el, ll = crt[rng.randint(0, 9)][ratio_to_col(e2 - f["ecs"])]
+            if rnd <= f["free"]:
+                ll = 0
+            if f["javek"]:
+                if ll > 0 or ll >= 999:
+                    ll = 999 if rng.randint(0, 9) == 9 else 0
+            if dbl_on and 0 < el < 999:
+                el *= 2
+            foe = 0 if el >= 999 else max(0, foe - el)
+            if f["dot"] and foe > 0 and el < 999:
+                foe = max(0, foe - f["dot"])
+            if ll >= 999:
+                lw = 0
+            elif ll > 0:
+                lw -= ll
+            if f["drain"] and lw > 0 and not shield:
+                lw -= f["drain"]
+            dead = lw <= 0
+            if foe <= 0 and not dead:
+                return "win", rnd, lw
+            if dead:
+                return "dead", rnd, lw
+            if f["allow"] and rnd >= f["ev0"] and policy == "evade":
+                return "evaded", rnd, lw
+        return "timeout", maxr, lw
+
+    def sim_capped_foe(f, s, eff, lw, dbl_on, shield, rng):
+        foe, maxr = f["eend"], f["cap"] or 50
+        for rnd in range(1, maxr + 1):
+            el, ll = crt[rng.randint(0, 9)][ratio_to_col(eff - f["ecs"])]
+            if rnd <= f["free"]:
+                ll = 0
+            if dbl_on and 0 < el < 999:
+                el *= 2
+            foe = 0 if el >= 999 else max(0, foe - el)
+            if f["dot"] and foe > 0 and el < 999:
+                foe = max(0, foe - f["dot"])
+            if ll >= 999:
+                lw = 0
+            elif ll > 0:
+                lw -= ll
+            if f["drain"] and lw > 0 and not shield:
+                lw -= f["drain"]
+            dead = lw <= 0
+            if foe <= 0 and not dead:
+                return "win", rnd, lw, 0
+            if dead:
+                return "dead", rnd, lw, foe
+        return "timeout", maxr, lw, foe
+
+    def sim_chain(s, b, policy, rng, sword=None, shield=None, shield_item=None,
+                  helm_item=None, waist_item=None, bone_item=None):
+        b = dict(b)
+        if sword is not None:
+            b["sword"] = sword
+        if shield is not None:
+            b["shield"] = shield
+        if shield_item is not None:
+            b["shield_item"] = shield_item
+        if helm_item is not None:
+            b["helm_item"] = helm_item
+        if waist_item is not None:
+            b["waist_item"] = waist_item
+        if bone_item is not None:
+            b["bone_item"] = bone_item
+        lw, tot = b["end"] + (2 if b.get("waist_item") else 0) - s["pre"], 0
+        for i, f in enumerate(s["fights"]):
+            if f["eend"] == "capped_foe_end":
+                prev = s["fights"][i - 1]
+                r, nn, lw2, foe = sim_capped_foe(prev, s, eff_cs(b, prev, s), lw, dbl_for(b, s), b["shield"], rng)
+                tot += nn
+                if r == "dead":
+                    return "dead", tot
+                if r == "win":
+                    return "win", tot
+                r, nn, lw = sim_fight(f, s, eff_cs(b, f, s), lw2, dbl_for(b, s), b["shield"], policy, rng, foe_in=foe)
+                tot += nn
+                if r != "win":
+                    return r, tot
+                continue
+            r, nn, lw = sim_fight(f, s, eff_cs(b, f, s), lw, dbl_for(b, s), b["shield"], policy, rng)
+            tot += nn
+            if r != "win":
+                return r, tot
+        return "win", tot
+
+    def winrate(sid, b, policy, nn, **kw):
+        rng = random.Random(100000 + sid)
+        w = d = t = rs = 0
+        for _ in range(nn):
+            r, rn = sim_chain(sects[sid], b, policy, rng, **kw)
+            rs += rn
+            if r == "win":
+                w += 1
+            elif r == "dead":
+                d += 1
+            else:
+                t += 1 if r == "timeout" else 0
+        return w / nn * 100, d / nn * 100, t, rs / nn
+
+    low = dict(cs=10, end=20, mb=False, ws=False, sword=False, shield=False, spear=False,
+               shield_item=False, helm_item=False, waist_item=False, bone_item=False)
+    mid = dict(cs=15, end=25, mb=True, ws=True, sword=False, shield=False, spear=True,
+               shield_item=False, helm_item=False, waist_item=False, bone_item=False)
+    high = dict(cs=18, end=30, mb=True, ws=True, sword=True, shield=True, spear=True,
+                shield_item=True, helm_item=True, waist_item=True, bone_item=True)
+    fails = []
+    nb = sum(len(s["fights"]) for s in sects.values())
+    ne = sum(f["allow"] for s in sects.values() for f in s["fights"])
+    nd = sum(1 for s in sects.values() for f in s["fights"] if f["drain"])
+    nf = sum(1 for s in sects.values() for f in s["fights"] if f["free"])
+    nc = sum(1 for s in sects.values() for f in s["fights"] if f["cap"])
+    nr1 = sum(1 for s in sects.values() if s["r1"])
+    ndbl = sum(1 for s in sects.values() if s["dbl"])
+    nj = sum(1 for s in sects.values() for f in s["fights"] if f["javek"])
+    na = sum(1 for s in sects.values() for f in s["fights"] if f["dot"])
+    ncy = sum(1 for s in sects.values() for f in s["fights"] if f["carry"])
+    print(f"PARSE blocks={nb} knots={len(sects)} evAllow={ne} drain={nd} surprise={nf} capped={nc} r1={nr1} double={ndbl} javek={nj} ally={na} carry={ncy}")
+    print(f"SANITY N={n} LW20v20:")
+    for ratio in (-11, -8, -5, -3, -1, 0, 2, 4, 6, 8, 11):
+        f = dict(ecs=10, eend=20, allow=0, ev0=0, immune=1, drain=0, free=0, cap=0, dot=0, javek=0)
+        s0, rng, w, d, t, rs = dict(r1=False, r1b=False), random.Random(42 + ratio), 0, 0, 0, 0
+        for _ in range(n):
+            r, rn, _ = sim_fight(f, s0, 10 + ratio, 20, False, False, "fight", rng)
+            rs += rn
+            w += r == "win"
+            d += r == "dead"
+            t += r == "timeout"
+        print(f"  ratio={ratio:+d} col={ratio_to_col(ratio)} win={w / n * 100:.1f} dead={d / n * 100:.1f} timeout={t} avgR={rs / n:.1f}")
+    print(f"SECT nf flags[dbl/r1/bare/spear/pre/drain/free] fights[ecs/eend/allow/ev0/immune] low/mid/highWin evDead avgR (N={n}):")
+    tot_t = 0
+    midwin = {}
+    evdead = {}
+    for sid in sorted(sects):
+        s = sects[sid]
+        fl = f"{s['dbl'] or 0}/{int(s['r1'])}/{int(s['bare'])}/{int(s['spear'])}/{s['pre']}/{max([f['drain'] for f in s['fights']])}/{max([f['free'] for f in s['fights']])}"
+        fg = " ".join(f"{f['ecs']}/{f['eend']}/{f['allow']}/{f['ev0']}/{f['immune']}" for f in s["fights"])
+        lw, _, t1, _ = winrate(sid, low, "fight", n)
+        tot_t += t1
+        mw, _, t2, ar = winrate(sid, mid, "fight", n)
+        tot_t += t2
+        hw, _, t3, _ = winrate(sid, high, "fight", n)
+        tot_t += t3
+        midwin[sid] = mw
+        ed = 0
+        if any(f["allow"] for f in s["fights"]):
+            _, ed, t4, _ = winrate(sid, mid, "evade", 1000)
+            tot_t += t4
+            evdead[sid] = ed
+        print(f"  sect{sid} nf={len(s['fights'])} {fl} [{fg}] low={lw:.1f} mid={mw:.1f} high={hw:.1f} evDead={ed:.1f} avgR={ar:.1f}")
+    print(f"DRAIN shield advantage N={n} mid+spear (no/yes Mindshield):")
+    for sid in sorted(s for s in sects if any(f["drain"] for f in sects[s]["fights"])):
+        a, _, t1, _ = winrate(sid, mid, "fight", n, shield=False)
+        tot_t += t1
+        c, _, t2, _ = winrate(sid, mid, "fight", n, shield=True)
+        tot_t += t2
+        print(f"  sect{sid} no={a:.1f} yes={c:.1f} delta={c - a:+.1f}")
+        if not c > a:
+            fails.append(f"drain{sid}")
+    sw = []
+    if cfg.get("mc_check_sword", True):
+        print(f"SWORD advantage N={n} mid (no/yes, cond-double+R1+uncond):")
+        for sid in sorted(s for s in sects if sects[s]["dbl"] or sects[s]["r1"]):
+            a, _, t1, _ = winrate(sid, mid, "fight", n, sword=False)
+            tot_t += t1
+            c, _, t2, _ = winrate(sid, mid, "fight", n, sword=True)
+            tot_t += t2
+            sw.append((c, a))
+            print(f"  sect{sid} no={a:.1f} yes={c:.1f} delta={c - a:+.1f}")
+            if not c >= a:
+                fails.append(f"sword{sid}")
+    sh = []
+    if cfg.get("mc_check_shield", True):
+        print(f"SHIELD advantage N={n} mid (no/yes Shield item +2, stacks bare/spear):")
+        for sid in sorted(sects):
+            a, _, t1, _ = winrate(sid, mid, "fight", n, shield_item=False)
+            tot_t += t1
+            c, _, t2, _ = winrate(sid, mid, "fight", n, shield_item=True)
+            tot_t += t2
+            sh.append((c, a))
+            if c - a < -0.1 or c < a:
+                print(f"  sect{sid} no={a:.1f} yes={c:.1f} delta={c - a:+.1f}")
+            if not c >= a - 0.1:
+                fails.append(f"shield{sid}")
+        print(f"  SHIELD mean no={sum(a for _, a in sh) / len(sh):.1f} yes={sum(c for c, _ in sh) / len(sh):.1f}")
+    helm = []
+    if cfg.get("mc_check_helm", False):
+        print(f"HELM advantage N={n} mid (no/yes SilverHelm item +2, stacks bare/spear):")
+        for sid in sorted(sects):
+            a, _, t1, _ = winrate(sid, mid, "fight", n, helm_item=False)
+            tot_t += t1
+            c, _, t2, _ = winrate(sid, mid, "fight", n, helm_item=True)
+            tot_t += t2
+            helm.append((c, a))
+            if c - a < -0.1 or c < a:
+                print(f"  sect{sid} no={a:.1f} yes={c:.1f} delta={c - a:+.1f}")
+            if not c >= a - 0.1:
+                fails.append(f"helm{sid}")
+        print(f"  HELM mean no={sum(a for _, a in helm) / len(helm):.1f} yes={sum(c for c, _ in helm) / len(helm):.1f}")
+    waist = []
+    if cfg.get("mc_check_waist", False):
+        print(f"WAIST advantage N={n} mid (no/yes Waistcoat +2 END):")
+        for sid in sorted(sects):
+            a, _, t1, _ = winrate(sid, mid, "fight", n, waist_item=False)
+            tot_t += t1
+            c, _, t2, _ = winrate(sid, mid, "fight", n, waist_item=True)
+            tot_t += t2
+            waist.append((c, a))
+            if c - a < -0.1 or c < a:
+                print(f"  sect{sid} no={a:.1f} yes={c:.1f} delta={c - a:+.1f}")
+            if not c >= a - 0.1:
+                fails.append(f"waist{sid}")
+        print(f"  WAIST mean no={sum(a for _, a in waist) / len(waist):.1f} yes={sum(c for c, _ in waist) / len(waist):.1f}")
+    allow = set(cfg.get("mc_allow_midlow", []))
+    bad = {s: v for s, v in midwin.items() if v <= 5}
+    print(f"ALLOW {sorted(allow)} FAILMID {sorted(bad)} " + " ".join(f"{s}={v:.1f}" for s, v in sorted(bad.items())))
+    exp = cfg.get("mc_expect", {})
+    for got, tag in ((nb, "blocks"), (len(sects), "knots"), (ne, "evAllow"), (nd, "drain"),
+                     (nf, "surprise"), (nc, "capped"), (nr1, "r1"), (ndbl, "double"),
+                     (nj, "javek"), (na, "ally"), (ncy, "carry")):
+        if tag in exp and got != exp[tag]:
+            fails.append(f"{tag}={got}!={exp[tag]}")
+    if cfg.get("mc_check_timeouts_zero", False) and tot_t != 0:
+        fails.append(f"timeouts={tot_t}")
+    if set(bad) - allow:
+        fails.append(f"midLow={sorted(set(bad) - allow)}")
+    if cfg.get("mc_check_evdead_zero", False) and any(v != 0 for v in evdead.values()):
+        fails.append(f"evDead={[s for s, v in evdead.items() if v != 0]}")
+    if sw and not sum(c for c, _ in sw) > sum(a for _, a in sw):
+        fails.append("swordMean")
+    if sh and not sum(c for c, _ in sh) > sum(a for _, a in sh):
+        fails.append("shieldMean")
+    if helm and not sum(c for c, _ in helm) > sum(a for _, a in helm):
+        fails.append("helmMean")
+    if waist and not sum(c for c, _ in waist) > sum(a for _, a in waist):
+        fails.append("waistMean")
+    print("ASSERT " + ("PASS" if not fails else f"FAIL {fails}"))
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Book 02 one-command build (thin wrapper; see ../tools/build.py).
+# Usage: ./build.sh [--skip-qa] [--skip-compile] [--skip-compile-bin] [--cover PATH] [--with-media] [--with-eenk]
+# Env: PYTHON, LONEWOLF_MATERIALS, INKLECATE, INKCPP_CL. See ../TOOLCHAIN.md.
+set -e
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PY="${PYTHON:-python}"
+exec "$PY" "$SCRIPT_DIR/../tools/build.py" --book 02 "$@"

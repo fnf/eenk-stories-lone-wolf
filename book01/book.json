@@ -1,0 +1,186 @@
+{
+  "id": "01",
+  "code": "01fftd",
+  "number": 1,
+  "title": "Lone Wolf 1: Flight from the Dark",
+  "author": "Joe Dever",
+  "materials_dir": "01 - Flight from the Dark",
+  "source_subdir": "xhtml/en/xhtml/lw/01fftd",
+  "cover_src": "FlightfromtheDark.jpg",
+  "cover_epub": "01fftd.epub",
+  "cover_name": "cover.jpg",
+  "section_count": 350,
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p4",
+    "enrich_p5",
+    "enrich_p6",
+    "enrich_p9",
+    "fix_bold_cond",
+    "prune_checkpoints",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_p8"
+  ],
+  "summary_title": "Book 1",
+  "signal_method_note": null,
+  "signals": [
+    {
+      "name": "combat",
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_camouflage",
+      "keywords": [
+        "camouflage"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_hunting",
+      "keywords": [
+        "hunting"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_sixth_sense",
+      "keywords": [
+        "sixth sense"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_tracking",
+      "keywords": [
+        "tracking"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_healing",
+      "keywords": [
+        "healing"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_weaponskill",
+      "keywords": [
+        "weaponskill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_mindshield",
+      "keywords": [
+        "mindshield"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_mindblast",
+      "keywords": [
+        "mindblast"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_animal_kinship",
+      "keywords": [
+        "animal kinship"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "dis_mind_over_matter",
+      "keywords": [
+        "mind over matter"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "rnt",
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "meal",
+      "keywords": [
+        "meal",
+        "eat"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "gold",
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "item",
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "evade",
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "death",
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "word_boundary": false
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+# Lone Wolf toolchain (pinned, reproducible)
+
+One-command build per book: `python tools/build.py --book 01|02|03`
+(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`)
+(run in Git Bash on Windows, or any POSIX shell). Exact steps come from
+`bookNN/book.json` (`gen_crt` → `ingest` → `draft` → `enrich_p*` →
+`fix_bold_cond` (B1/B2) / `prune_checkpoints` (B1) → `compile` →
+QA). Use `--skip-compile` / `--skip-qa` for partial runs.
+The 128B `.bin` title header is stamped automatically after every
+`inkcpp_cl` compile. Append `--with-media` for the `.media` sidecar,
+`--with-eenk` for the `.eenk` ZIP as well, or `--cover PATH` to use a
+custom cover image for this build (implies `--with-media`).
+
+## Prerequisites
+
+- Python 3.10+ (tested 3.13). Scripts are stdlib-only except optional `Pillow`
+  (`pip install -r requirements.txt`) for 480x800 cover-fit in `tools/draft.py`
+  and for `.media` packing in `tools/package_media.py` (required with
+  `--with-media`). Without Pillow, draft prints `WARN: PIL missing` and
+  copies the cover as-is.
+- Project Aon raws: `./download_books.sh 1 29` (default `./Materials/`, gitignored)
+  or `export LONEWOLF_MATERIALS=/path/to/Materials` to keep raws outside the repo.
+- Git Bash (Windows) or POSIX shell for `build.sh` / `download_books.sh`.
+
+## Compilers (pinned versions)
+
+- `inklecate` v1.1.1 — https://github.com/inkle/ink/releases/tag/v1.1.1
+  (`inklecate_win/inklecate.exe`, `inklecate_linux.zip`, `inklecate_mac.zip`).
+  CLI: `inklecate -o build/full/book0X_full.json build/full/book0X_full.ink`
+  (binary prints `Usage: inklecate2 <options> <ink file>`; `-o` = output file).
+  Local cache (gitignored, 57MB, do not commit): `book01/tools/bin/inklecate_win/`.
+  `book02/build.sh` + `book03/build.sh` reuse it as fallback if `INKLECATE` / PATH miss.
+- `inkcpp_cl` — bundled with eenky (tested `eenky-0.2.5-win`,
+  `resources/ink/win/inkcpp_cl.exe`), or build from
+  https://github.com/fnf/inkcpp.git (`eenk-patches` branch, used as
+  `eenk/lib/inkcpp` submodule) — upstream https://github.com/t0mg/eenk.git.
+  CLI: `inkcpp_cl -o build/full/book0X_full.bin build/full/book0X_full.json`
+  (`Usage: inkcpp_cl <options> <json file>`, `-o` = output file).
+- `eenky` IDE — https://github.com/t0mg/eenky/releases
+  One-click compile: open `build/full/book0X_full.ink` in eenky → produces `.eenk`
+  (= `story.bin` + `story.media` + `.epdfont`, ZIP + 128B eenk header), dithers +
+  packs `# IMAGE` PNGs into `.media`, converts `.ttf` → `.epdfont`.
+  Includes device simulator (`eenk-sim.exe`) + USB Device Manager.
+  CLI alternative (no GUI): `python tools/build.py --book 0X --with-media
+  --with-eenk` runs `tools/package_media.py`, a Python port of eenky's
+  `imagePacker.js` + 128B header + `eenkPackage.js` (same ENKM format,
+  Floyd-Steinberg dither, FNV-1a hashes; validated byte-identical ills
+  vs eenky 0.2.5 output). `--cover PATH` / `--thumbnail PATH` override
+  the `@cover` / `@thumbnail` files for that build only. Use the GUI
+  only if you need `.epdfont` conversion or the simulator.
+
+## Env vars
+
+- `LONEWOLF_MATERIALS` — raws location (default `Lone Wolf/Materials/`).
+- `PYTHON` — Python interpreter for the `build.sh` wrappers (default: `python`; `tools/build.py` subprocesses always use `sys.executable`).
+- `INKLECATE` — path to `inklecate` binary (default: PATH, then local `tools/bin/`).
+- `INKCPP_CL` — path to `inkcpp_cl` binary (default: PATH only).
+
+## Firmware + device
+
+- eenk FW: https://github.com/t0mg/eenk.git (upstream) /
+  https://github.com/fnf/eenk.git (fork with undo + save-prudence).
+  Tested with undo-slot FW (Nov 26): universal pre-choice `Undo last choice`
+  (ENKU sidecar, single-level, survives reboot) — no per-book undo work needed.
+  B1 P11 checkpoint prune kept as hygiene only (188/350 checkpoints).
+- Install: eenky Device Manager USB (recommended, handles `.eenk` directly),
+  or manual SD: copy `*.bin` + same-basename `*.media` (+ `.epdfont` if any)
+  to `/stories/lonewolf0X/` (FW scans depth≤2). Saves in `/.eenk_saves/`.
+  Do NOT copy `.eenk` as-is to SD (FW cannot read the single-file package;
+  rename to `.zip` + unpack first). See eenk `docs/pages/userguide.md`.
+
+## Illustrations (DONE Nov 27)
+
+Each book: 20 interior `illN.png` → `# IMAGE` at figure position (386px centered
+packed) + 480x800 cover (`@cover`/`@thumbnail` in `.media`). Map/small PNGs
+skipped v1; B2 `ill12_original` excluded. Sizes: B1 media 699KB/22 bin 354KB
+eenk 543KB; B2 media 654KB/22 bin 524KB eenk 552KB; B3 media 673KB/22 bin 610KB eenk 530KB. Needs device scroll QA. Rebuild: `build.sh --with-media` re-copies
+PNGs via `tools/draft.py` (figure capture) and packs `.media` via
+`tools/package_media.py` (eenky GUI no longer required for this step).
+
+## Rules enforced by generators (do not hand-edit outputs)
+
+- Bold-rule: non-prose prints `**bold**` (`+ [L] **L**`, Took/Swapped/gold/meals/
+  combat/RNT/wizard/warnings). Indented `**` inside `{...}` must be prefixed
+  with `{\"\"}` (inklecate v1.1.1 parses bare `**` as nested choice, ERROR).
+  Fixed by `tools/fix_bold_cond.py` (B1/B2, required after enrich); B3 enrich
+  emits the guard inline (no `fix_bold_cond` step, no toolkit patch).
+- Loop-rule: max ~8 choices per looping gather (inkcpp exponential: 8-loop 3KB /
+  12-loop 34KB / 18-loop 2.1MB minimal; B2 sect266 18-loop → 12MB bin).
+  Split shops to stepper/paged Top/Buy/Sell (≤4-7/gather). Non-looping gathers
+  safe at any size (B3 sect16 25-choice one-shot OK).
+- Checkpoint-rule: eenk keeps ONE unnamed checkpoint. Keep `# CHECKPOINT` only
+  where rewind is useful (player `+` choice, `roll_rnt()` retry, `combat()` retry).
+  Enforced by `tools/prune_checkpoints.py` (B1 only; B2/B3 rely on FW undo).
+
+## QA
+
+Shared suite `tools/qa/` (stdlib-only, no prose output); per-book data in
+`bookNN/qa_config.py`. Run `python tools/qa/qa_<name>.py --book NN` (see
+`tools/qa/README.md`):
+
+- `qa_full.py` — main gate (knots/diverts/orphans/gates/checkpoints).
+- `qa_fuzz.py` — random-walk reachability + RNT coverage.
+- `qa_montecarlo.py` — combat Monte Carlo (B2/B3; B1 uses `qa_p8.py` instead).
+- B1 extras: `qa_p8.py` (P8 regression gate) + diagnostics `qa_bfs_crt.py`,
+  `qa_gaps.py`, `qa_detail.py`, `qa_signals.py`, `qa_unvisited.py`
+  (invoke with `--book 01`).
+- All QA prints counts/section-numbers only, never prose. Re-run after any
+  draft/enrich change; `tools/build.py` runs the book's `book.json` `qa` list automatically.

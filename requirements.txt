@@ -1,0 +1,7 @@
+# Lone Wolf port tooling — Python 3.10+ (tested 3.13).
+# All draft/enrich/QA scripts are stdlib-only.
+# Pillow is OPTIONAL: used for 480x800 cover-fit in tools/draft.py, and
+# REQUIRED for .media packing (tools/build.py --with-media / --cover /
+# tools/package_media.py). Without it, draft prints "WARN: PIL missing"
+# and copies the cover as-is; media packing exits 1 with install guidance.
+Pillow>=10

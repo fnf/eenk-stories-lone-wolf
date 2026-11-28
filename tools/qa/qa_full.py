@@ -1,0 +1,429 @@
+#!/usr/bin/env python3
+"""Unified full-draft QA — structural only, NEVER prints prose.
+
+Reads build/full/sections_*.ink + build/full/bookNN_full.json only.
+Counts/section-numbers/regexes only. Exit 0 pass, 1 fail, 2 usage/env error.
+
+FAIL (genuine violations, minus explicit per-book ALLOW):
+  knots missing, unresolved diverts, orphans excl start/terminals,
+  choice audit viol_many/dup/long/digits, healing overlap, evade_max,
+  RNT partition, mech_untodoed, mech_nodigit (when scanned),
+  readability over-limit (only when config readability_fail is true),
+  expected combat/RNT counts/lists mismatch, final JSON inkVersion mismatch.
+INFO (never fails): terminals, fanout, gated/continue, checkpoint missing,
+  healing missing/counts, TODO categories, readability stats, mech suppressed.
+"""
+import argparse
+import collections
+import json
+import pathlib
+import re
+import statistics
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import _common
+
+
+def main():
+    ap = argparse.ArgumentParser(description="unified qa_full")
+    _common.add_book_args(ap)
+    ap.add_argument("--expect-combat-knots", type=int, default=None)
+    ap.add_argument("--expect-combat-blocks", type=int, default=None)
+    ap.add_argument("--expect-rnt-knots", type=int, default=None)
+    ap.add_argument("--allow-mech", default=None,
+                    help="comma-separated sect list overriding config mech_untodoed_allow")
+    args = ap.parse_args()
+    book_dir = _common.resolve_book_dir(args, __file__)
+    cfg = _common.load_qa_config(book_dir)
+    book = cfg.get("book", "?")
+    full = book_dir / "build" / "full"
+
+    KNOT_RE = _common.KNOT_RE
+    DIVERT_RE = _common.DIVERT_RE
+    CHOICE_RE = _common.CHOICE_RE
+    GAMEOVER_RE = re.compile(r"->\s*game_over")
+    END_RE = re.compile(r"->\s*END\b")
+    LABEL_DIGIT_RE = re.compile(cfg["label_digit_re"])
+    TODO_RE = _common.TODO_RE
+    CHECKPOINT_RE = re.compile(r"#\s*CHECKPOINT")
+    HEALING_RE = re.compile(r"end_section_healing\((\d)\)")
+    COMBAT_CALL_RE = re.compile(cfg["combat_call_re"])
+    RNT_RE = re.compile(r"roll_rnt\(\)")
+    CAPPED_RE = re.compile(cfg["capped_re"])
+    RNT_COND_RE = re.compile(r"roll\d*\s*(<=|>=|>|<|==)\s*(\d+)")
+    MECH_KW = re.compile(cfg["mech_kw_re"], re.IGNORECASE)
+    MECH_CODE_RE = re.compile(cfg["mech_code_re"])
+    DIGIT = re.compile(r"\d")
+
+    fails = []
+
+    def fail_tag(name, bad, detail=""):
+        if bad:
+            fails.append(name)
+        return ("FAIL" if bad else "ok")
+
+    knots, order = _common.load_knots(book_dir)
+    print(f"BOOK {book} dir={book_dir.name}")
+    missing = sorted(set(range(1, 351)) - set(knots))
+    print(f"KNOTS total={len(knots)} range={min(knots)}-{max(knots)} missing={missing[:20]}")
+    print(f"GATE knots_missing {fail_tag('knots_missing', bool(missing))} count={len(missing)}")
+
+    diverts_per = {}
+    incoming = collections.Counter()
+    all_divs = 0
+    for sid, lines in knots.items():
+        t = []
+        for ln in lines:
+            for m in DIVERT_RE.finditer(ln):
+                t.append(int(m.group(1)))
+        diverts_per[sid] = t
+        all_divs += len(t)
+        for x in t:
+            incoming[x] += 1
+    unresolved = sorted([t for sid in diverts_per for t in diverts_per[sid] if t not in knots])
+    print(f"DIVERTS total_sect_diverts={all_divs} distinct_edges={len(set((s, t) for s in diverts_per for t in diverts_per[s]))}")
+    print(f"UNRESOLVED count={len(unresolved)} list={unresolved[:20]}")
+    print(f"GATE unresolved {fail_tag('unresolved', bool(unresolved))}")
+
+    terminals = sorted([s for s in knots if len(diverts_per[s]) == 0])
+    print(f"TERMINALS count={len(terminals)} list={terminals}")
+    for s in terminals:
+        txt = "\n".join(knots[s])
+        print(f"  term sect{s}: game_over={bool(GAMEOVER_RE.search(txt))} END={bool(END_RE.search(txt))}")
+
+    orphans = sorted([s for s in knots if incoming.get(s, 0) == 0])
+    print(f"ORPHANS raw count={len(orphans)} list={orphans}")
+    orphans_excl = [s for s in orphans if s not in (1,) + tuple(terminals)]
+    print(f"ORPHANS excl start/death/terminal: {orphans_excl}")
+    print(f"GATE orphans {fail_tag('orphans', bool(orphans_excl))}")
+
+    fan_distinct = collections.Counter()
+    fan_total = collections.Counter()
+    for s in knots:
+        fan_distinct[len(set(diverts_per[s]))] += 1
+        fan_total[len(diverts_per[s])] += 1
+    print(f"FANOUT distinct_targets histogram: {dict(sorted(fan_distinct.items()))}")
+    print(f"FANOUT total_diverts histogram: {dict(sorted(fan_total.items()))}")
+    print(f"HIGH_FANOUT distinct>=4: {sorted([s for s in knots if len(set(diverts_per[s])) >= 4])}")
+
+    viol_long = []
+    viol_digits = []
+    viol_dup = []
+    viol_many = []
+    choice_counts = {}
+    for sid, lines in knots.items():
+        labels = []
+        for ln in lines:
+            m = CHOICE_RE.match(ln)
+            if m:
+                lab = re.sub(r"^\{[^}]*\}\s*", "", m.group(1).strip()).strip()
+                bm = re.match(r"^\[(.*?)\]\s*\*\*(.*?)\*\*\s*$", lab)
+                if bm:
+                    lab = bm.group(1).strip()
+                labels.append(lab)
+        choice_counts[sid] = len(labels)
+        if len(labels) > 8:
+            viol_many.append(sid)
+        if len(labels) != len(set(labels)):
+            viol_dup.append(sid)
+        for lab in labels:
+            if len(lab) > 85:
+                viol_long.append(sid)
+                break
+        for lab in labels:
+            if LABEL_DIGIT_RE.search(lab):
+                viol_digits.append(sid)
+                break
+    print(f"CHOICES total_knots_with_choices={sum(1 for v in choice_counts.values() if v > 0)} total_choices={sum(choice_counts.values())}")
+    print(f"CHOICES per-knot histogram: {dict(sorted(collections.Counter(choice_counts.values()).items()))}")
+    print(f"CHOICE_AUDIT viol_many(>8)={viol_many}")
+    print(f"CHOICE_AUDIT viol_dup(distinct)={viol_dup}")
+    print(f"CHOICE_AUDIT viol_long(>85)={viol_long}")
+    print(f"CHOICE_AUDIT viol_digits(section-nums)={viol_digits}")
+    mx = max(choice_counts.values())
+    print(f"CHOICE max_per_knot={mx} at={[s for s, c in choice_counts.items() if c == mx]}")
+    for nm, lst in (("choice_many", viol_many), ("choice_dup", viol_dup),
+                    ("choice_long", viol_long), ("choice_digits", viol_digits)):
+        print(f"GATE {nm} {fail_tag(nm, bool(lst))} list={lst}")
+    gated_knots = []
+    for sid, lines in knots.items():
+        for ln in lines:
+            if ln.strip().startswith("+") and "has_disc" in ln:
+                gated_knots.append(sid)
+                break
+    print(f"GATED_CHOICE knots count={len(gated_knots)} list={sorted(gated_knots)}")
+
+    continue_knots = []
+    for sid, lines in knots.items():
+        for ln in lines:
+            m = CHOICE_RE.match(ln)
+            if m:
+                lab = re.sub(r"^\{[^}]*\}\s*", "", m.group(1).strip()).strip()
+                bm = re.match(r"^\[(.*?)\]\s*\*\*(.*?)\*\*\s*$", lab)
+                if bm:
+                    lab = bm.group(1).strip()
+                if lab == "Continue.":
+                    continue_knots.append(sid)
+                    break
+    print(f"CONTINUE fallback knots count={len(continue_knots)} list={sorted(continue_knots)} (note: intentional)")
+
+    missing_cp = [s for s in knots if not any(CHECKPOINT_RE.search(l) for l in knots[s])]
+    missing_heal = []
+    heal0 = []
+    heal1 = []
+    for s in knots:
+        txt = "\n".join(knots[s])
+        m = HEALING_RE.findall(txt)
+        if not m:
+            missing_heal.append(s)
+        else:
+            if "0" in m:
+                heal0.append(s)
+            if "1" in m:
+                heal1.append(s)
+    print(f"CHECKPOINT missing={missing_cp} (info only)")
+    print(f"HEALING missing={missing_heal} (info only)")
+    print(f"HEALING heal0 count={len(heal0)} heal1 count={len(heal1)}")
+    overlap_skip = set(cfg.get("healing_overlap_skip", []))
+    overlap = sorted(set(heal0) & set(heal1) - overlap_skip)
+    print(f"HEALING overlap heal0+heal1 (want [], skip={sorted(overlap_skip)})={overlap}")
+    print(f"GATE healing_overlap {fail_tag('healing_overlap', bool(overlap))}")
+
+    combat_knots = sorted([s for s in knots if any(COMBAT_CALL_RE.search(l) for l in knots[s])])
+    print(f"COMBAT knots count={len(combat_knots)} list={combat_knots}")
+    nblocks = sum(sum(1 for l in knots[s] if COMBAT_CALL_RE.search(l)) for s in combat_knots)
+    print(f"COMBAT blocks total={nblocks}")
+    viol_evmax = []
+    for s in combat_knots:
+        txt2 = chr(10).join(knots[s])
+        for mm in CAPPED_RE.finditer(txt2):
+            allow, ev, mxc = map(int, mm.groups())
+            if ev > mxc:
+                viol_evmax.append((s, ev, mxc))
+    print(f"EVADE_MAX viol(ev>max)={viol_evmax} (want [])")
+    print(f"GATE evade_max {fail_tag('evade_max', bool(viol_evmax))}")
+
+    rnt_knots = sorted([s for s in knots if any(RNT_RE.search(l) for l in knots[s])])
+    print(f"RNT knots count={len(rnt_knots)} list={rnt_knots}")
+    bespoke = set(cfg.get("rnt_bespoke_skip", []))
+    mix_skip = set(cfg.get("rnt_mix_skip", []))
+    skip21 = bool(cfg.get("rnt_skip_21", False))
+    expect21 = cfg.get("rnt_expect_21_divs", None)
+    rnt_part_viol = []
+    for s in rnt_knots:
+        if s in bespoke:
+            continue
+        if s == 21 and skip21:
+            continue
+        if s in mix_skip:
+            continue
+        txt3 = chr(10).join(knots[s])
+        divs = [int(m.group(1)) for ln in knots[s] for m in DIVERT_RE.finditer(ln)]
+        conds = RNT_COND_RE.findall(txt3)
+        if s == 21 and expect21 is not None:
+            if set(divs) != set(expect21):
+                rnt_part_viol.append((s, f"divs={sorted(set(divs))} want {sorted(expect21)}"))
+            continue
+        if len(set(divs)) == 1:
+            continue
+        if len(divs) == 2 and len(conds) >= 1:
+            op, thr_s = conds[0][0], conds[0][1]
+            try:
+                thr = int(thr_s)
+            except ValueError:
+                rnt_part_viol.append((s, f"thr parse {conds}"))
+                continue
+            hit = set()
+            for rr in range(10):
+                if op == '<=':
+                    take_first = (rr <= thr)
+                elif op == '>=':
+                    take_first = (rr >= thr)
+                elif op == '>':
+                    take_first = (rr > thr)
+                elif op == '<':
+                    take_first = (rr < thr)
+                else:
+                    take_first = (rr == thr)
+                hit.add(divs[0] if take_first else divs[1])
+            if hit != set(divs):
+                rnt_part_viol.append((s, f"2-way {op}{thr} hit={sorted(hit)}"))
+            continue
+        if len(divs) == 3:
+            try:
+                t0 = int(conds[0][1])
+                t1 = int(conds[1][1])
+                assert conds[0][0] == '<=' and conds[1][0] == '<='
+            except Exception:
+                rnt_part_viol.append((s, f"3-way parse conds={conds}"))
+                continue
+            hit = set()
+            for rr in range(10):
+                if rr <= t0:
+                    hit.add(divs[0])
+                elif rr <= t1:
+                    hit.add(divs[1])
+                else:
+                    hit.add(divs[2])
+            if hit != set(divs):
+                rnt_part_viol.append((s, f"3-way hit={sorted(hit)}"))
+            continue
+    print(f"RNT_PARTITION viol count={len(rnt_part_viol)} list={rnt_part_viol} (want [])")
+    print(f"GATE rnt_partition {fail_tag('rnt_partition', bool(rnt_part_viol))}")
+
+    exp_ck = args.expect_combat_knots if args.expect_combat_knots is not None else cfg.get("expected_combat_knots")
+    exp_cb = args.expect_combat_blocks if args.expect_combat_blocks is not None else cfg.get("expected_combat_blocks")
+    exp_rn = args.expect_rnt_knots if args.expect_rnt_knots is not None else cfg.get("expected_rnt_knots")
+    exp_cl = cfg.get("expected_combat_list")
+    exp_rl = cfg.get("expected_rnt_list")
+    print(f"EXPECT combat_knots={exp_ck} combat_blocks={exp_cb} rnt_knots={exp_rn}")
+    bad_expect = []
+    if exp_ck is not None and len(combat_knots) != exp_ck:
+        bad_expect.append(f"combat_knots={len(combat_knots)}!={exp_ck}")
+    if exp_cb is not None and nblocks != exp_cb:
+        bad_expect.append(f"combat_blocks={nblocks}!={exp_cb}")
+    if exp_rn is not None and len(rnt_knots) != exp_rn:
+        bad_expect.append(f"rnt_knots={len(rnt_knots)}!={exp_rn}")
+    if exp_cl is not None and combat_knots != list(exp_cl):
+        bad_expect.append(f"combat_list mismatch extra={sorted(set(combat_knots) - set(exp_cl))} missing={sorted(set(exp_cl) - set(combat_knots))}")
+    if exp_rl is not None and rnt_knots != list(exp_rl):
+        bad_expect.append(f"rnt_list mismatch extra={sorted(set(rnt_knots) - set(exp_rl))} missing={sorted(set(exp_rl) - set(rnt_knots))}")
+    print(f"GATE expect {fail_tag('expect', bool(bad_expect))} {bad_expect if bad_expect else ''}".rstrip())
+
+    todos = collections.defaultdict(list)
+    for sid, lines in knots.items():
+        for ln in lines:
+            for m in TODO_RE.finditer(ln):
+                todos[m.group(1)].append(sid)
+    print("TODO categories (info only):")
+    for k in sorted(todos):
+        v = sorted(set(todos[k]))
+        print(f"  {k}: count={len(v)} sections={v}")
+
+    split_marker = cfg.get("readability_split_marker")
+    read_allow = set(cfg.get("readability_allow", []))
+    read_fail = bool(cfg.get("readability_fail", False))
+
+    def knot_wrapped(lines):
+        txt = "\n".join(lines)
+        if split_marker and split_marker in txt:
+            pages = []
+            cur = 0
+            for ln in lines:
+                s = ln.strip()
+                if s.startswith("+ [Continue"):
+                    pages.append(cur)
+                    cur = 0
+                    continue
+                if not s:
+                    continue
+                if s.startswith(("~", "{", "}", "-", "+", "#", "/", "->")):
+                    continue
+                cur += len(s) + 1
+            pages.append(cur)
+            chars = max(pages) if pages else 0
+            return chars / 60.0, chars, len(pages)
+        chars = 0
+        for ln in lines:
+            s = ln.strip()
+            if not s:
+                continue
+            if s.startswith(("~", "{", "}", "-", "+", "#", "/", "->")):
+                continue
+            chars += len(s) + 1
+        return chars / 60.0, chars, 1
+
+    long_knots = []
+    for sid, lines in knots.items():
+        wrapped, chars, npages = knot_wrapped(lines)
+        if wrapped > 40 and sid not in read_allow:
+            long_knots.append((sid, round(wrapped, 1), chars))
+    long_knots.sort(key=lambda x: -x[1])
+    if read_fail:
+        print(f"READABILITY knots>40wrapped excl {sorted(read_allow)} count={len(long_knots)} list={long_knots[:30]} (want [])")
+        print(f"GATE readability {fail_tag('readability', bool(long_knots))}")
+    else:
+        print(f"READABILITY knots>40wrapped count={len(long_knots)} list={long_knots[:30]} (info only)")
+    all_wrapped = []
+    for sid, lines in knots.items():
+        wrapped, _, _ = knot_wrapped(lines)
+        all_wrapped.append(wrapped)
+    print(f"READABILITY wrapped stats: max={max(all_wrapped):.1f} mean={statistics.mean(all_wrapped):.1f} median={statistics.median(all_wrapped):.1f} p90={sorted(all_wrapped)[int(len(all_wrapped) * 0.9)]:.1f} (info only)")
+    for fsid in cfg.get("readability_focus", []):
+        if fsid in knots:
+            w, c, p = knot_wrapped(knots[fsid])
+            print(f"READABILITY sect{fsid} wrapped={w:.1f} chars={c} pages={p}")
+
+    if args.allow_mech is not None:
+        mech_allow = set(_common.parse_int_list(args.allow_mech))
+        print(f"ALLOW mech_untodoed override={sorted(mech_allow)}")
+    else:
+        mech_allow = set(cfg.get("mech_untodoed_allow", []))
+    flag = []
+    suppressed_by_mechcode = []
+    for sid, lines in knots.items():
+        txt_all = chr(10).join(lines)
+        has_todo = bool(TODO_RE.search(txt_all))
+        has_mechcode = bool(MECH_CODE_RE.search(txt_all))
+        hit = False
+        for ln in lines:
+            s = ln.strip()
+            if not s or s.startswith(("~", "{", "}", "-", "+", "#", "/", "->")):
+                continue
+            if DIGIT.search(s) and MECH_KW.search(s):
+                hit = True
+                break
+        if hit and not has_todo and not has_mechcode:
+            flag.append(sid)
+        elif hit and not has_todo and has_mechcode:
+            suppressed_by_mechcode.append(sid)
+    flag_eff = sorted(set(flag) - mech_allow)
+    print(f"MECH_UNTODOED digit+keyword without TODO nor mech-code: count={len(flag)} list={sorted(flag)} allow={sorted(mech_allow)} effective={flag_eff}")
+    print(f"GATE mech_untodoed {fail_tag('mech_untodoed', bool(flag_eff))}")
+    print(f"MECH_SUPPRESSED (no TODO but mech-code present, not flagged): count={len(suppressed_by_mechcode)} list={sorted(suppressed_by_mechcode)} (info only)")
+    all_hits = []
+    for sid, lines in knots.items():
+        for ln in lines:
+            s = ln.strip()
+            if not s or s.startswith(("~", "{", "}", "-", "+", "#", "/", "->")):
+                continue
+            if DIGIT.search(s) and MECH_KW.search(s):
+                all_hits.append(sid)
+                break
+    print(f"MECH_HITS digit+keyword total: count={len(all_hits)} (info only)")
+    if cfg.get("nodigit_scan"):
+        nod_allow = set(cfg.get("mech_nodigit_allow", []))
+        restore_re = re.compile(r"restor|regain", re.IGNORECASE)
+        endur_re = re.compile(r"endurance", re.IGNORECASE)
+        flag_nodigit = []
+        for sid, lines in knots.items():
+            txt_all = chr(10).join(lines)
+            if TODO_RE.search(txt_all) or MECH_CODE_RE.search(txt_all):
+                continue
+            for ln in lines:
+                s = ln.strip()
+                if not s or s.startswith(("~", "{", "}", "-", "+", "#", "/", "->")):
+                    continue
+                if restore_re.search(s) and endur_re.search(s):
+                    flag_nodigit.append(sid)
+                    break
+        flag_nodigit_eff = sorted(set(flag_nodigit) - nod_allow)
+        print(f"MECH_NODIGIT restor/endurance without mech-code: count={len(flag_nodigit)} list={sorted(flag_nodigit)} (want [])")
+        print(f"GATE mech_nodigit {fail_tag('mech_nodigit', bool(flag_nodigit_eff))}")
+
+    jf = full / cfg.get("full_json", "book%s_full.json" % book)
+    if jf.exists():
+        d = json.loads(jf.read_text(encoding="utf-8-sig"))
+        print(f"JSON {jf.name}: inkVersion={d.get('inkVersion')} keys={list(d.keys())} root_len={len(d.get('root', []))} listDefs={list(d.get('listDefs', {}).keys())[:5]}")
+        bad_json = (d.get("inkVersion") != 21)
+        print("GATE json_inkversion %s got=%s want=21" % (fail_tag('json_inkversion', bad_json), d.get('inkVersion')))
+    else:
+        print(f"JSON {jf.name}: SKIP (not built yet)")
+
+    print(f"QA_FULL book={book} {'PASS' if not fails else 'FAIL: ' + ','.join(fails)}")
+    sys.exit(1 if fails else 0)
+
+
+if __name__ == "__main__":
+    main()

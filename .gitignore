@@ -1,0 +1,31 @@
+# Project Aon copyrighted raw materials - personal use only, NEVER commit book text
+# Created by download_books.sh (default ./Materials/, or $LONEWOLF_MATERIALS outside repo).
+Materials/
+*.epub
+*.pdf
+*.xhtml.zip
+xhtml/
+# eenk build outputs (may contain book text)
+*.bin
+*.eenk
+*.media
+*.epdfont
+/.eenk_saves/
+# book port workspaces - prose-bearing files stay local-only (generalised book*/ for future books)
+book*/book??.ink
+book*/ingest_output/
+book*/build/
+book*/*.json
+# Wave 2B per-book build config (data only, no prose) -- must be committed.
+!book*/book.json
+# local toolchain binaries (downloaded, large)
+book*/tools/bin/
+# contributor hygiene (also in root .gitignore; repeated for subtree publishing)
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+.page_*.html
+*.tmp
+# public snapshot repo lives here (separate git repo, no history link) — never track in private
+public-repo/

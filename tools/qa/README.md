@@ -1,0 +1,96 @@
+# Lone Wolf shared QA suite (stdlib-only, no prose output)
+
+One suite for all books. Per-book differences live in `bookNN/qa_config.py`
+(data only). Shared scripts resolve the book dir from `--book` / `--book-dir`.
+
+## Layout
+
+- `Lone Wolf/tools/qa/` — shared scripts (this dir)
+  - `qa_full.py` — main structural gate (knots/diverts/orphans/gates/checks)
+  - `qa_fuzz.py` — random-walk reachability + static RNT unit + directed tests
+  - `qa_montecarlo.py` — combat Monte Carlo (books 02/03; SKIP for 01)
+  - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02/03)
+  - `qa_bfs_crt.py`, `qa_detail.py`, `qa_gaps.py`, `qa_signals.py`,
+    `qa_unvisited.py` — book-01 diagnostics, invoke with `--book 01`
+  - `_common.py` — path/config/knot/seed helpers (not a gate)
+- `bookNN/qa_config.py` — per-book config: regexes, skips, ALLOW lists,
+  expected combat/RNT counts+lists, fuzz/montecarlo parameters, toolkit path.
+
+## How to run
+
+From a book dir, or anywhere with `--book`:
+
+```bash
+cd Lone\ Wolf/book01
+python ../tools/qa/qa_full.py --book 01
+python ../tools/qa/qa_fuzz.py --book 01 200
+python ../tools/qa/qa_p8.py --book 01
+python ../tools/qa/qa_bfs_crt.py --book 01   # diagnostics, book 01 only
+
+cd ../book02
+python ../tools/qa/qa_full.py --book 02
+python ../tools/qa/qa_fuzz.py --book 02 200
+python ../tools/qa/qa_montecarlo.py --book 02
+
+cd ../book03
+python ../tools/qa/qa_full.py --book 03
+python ../tools/qa/qa_fuzz.py --book 03 200
+python ../tools/qa/qa_montecarlo.py --book 03
+```
+
+Or with an explicit dir (also used for temp-copy negative tests):
+
+```bash
+python Lone\ Wolf/tools/qa/qa_full.py --book-dir /tmp/book01_neg
+```
+
+QA reads `build/full/sections_*.ink` + `build/full/bookNN_full.json` only
+(`qa_p8` additionally reads the toolkit/CRT text via the config path).
+All scripts print counts/section-numbers/regexes only — never book prose.
+
+## Failure vs info
+
+Exit codes: 0 pass (or SKIP), 1 genuine violation, 2 usage/env error.
+
+`qa_full` FAILS on: knots missing, unresolved diverts, orphans excl
+start/terminals, choice-audit violations (many/dup/long/digits), healing
+overlap, evade_max, RNT partition violations, mech_untodoed (minus ALLOW),
+mech_nodigit (when scanned, minus ALLOW), readability over-limit (only when
+the book config marks it gating), expected combat/RNT counts/lists mismatch,
+final JSON inkVersion mismatch (validated only when the compiled JSON is
+present; absent prints SKIP). INFO-only: terminals, fanout, gated/continue
+lists, checkpoint missing, healing missing/counts, TODO categories,
+readability stats, mech suppressed/hits.
+
+`qa_fuzz` FAILS on: walk softlocks, static RNT_UNIT miss, directed-test fail.
+INFO-only: gated/mandatory lists, visit coverage, unvisited sampling,
+walk RNT outcomes, gated-only, combat-branch coverage.
+
+`qa_montecarlo` FAILS on: parse-count mismatch vs config expects, mid-low
+winrate outside ALLOW, drain/sword/shield/helm/waist advantage failures,
+plus timeout/evade-death checks where the book config enables them.
+
+`qa_p8` FAILS on any of its S1/S3/S4/S5 checks (book 01 only).
+
+## ALLOW mechanism
+
+Explicit per-book exceptions live in `bookNN/qa_config.py`:
+
+- `mech_untodoed_allow` — e.g. book 02 allows sect 242 (documented false
+  positive: digit+keyword prose hit with mechanics already encoded).
+- `mech_nodigit_allow`, `healing_overlap_skip`, `readability_allow`,
+  `rnt_mix_skip` / `rnt_bespoke_skip` / `rnt_unit_loop_skip`,
+  `mc_allow_midlow` — same pattern: named lists with a comment.
+- `expected_combat_list` / `expected_rnt_list` (+counts) — exact structural
+  fingerprint; any drift fails the gate until the config is updated.
+
+Overrides for ad-hoc checks: `qa_full.py` accepts `--expect-combat-knots`,
+`--expect-combat-blocks`, `--expect-rnt-knots`, and `--allow-mech` (comma
+list, e.g. `--allow-mech none`). These never touch build outputs.
+
+## Determinism
+
+All fuzz seeds derive from stable hashlib digests of the config name, plus a
+fixed master seed for the random5 discipline sets. The same seed set is used
+on every run on every machine. Monte Carlo uses fixed per-sect seeds.
+No seeding depends on interpreter string randomization.

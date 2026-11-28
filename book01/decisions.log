@@ -1,0 +1,240 @@
+# decisions.log — Book 1 rulings (no prose quotes, committable)
+
+Format: `sectNNN | topic | ruling | reason`
+Example: `sect045 | evade | Evade takes effect after 2 rounds per section text | explicit`
+
+(Rulings appended during P2/P3 porting.)
+
+sect001 | sixth_sense_gate | First choice shown only with Sixth Sense; other two always open | explicit discipline gate
+sect085 | evade_choice | South-flight option is a plain section divert, not combat evade rounds; no stats in 85 | explicit, combat lives in 229
+sect275 | rnt_split | roll 0-4 diverts 345, roll 5-9 diverts 74 via temp roll + conditional diverts | explicit table
+sect229 | combat_stats | Kraan CS16 END25, fight to death, no evade, Mindblast allowed | explicit, no immunity stated
+sect229 | cs_penalty | Dust -1 CS implemented as temp lw_cs -1 around combat tunnel, restored after | explicit section text
+sect229 | post_win | Win branches target out-of-pilot 267/125, routed via pilot_end stub with pilot_next set | pilot scaffolding
+sect074 | combat_defer | No stats in 74; fight branch targets out-of-pilot 138, routed via stub | explicit, stats live in target
+pilot | stub_targets | Out-of-pilot 19/125/131/138/222/267/272/281 divert to pilot_end with pilot_next set | pilot scaffolding
+pilot | healing | Non-combat knots call end_section_healing(0) on entry; 229 calls (1) post-combat | Healing discipline rule
+pilot | false_signals | Ingest meal/item/combat/death flags on 1/85/141/275/56/333/345 are prose-substring hits; no such mechanics encoded | verified against source
+pilot | typography | UTF-8 kept for accented glyphs and em/en dashes; smallcaps flattened to caps; illustrations omitted | text-only v1 fidelity
+pilot | choice_style | Choice labels show core action only: strip conditional-wish prefix and turn/go-to-number suffix, capitalize first letter; gates, diverts, body prose unchanged; keep labels distinct per knot | readability, no section numbers in choices
+pilot | no_page_numbers | Body prose shows no turn/go-to numbers: nav sentences covered by choices deleted, RNT keeps ranges but drops targets, single-exit Turn-to deleted (silent divert); labels/knots/diverts/conditions/mechanics unchanged | readability, choices+diverts carry navigation
+full | draft_scope | 350 knots, 558 sect diverts (555 true +3 (1 for 21, 2 for 180)), 0 unresolved, 17 terminals, 0 orphans | structural graph
+full | rnt | RNT as conditional diverts, not choices; 15x2-way, 3x3-way std, 2x1-way cost, 1x3-stage | structural fanout
+full | combat | combat() iff >=1 p.combat; 29 sections, 39 blocks; sequential; allow 7, plain 4 | structural stats
+full | evade_rounds | TODO for 43/169/231/339; allow 3/1/2/0; 203 reachable via choice | explicit round rules
+full | immunity | immune_mb=1 for 133/170/255/342; TODO verify | explicit immunity
+full | temp_mods | CS mods as TODO, no auto-apply; 10 combat sections | explicit temp rules
+full | mech | meal/gold/item as prose + TODO(mech), no auto-calls; meal 7, gold 18, item 41 | explicit inventory
+full | nav_mech | END/key/gold/lose gates as conditional/TODO; 10 sections | explicit gates
+full | trailing | TODO for 8/43/214; pre/post kept as prose | explicit trailing
+full | hand_rnt | TODO for 21/158/188; 21 3-roll, cost singles conditional | explicit complex RNT
+full | 1link_other | TODO for 11 singles; pre/post as prose + silent divert | explicit singletons
+full | evade_deferred | plain divert for 85/144/262/322; TODO verify | explicit no-stats evade
+full | mandatory_gates | conditional diverts for 52/128/162/242/272/303 | explicit have/do-not
+sect180 | evade_dup | 3 evade checks same target; Ink 4 diverts vs 2 true | sequential evade
+sect021 | hand_rnt | 3-roll chain 5/7/9; 189x2 +312 + game_over; TODO | explicit staged rule
+sect227 | lose_check | start_end/lost flag; 271 vs 348; TODO | explicit wound check
+sect231 | evade_fix | allow=1 rounds=2 evaded->7 win/still->94/203 via choice; TODO max-rounds | P1 reachability
+sect339 | evade_fix | allow=1 rounds=0 evaded->7 win/still->94/203 via choice; TODO max-rounds | P1 reachability
+sect017 | cs_mod | -1 CS whole-fight via lw_cs wrapper + restore | explicit
+sect029 | cs_mod | -2 CS whole-fight unless Mindshield via conditional wrapper | explicit
+sect034 | cs_mod | -2 CS whole-fight unless Mindshield via conditional wrapper | explicit
+sect055 | cs_mod | +4 CS whole-fight via wrapper + restore | explicit surprise
+sect136 | cs_mod | +1 CS single wrapper spanning Giak1+Giak2 sequential | explicit higher ground
+sect170 | cs_mod+immune | -3 CS if no Torch via pack check; immune_mb=1; Torch added to PackGear; penalty checks Torch only per penalty clause | explicit
+sect229 | cs_mod | -1 CS wrapper re-applied from pilot to full draft | explicit
+sect260 | cs_mod | -4 CS single wrapper spanning Giak1+Giak2; WS bonus suppressed via temp weapon hold (bare hands = not wielding) | explicit unarmed
+sect283 | cs_mod | R1 +2 then R2+ -2-unless-Mindshield via two-phase (inline R1 + combat tunnel with remaining END); phase-2 round numbers restart | explicit per-round rule
+sect342 | cs_mod+immune | -2 CS unless Mindshield via wrapper; immune_mb=1 | explicit
+sect133 | immune | immune_mb=1 verified, no CS mod | explicit
+sect255 | immune+item | immune_mb=1 verified, no CS mod; weapon pickup deferred to P4 mech-item | explicit
+sect043 | evade_rounds | allow=1 floor=3 evaded->106 win->195 correct as drafted; wound-risk trailing stays TODO | explicit after-3
+sect169 | evade_rounds | allow=1 floor=1 evaded->23 win->137 correct as drafted | explicit after-first
+sect231 | evade_max_rounds | combat_capped floor=2 cap=4 evaded->7 win->94 timeout->203; replaces placeholder win/still choices | explicit within-4/still-after-4 + after-2
+sect339 | evade_max_rounds | combat_capped floor=0 cap=4 evaded->7 win->94 timeout->203; replaces placeholder win/still choices | explicit within-4/still-after-4 + any-stage
+sect021 | hand_rnt_fix | keep 3-roll chain >=5/>7/==9 to 189/189/312/death; add lw_end=0+check_death before game_over | verified staged rule
+sect158 | hand_rnt_fix | add unconditional -6+check_death/game_over before RNT; keep single roll >=6 for -4 then 106 | verified 0-5/6-9 + pre-cost
+sect188 | hand_rnt_fix | keep single roll <=6 pack-loss vs else -3 then 303; pack-loss as pack=()+meals=0; has_backpack block deferred to P4; weapons/gold/special retained | verified 0-6/7-9
+p2 | workflow | enrich via tools/enrich_p2.py after draft_book01.py (idempotent, regen-verified byte-identical); combat_capped() + Torch in toolkit | P2 implementation
+sect009 | nav_mech:item | Vordak Gem gate via pack ? VordakGem conditional choice + fallback 236/292 | verified possess/not split
+sect012 | nav_mech:gold | pay branch gated gold>=10, deduct add_gold(-10) at single-inbound 262 entry; fallback 247 | verified 10-pay/else split
+sect023 | nav_mech:item | Golden Key branch via pack ? GoldenKey; MOM + pin branches unchanged 326/151/337 | verified 3-way
+sect078 | nav_mech:offer | plain 3-choice kept 132/12/220; gate enforced at 12 (TODO false positive) | verified
+sect173 | nav_mech:item | Silver Key gate via pack ? SilverKey conditional choice + fallback 158/259 | verified have/not split
+sect203 | nav_mech:end_thresh | -10 then lw_end>=10 ->80 else 344 with death-first ordering correct as drafted | verified threshold/direction
+sect227 | nav_mech:lose_check | start_end/lost split 271/348 correct as drafted | verified lose-any/flawless
+sect247 | nav_mech:offer | plain 2-choice kept 159/220; pack-nonempty gate optional P4 polish | verified
+sect276 | nav_mech:lose | -1 then 213 correct as drafted | verified amount/target
+sect343 | nav_mech:lose | -2 then 213 correct as drafted | verified amount/target
+sect262 | mech_gold | deduct add_gold(-10) at entry (single-inbound from 12 pay; same-txn as 12 demand) | verified
+sect052 | mandatory_gate | AnimalKinship have->225 else->250 auto-divert, no wish/may | verified source
+sect128 | mandatory_gate | Hunting have->297 else->336 auto-divert, no wish/may | verified source
+sect162 | mandatory_gate | MindOverMatter have->258 else->127 auto-divert; mech-gold TODO false positive (gold retained), keep mech-item for P4 pack+weapons wipe incl meals | verified source
+sect242 | mandatory_gate | Mindshield have->166 else->9 auto-divert, no wish/may | verified source
+sect272 | mandatory_gate | Tracking have->134 else->305 auto-divert kept; have-branch 'may' treated as flavor (no decline clause, unlike 105) | ruling
+sect303 | mandatory_gate | Camouflage have->237 else->72 auto-divert, no wish/may | verified source
+toolkit | inv_keys_gems | PackGear += GoldenKey, SilverKey, VordakGem (Backpack per source); generic Key/Gem retained for P4 | verified 2-key/multi-gem ambiguity
+p3 | workflow | enrich via tools/enrich_p3.py after enrich_p2 (idempotent, regen-verified byte-identical) | P3 implementation
+sect037 | mech-meal | must-eat w0 urban citadel exterior bars Hunting | ruling city-ground not wild
+sect130 | mech-meal | must-eat w1 forest clearing | verified
+sect147 | mech-meal | must-eat w1 forest-path landmark | verified
+sect235 | mech-meal | must-eat w1 mounted forest-track | verified
+sect300 | mech-meal | must-eat w1 open-country | verified
+sect113 | mech-meal+item | Laumspur 2 doses 1-slot Herbs, auto-substitute in require_meal +3, manual eat deferred P5 | ruling counted special-consumable
+sect184 | mech-meal | +4 partial then must-eat w1 roadside, fresh food eligible | ruling pickup-before-eat + partial
+p4 | gold-auto | all 11 pickups auto-take, no take/leave, clamp handles 50-cap | ruling no downside
+sect046 | mech-gold | fee-2 gate gold>=2 on ->246 only, deduct add_gold(-2) at 246 entry single-inbound same-txn | verified P3-style
+sect162 | mech-gold | FP 0-delta preservation only | verified
+sect212 | mech-gold+item | FP both, no currency/transfer | verified
+sect349 | mech-gold | FP chain not crowns, pendant is item-side | verified
+sect350 | mech-gold+item | FP both endgame decor | verified
+p4 | item-auto | optional takes -> auto v1, capacity fail silent miss, take/leave + swap/discard UI deferred P5 | ruling v1 simplicity
+sect020 | mech-item | Backpack regain has_backpack=1 +2 partial +Dagger auto | verified
+sect062 | mech-item | containers grant has_backpack=1 +3 partial +Sword auto | ruling
+sect076 | mech-item | Vordak via add_vordak_gem after -2 death-first | verified wound-then-pickup
+sect304 | mech-item | Vordak via add_vordak_gem after -2 death-first | verified wound-then-pickup
+sect009 | mech-item | gate upgrade pack?VordakGem -> has_vordak_gem() accepts VordakGem2 | P4 duplicate support
+sect236 | mech-item | consume remove_one_vordak_gem + permanent lw_cs-1, no floor | verified erase-one-if-two
+sect137 | mech-item | 20-in-1 as single generic Gem via add_pack(Gem) | ruling value unused book1
+sect144 | mech-item | theft 1-pack-else-1-weapon deterministic least-critical-first via remove_one_* after -2 death-first | ruling choice deferred P5
+sect277 | mech-item | break 1 weapon via remove_one_weapon deterministic | ruling choice deferred P5
+sect162 | mech-item | strip pack+meals+weapons+backpack+laumspur, gold+special retained, before gate | verified
+sect174 | mech-item | swim strip same, gold+special retained | verified
+sect205 | mech-item | strip same before RNT | verified
+sect258 | mech-item | strip same linear | verified
+sect294 | mech-item | strip same before RNT | verified
+sect188 | mech-item | pack-loss branch += has_backpack=0 + laumspur=0 | verified
+sect170 | mech-item | penalty checks Torch and Tinderbox conjunct both places | verified
+sect164 | mech-item | Potion pickup only, Alether +2 one-fight use deferred P5 | ruling
+sect255 | mech-item | Prince Sword -> Sword auto pre-combat usable this fight | ruling Armory map
+sect347 | mech-item | ShortSword -> Sword + Tinderbox + Torch auto | ruling Armory map
+sect291 | mech-item | Dagger-or-Spear exclusive smart-auto Spear-if-WS-Spear else Dagger | ruling
+sect307 | mech-item | +1 partial + exchange-only Warhammer requires >=1 not-already-have via deterministic swap | ruling
+sect349 | mech-item | Pendant as NEW SpecialGear Pendant via add_special auto persists cross-book | ruling
+sect123 | mech-item | no-op router, pickup in 304 | verified
+sect328 | mech-item | no-op router, pickup in 76 | verified
+sect045 | mech-item | FP narrative armament only, combat in 180 | verified
+sect083 | mech-item | FP demand only here, wipe in 205 | verified
+sect098 | mech-item | FP keyword only | verified
+sect297 | mech-item | FP held-weapon use no transfer | verified
+sect338 | mech-item | FP temp separation net zero same node | verified
+toolkit | inv_p4 | += has_backpack/laumspur/VordakGem2/Pendant + add_meals_partial + vordak/remove helpers + require_meal laumspur sub | P4 implementation
+p4 | workflow | enrich via tools/enrich_p4.py after enrich_p3 (idempotent, regen-verified byte-identical) | P4 implementation
+p5 | 1link | 11 singles silent-divert verified linear 1-div no-RNT no-combat no-gate (8->70,16->192,48->243,69->272,150->83,164->308,214->125,243->97,300->13,301->27,346->14) | verified
+p5 | trailing | 8+214 post surfaced as body kept, 43 7wc dropped-by-design combat+evade nomech (106/195 P2-verified) | ruling
+p5 | evade_deferred | 85/144/262/322 plain 2-choice evade-idx1 no-stats verified, lose/theft/gold orthogonal preserved | verified
+p5 | labels | shorten_label N=60 R1-R7 smart cuts + hard truncate, 39 longs -> 0 viol, 0 new dups, P2-P4 label-agnostic safe | implementation
+p5 | potion | Alether +2 CS one combat via potion_active + offer_potion pre-combat Drink/Keep, clear on win/dead/evaded/timeout, stacks with WS/MB/temp, 170 pre-temp 283 pre-R1 + R1-win clear | ruling
+p5 | laumspur | manual eat via offer_laumspur Eat/Keep loop after require_meal (never before), pickup via offer_laumspur_pickup dose-merge 1-slot | ruling
+p5 | take_leave | weapons/pack/meals/vordak/laumspur via offer_* Take/Leave + Swap (full) + duplicate/backpack guards, gold/special/strips/theft/break/exchange stay auto | ruling v1 UI
+p5 | torch | single Torch kept, no Torch2 (1 pickup 347, 1 check 170 conjunct), plural prose maps to take-one | verified Book1
+p5 | header | @title Lone Wolf 1: Flight from the Dark @author Joe Dever in draft main, UTF-8 kept (inklecate-clean, epdfont Unicode) | implementation
+toolkit | inv_p5 | += potion_active/has_potion/bonus_potion/drink/clear/add_laumspur + offer_potion/laumspur/weapon/pack/laumspur_pickup/vordak/meals + effective_cs potion + combat clear | P5 implementation
+p5 | workflow | enrich via tools/enrich_p5.py after enrich_p4 (idempotent, explicit 47 + generic potion 27, TODO 0) | P5 implementation
+toolkit | creation_bonus | RNT 0-9 bonus table (Sword/Helmet+2/2Meals/Chainmail+4/Mace/HealingPotion/Spear/Quarterstaff/+12Gold/Broadsword) + Helmet/Chainmail Special + HealingPotion Pack 1-dose | verified equipmnt table
+toolkit | healing_potion | 1-slot +4 capped post-combat only via drink/offer_healing_potion (dead/full guards), never pre-combat unlike Alether | ruling post-combat use
+toolkit | unarmed | global -4 in effective_cs if 0 weapons + WS guard, suppress_unarmed escape for 260 manual | verified bare-hands rule
+toolkit | theft_helper | remove_one_backpack_item_or_meal pack-then-meals-then-weapon | implementation
+toolkit | combat_auto | [Fight to the end] auto-loop + 2-line rounds, breaks on evade, potion clear all exits | e-ink UX
+toolkit | capped_evade | evade offered once before timeout at max rounds, preserves win/dead/evaded/timeout | ruling choice-before-timeout
+toolkit | wizard | paged 5+5 disciplines + 4+4 WS, Picked list, Reroll stats pre-pick, Undo last, max 6 visible | e-ink button UX
+toolkit | ws_choice | free-choice WS weapon vs RNT-random is intentional UX deviation, table preserved elsewhere | ruling
+toolkit | offer_meals_swap | full-pack Swap mirrors offer_pack (17 + HealingPotion), Herbs clears laumspur | v1 UI parity
+p6 | labels | shorten N=85 + extended prep cuts + trailing filler strip, 35 dangles -> 0, viol_long>85 0, max 83 | implementation
+p6 | quotes | label-only quote hygiene (fold 8217, drop unbalanced), 225 fallback Continue, body keeps UTF-8 | implementation
+p6 | victory | 350 appends Press BACK cue before END, game_over terminals unchanged | eenk UX
+p6 | longknot | body>1200 logged (7/131/349/350), no Ink split, Continue deferred to sim verify | verified
+sect197 | mech-item | Short Sword offer as Sword after +6 gold | verified pickup
+sect247 | nav_mech:offer | 159 gated has_backpack+pack_used>0, 220 fallback open | verified offer-requires-item
+sect184 | mech-meal | ground-eat skip require_meal once if offer took 0 + no meal/laumspur/hunt | ruling fresh-food eligible
+sect144 | mech-item | theft via helper pack-or-meal-else-weapon, wound-first ordering preserved | verified theft-before-wound vs death-first
+sect170 | cs_mod | penalty Torch-only literal (revert conjunct), light-up conjunct stays prose | verified penalty clause
+sect260 | cs_mod | manual -4 kept + suppress_unarmed wrapper (covers armed+unarmed, avoids -8) | verified unarmed global
+sect315 | mech-item | Soap decor no state | ruling flavor
+p6 | potion | first-only per knot (dedup 7: 112/136/138/180/253/260/336), once-per-section strict | ruling
+p6 | healing_post | generic post-combat offer in 29 combat knots after heal(1), dead-guarded | implementation
+p6 | qa | viol_long 60->85, combat regex capped, MECH_UNTODOED mech-code check, fuzz N200 + RNT unit 22/22 + directed 21->312, qa_recompile fresh | implementation
+p6 | workflow | enrich via tools/enrich_p6.py after enrich_p5 (idempotent, explicit 7 + dedup 7 + heal 29, TODO 0) | P6 implementation
+toolkit | offer_dead_guard | offer_potion + offer_laumspur return early when lw_dead==1, mirrors offer_healing_potion | P7 dead-UI consistency
+toolkit | laumspur_status | offer_laumspur loop prints END x/max + Herbs doses line before Eat/Keep | P7 e-ink status visibility
+toolkit | healing_full_guard | drink_healing_potion returns 0 at full END, no dose consumed | P7 no-waste at cap
+toolkit | offer_take_labels | Take shows identity: Take {w}/{item}/{doses} Herbs/Vordak Gem/{n} Meals; Swap Herbs shows ({laumspur}) doses, Leave unchanged | P7 button-only disambiguation
+toolkit | wizard_review | pick at 5 diverts to review (Keep/Undo) + ws_pick Back to disciplines, max 6 visible kept, can_undo unchanged | P7 undo-before-kit fix
+toolkit | creation_reroll | Reroll stats also rerolls creation_bonus (full re-randomize, no keep-exploit) | P7 reroll coherence
+toolkit | header_include | Usage comment fixed to mains INCLUDE crt.ink + toolkit.ink, matches NOTE | P7 doc contradiction fix
+toolkit | remove_weapon_tail | removed dead ~weapons=() tail in remove_one_weapon (all 8 Armory covered, unreachable) | P7 dead-code removal
+toolkit | ws_suppress | bonus_weaponskill returns 0 when suppress_unarmed==1 (bare-hands suppresses WS even if list retained) | P7 sect260 coherence
+toolkit | crt_lf | crt.ink CRLF normalized to LF, content-identical (git-normalized, no diff) | P7 line-ending hygiene
+p7 | deferred_dangles | dangling-arrow mass rewrite NOT done, P6 label pipeline already yields 0 viol; revisit only if QA flags | deferred scope-control
+p7 | deferred_autotake | auto-take semantics unchanged (gold/special/strips/theft/break/exchange stay auto, offer_* Take/Leave only) | deferred v1 UI freeze
+p7 | deferred_meal_ret | require_meal return values unchanged (1 ate-or-laumspur / 2 hunted / 0 starved) | deferred mech freeze
+p7 | deferred_potion_clear | potion clear semantics unchanged (clear on win/dead/evaded/timeout, first-only per knot) | deferred mech freeze
+p7 | parse_combat | CS/EN via explicit COMBAT SKILL/ENDURANCE regex + assert, replaces last-two-numbers | fail-loud, byte-identical Book1
+p7 | within_rounds | WITHIN supports word-numbers parity with AFTER via WORD_NUM | robustness, Book1 digit-4 only
+p7 | rnt_partition | rnt2/rnt3 sorted by range start + gapless 0-9 assert fail-loud | robustness, Book1 already sorted
+p7 | single_cost | pack vs END predicate selection + assert, not sort position | robustness, 158/188 byte-identical
+p7 | single_lose | bare/other singles scan choice full for LOSE_N plus bodies | robustness, Book1 none hit
+p7 | weapon_names | WEAPON_NAME_RE defined, not wired to TODO (bare FP on enemy armament, pickups explicit P4/P6) | preserve 0 TODO, byte-identical
+sect144 | theft_patch | P4 theft insert via label-agnostic regex preserving label, was hardcoded Fight | robustness to shortener, byte-identical
+sect246 | single_inbound | deduct-at-entry asserts single-inbound 46->246 fail-loud in P4 | same-txn safety
+sect262 | single_inbound | deduct-at-entry asserts single-inbound 12->262 fail-loud in P3/P4 | same-txn safety
+p7 | p6_ate | _p6_ate dead temp documented-only, kept for byte-identical stability | zero semantic gain to remove
+p7 | healing_post | offer_healing_potion gated win-only + dead guard, was ungated post-combat | intended semantic fix, 29-knot diff
+p7 | combat_heal0 | combat knots skip entry healing(0), only post healing(1), already 321/29 no overlap | semantic guard, no diff
+p7 | qa_evade_max | qa_full asserts evade_rounds<=max_rounds for capped 231 2/4 339 0/4 | pipeline check
+p7 | qa_rnt | qa_full static 0-9 RNT partition check mirrors fuzz unit | pipeline check
+p7 | qa_continue | qa_full Continue fallback lister 26/225/250/299 intentional | review note
+p7 | workflow | regen via draft+enrich_p2..p6 after pipeline harden, idempotent exact-once fail-loud | P7 implementation
+toolkit | newchar_reset | new_character resets disciplines/lw_dead/suppress/combat_result/potion/ws (restart-safe) | P8 re-entry fix
+toolkit | swap_meal | offer_pack/laumspur/vordak gain Swap-Meal when full (quest unblocked if meals held) | P8 softlock fix
+toolkit | meal_hunt_first | require_meal checks free Hunting before consuming Laumspur dose | P8 no-waste
+toolkit | laumspur_guards | eat_laumspur dead + full-END guards mirror healing potion | P8 no-waste
+toolkit | dup_guards | add_weapon/add_pack duplicate returns 0 (LIST no-op must not succeed) | P8 correctness
+toolkit | zero_guards | add_meals/partial/laumspur/healing n<=0 returns 0 (no 0-dose slot, no negative) | P8 correctness
+toolkit | undo_stack | can_undo stack-based 1..4 (page param ignored, call-compat kept) | P8 wizard fix
+toolkit | ws_protect | remove_one_weapon drops non-WS first (2-pass), tail returns 0 | P8 bonus protect
+toolkit | suppress_autoclear | combat/capped clear suppress_unarmed on all 8 exits (leak-proof manual wrapper) | P8 260 safety
+toolkit | vordak_labels | Swap VordakGem/Gem2 both show Swap Vordak Gem (no internal leak) | P8 button-only
+toolkit | meals_feedback | offer_meals Take/Swap prints Took count (partial visible) | P8 feedback
+toolkit | kit_status | finish_kit dynamic Meals/Pack/Special/CS/END/Gold (bonus-aware) | P8 status
+toolkit | vordak_3rd | add_vordak_gem 3rd returns 0 when both held | P8 correctness
+toolkit | capped_clamp | combat_capped clamps max_rounds>=1 | P8 defense
+toolkit | drink_guards | drink_potion dead/active guards (offer also guards) | P8 defense
+toolkit | meals_noquest | offer_meals excludes GoldenKey/SilverKey/VordakGem* swaps (no quest-for-meal softlock) | P8 safety
+toolkit | heal_helper | add_healing_potion(n) dose-merge helper mirrors add_laumspur | P8 consistency
+p8 | potion_each | offer_potion before EACH combat until drunk (Keep re-offers); clear per combat kept (one-combat duration); supersedes P6 first-only | ruling multi-fight
+sect260 | armed_scope | -4 unconditional verified (narrative disarm, bare-hands clause); manual+suppress covers armed+unarmed, no -8 | verified source
+sect236 | cs_floor | permanent -1 clamps lw_cs>=0 | P8 defense
+p8 | strips_heal | 5 strips + 188 pack-loss reset healing_potion=0 + potion_active=0 (P4 emits, P5 verifies) | leak fix
+p8 | wipe_guard | draft aborts if enrich markers present unless --force | workflow safety
+p8 | draft_safe | dead-code removal (DISC/WEAPON/OR_LESS), EVADE/LOSE extend, pendant, WORD_NUM 7+, ABOVE wire, class-split, close, escape, choice-assert | robustness byte-identical
+p8 | gold_revert | GOLD crowns extension REVERTED (76/242/304 FP: royal headwear + value-desc, no transfer); currency pattern deferred | verified FP
+p8 | deferred_win | WIN when/after extend deferred (39 hit, unknown impact) | scope-control
+p8 | deferred_tempcs | TEMP_CS lose/gain extend deferred (236 permanent vs temp distinction) | scope-control
+p8 | deferred_itemgate | ITEM_GATE carrying/bearing deferred (161 pickup vs gate) | scope-control
+p8 | deferred_labels | shorten reorder + verb-guarantee deferred (0 viol, churn risk) | scope-control
+p8 | rnt_count | full RNT is 22 (21 draft + 283 R1), not 21; full|rnt line stale but kept | correction
+p8 | quotes_4 | P6 Continue fallback is 4 knots (26/225/250/299), not sect225 only | clarification
+p8 | theft_order | 144 order is wound→check_death→theft (wound-first); theft_patch phrasing clarified | clarification
+p8 | author | header Dever-only is intentional text-only v1 (Chalk illustrations deferred to .media pass) | ruling
+p8 | size | JSON 431.7KB >400KB SRAM OVER (streaming proof needed); .bin ~350KB fits 3.375MB cache | X4 risk note
+p8 | qa | build/qa_p8.py (toolkit/main/size/BACK/20w/inventory/markers/multi-offer) + tools/p8_smoke.ink (guards compile-clean) | P8 coverage
+p8 | workflow | regen draft --force + enrich_p2..p6 after P8 (TODO 0, 0 errors, BFS 350/350, fuzz 98.6% 0 softlocks, RNT 22/22) | P8 implementation
+cover | book01_thumb | FlightfromtheDark.jpg (247x402 36KB) Materials->build/full/cover.jpg gitignored; draft auto-copies + emits @cover/@thumbnail cover.jpg (same file, eenky resizes 480x800/156x156) | implementation
+toolkit | p9_feedback | offer_weapon/pack/laumspur_pickup/vordak Take/Swap print Took/Swapped + state (mirrors offer_meals); Leave stays silent (choice is feedback) | P9 user-report silent-pickup
+toolkit | p9_takegold | take_gold(n)/take_special(s) tunnels (cap-aware Took/Paid/Pouch prints); sections migrate ~ add_gold/add_special -> tunnels | P9 auto-feedback
+sect267 | p9_offer | Dagger via offer_weapon, Message narrative only (no Pack/Special key, no downstream gate; 267->125 open) | verified miss item=0
+sect319 | p9_offer | Dagger via offer_weapon after take_gold(20) (P4 gold-only, item=0 no TODO) | verified miss
+sect346 | p9_offer | Spear via offer_weapon before ->14 (item=0 no TODO, 1-link linear kept) | verified miss
+sect307 | p9_feedback | exchange prints Took Warhammer (exchanged) + Weapons inside conditional | P9 consistency
+p9 | workflow | tools/p9_toolkit_patch.py (toolkit 67 inserts, idempotent) + tools/enrich_p9.py (gold13/special1 migrate + 267/319/346/307, idempotent) after enrich_p6 | P9 implementation
+p9 | qa | inklecate clean 450KB (+8KB strings), qa_full 350/558/0/17/0orph TODO0 MECH0, fuzz RNT22/22 directed21->312 OK, qa_p8 PASS | P9 verification
+p9 | qa_maint | qa_full MECH_CODE_RE += take_gold|take_special (gold-only 33/263/269/315 suppressed, 62 total) | P9 QA fix
+p10 | bold_choices | Section choices emit + {cond}[Label] **Label** -> sectN (button normal, transcript bold); toolkit offer/combat/wizard bracket-only unchanged, RNT You-pick + Took feedback normal | user request distinguish choice from book text, eenk markdown bold
+p10 | scope | Book 1 only; Book 2 keeps plain + Label -> until user confirms (draft_book02.py untouched) | user request book1-only
+p10 | workflow | draft format_choice() + QA button-extract (qa_full/detail/unvisited); regen draft --force + p2..p6 + p9 (TODO0 0 errors JSON 399KB BFS350/350 fuzz97.1% 0softlocks RNT22/22 qa_p8 PASS) | P10 implementation
+bold_cond | fix | tools/fix_bold_cond.py prepends empty-string literal to all indented bold in toolkit.ink (116) + sections (10: 21/283/307) + per-knot marker; idempotent, run after enrich_p9 before inklecate | inklecate v1.1.1 parses bare bold in braces as nested choice ERROR (book03 P8 parity, full-bold ae43893 broke B1/B2)
+bold_cond | regen | draft/enrich left emitting bare bold (book03 precedent: draft still bare, fixup converts); fix_bold_cond is required pipeline step, README updated | robustness, byte-identical output semantics
+p11 | checkpoints | Keep CHECKPOINT only if knot has player + choice, roll_rnt(), or combat() ; drop linear/offer-only/instant-death (188 keep / 162 drop, death 40 retryable keep / 28 instant drop); rewind from dead-end returns to previous choice instead of replaying current | user request rewind-to-previous-choice, eenk single unnamed slot overwrites
+p11 | workflow | tools/prune_checkpoints.py (idempotent, unnamed-only, run after fix_bold_cond before inklecate); README pipeline updated; QA 0 errors 403KB JSON BFS350/350 fuzz0softlocks RNT22/22 qa_p8 PASS | P11 implementation
+fw-undo | firmware | eenk FW universal pre-choice undo (ENKU sidecar + Story Menu row, Nov 26) supersedes prune as death-loop mechanism for ALL books; prune_checkpoints.py kept as checkpoint hygiene (milestones stay meaningful) | user request universal-over-per-book, measured ~20KB/~15-30ms per choice, zero idle RAM

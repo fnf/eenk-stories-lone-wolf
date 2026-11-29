@@ -299,7 +299,8 @@ def main():
                 samples.append((cfg_name, path[:20], reason))
 
     print(f"\nFUZZ total_runs={total_runs} configs={len(configs)} N_per={n_per}")
-    print(f"VISIT coverage: visited={len(visit_counts)}/350 = {len(visit_counts) / 350 * 100:.1f}% (info only)")
+    _nsec = _common.book_section_count(book_dir, 350)
+    print(f"VISIT coverage: visited={len(visit_counts)}/{_nsec} = {len(visit_counts) / _nsec * 100:.1f}% (info only)")
     print(f"UNVISITED count={len(unreachable)} list={sorted(unreachable)} (info only, sampling)")
     least = sorted(visit_counts.items(), key=lambda x: x[1])[:20]
     most = sorted(visit_counts.items(), key=lambda x: -x[1])[:10]
@@ -546,6 +547,38 @@ def main():
         print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (proves 26/93/187/214/231/258 reachable)")
         return ok
 
+    def directed_b05():
+        # P10: BFS from 1 + RNT static (106/173/175 UNVISITED is sampling rarity, not unreachable).
+        seen = set([1])
+        stack = [1]
+        while stack:
+            cur = stack.pop()
+            for ln in knots.get(cur, []):
+                for m in DIVERT_RE.finditer(_strip(ln)):
+                    tgt = int(m.group(1))
+                    if tgt not in seen:
+                        seen.add(tgt)
+                        stack.append(tgt)
+        def inbound(tgt):
+            return sorted(set(s for s in knots for m in DIVERT_RE.finditer(chr(10).join(_strip(ln) for ln in knots[s])) if int(m.group(1)) == tgt))
+        checks = []
+        checks.append(("BFS reaches 106", 106 in seen))
+        checks.append(("BFS reaches 173", 173 in seen))
+        checks.append(("BFS reaches 175", 175 in seen))
+        checks.append(("106<-49", inbound(106) == [49]))
+        checks.append(("175<-15", inbound(175) == [15]))
+        checks.append(("173<-51", inbound(173) == [51]))
+        txt15 = chr(10).join(knots.get(15, []))
+        checks.append(("15 RNT 151/175", "-> sect151" in txt15 and "-> sect175" in txt15))
+        txt49 = chr(10).join(knots.get(49, []))
+        checks.append(("49 RNT 106/189", "-> sect106" in txt49 and "-> sect189" in txt49))
+        ok = all(v for _, v in checks)
+        print("DIRECTED Book05 rare test (BFS + inbound + RNT static, not sampling):")
+        for name, v in checks:
+            print(f"  {name}: {'OK' if v else 'FAIL'}")
+        print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (proves 106/173/175 reachable)")
+        return ok
+
     rnt_pass, rnt_total = rnt_unit_test()
     directed_kind = cfg.get("directed_test", "none")
     if directed_kind == "b01_21_312":
@@ -554,6 +587,9 @@ def main():
     elif directed_kind == "b03_rare":
         directed_ok = directed_b03()
         print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK03={'OK' if directed_ok else 'FAIL'}")
+    elif directed_kind == "b05_rare":
+        directed_ok = directed_b05()
+        print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK05={'OK' if directed_ok else 'FAIL'}")
     else:
         directed_ok = True
         print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_SKIPPED={'OK' if directed_ok else 'FAIL'}")

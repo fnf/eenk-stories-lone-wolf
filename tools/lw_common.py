@@ -29,18 +29,26 @@ Per-book scripts bootstrap with::
     from lw_common import split_knots, load_chunks, ...
 """
 
+import json
 import os
 import re
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
-# Chunk files (identical for every book) making up build/full/sections.
+# Chunk files (Books 1-4 default) making up build/full/sections.
+# Book 5+ uses 4 chunks from book.json (see chunk_names_from_ranges);
+# book_paths() reads per-book config, DEFAULT stays for B1-4 parity.
 DEFAULT_CHUNKS = [
     "sections_001_120.ink",
     "sections_121_240.ink",
     "sections_241_350.ink",
 ]
+
+
+def chunk_names_from_ranges(ranges):
+    """Derive chunk filenames from book.json ``chunks`` [[lo,hi],...]."""
+    return [f"sections_{lo:03d}_{hi:03d}.ink" for lo, hi in ranges]
 
 # Knot header lines: === sect123 === (trailing whitespace tolerated).
 KNOT_RE = re.compile(r"^=== sect(\d+) ===\s*$", re.M)
@@ -64,18 +72,29 @@ def book_paths(book_dir):
     """Return path bundle for one book directory.
 
     Args:
-        book_dir: path to ``book01``/``book02``/``book03``.
+        book_dir: path to ``book01``/``book02``/...
 
     Returns:
         SimpleNamespace(root, full, toolkit, crt, chunks, engine,
         engine_toolkit, engine_crt, rules) where ``full`` is
-        ``<book>/build/full`` and ``chunks`` is DEFAULT_CHUNKS.
+        ``<book>/build/full`` and ``chunks`` is derived from
+        ``book.json`` ``chunks`` (DEFAULT_CHUNKS fallback for B1-4 parity).
         Wave 3: ``toolkit``/``crt`` point at the shared ``engine/`` files
         (gen_crt writes engine/crt.ink); ``rules`` is the per-book
         ``bookXX/rules.ink``. Per-book ``toolkit.ink``/``crt.ink`` deleted.
     """
     root = Path(book_dir)
     engine = root.parent / "engine"
+    chunks = list(DEFAULT_CHUNKS)
+    try:
+        bj = root / "book.json"
+        if bj.exists():
+            cfg = json.loads(bj.read_text(encoding="utf-8"))
+            rng = cfg.get("chunks")
+            if rng:
+                chunks = chunk_names_from_ranges(rng)
+    except Exception:
+        pass
     return SimpleNamespace(
         root=root,
         full=root / "build" / "full",
@@ -85,7 +104,7 @@ def book_paths(book_dir):
         engine_toolkit=engine / "toolkit.ink",
         engine_crt=engine / "crt.ink",
         rules=root / "rules.ink",
-        chunks=list(DEFAULT_CHUNKS),
+        chunks=chunks,
     )
 
 

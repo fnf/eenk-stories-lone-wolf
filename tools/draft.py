@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full-book auto-draft for Lone Wolf Books 1-4 to Ink (structural, stdlib only) -- shared Wave 2B.
+"""Full-book auto-draft for Lone Wolf Books 1-5 to Ink (structural, stdlib only) -- shared Wave 2B.
 
 Parses div.maintext only. Emits Ink draft with prose passthrough at
 runtime. This script contains only code, regexes and templates.
@@ -14,7 +14,7 @@ bookXX/book.json (data only). INCLUDE strings stay config constants so a
 later engine/ move is a one-line config change.
 
 Usage:
-    python tools/draft.py --book 01|02|03|04 [--force]   (from Lone Wolf/)
+    python tools/draft.py --book 01|02|03|04|05 [--force]   (from Lone Wolf/)
     python tools/draft.py --all [--force]
 """
 import argparse
@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04")
+BOOKS = ("01", "02", "03", "04", "05")
 
 # Per-book config (set by configure(); module globals so the shared emit
 # engine below stays identical to the legacy per-book scripts).
@@ -215,6 +215,17 @@ CHUNKS = [
     ("sections_121_240.ink", 121, 240),
     ("sections_241_350.ink", 241, 350),
 ]
+
+
+def active_chunks():
+    """Chunk (fname,lo,hi) list for current CFG (B5=4 chunks from book.json)."""
+    rng = CFG.get("chunks")
+    if rng:
+        out = []
+        for lo, hi in rng:
+            out.append((f"sections_{lo:03d}_{hi:03d}.ink", int(lo), int(hi)))
+        return out
+    return CHUNKS
 # MAIN_NAME is set by configure() (bookNN_full.ink).
 # P11-proto: illustration support (Gary Chalk B&W line art, Project Aon
 # personal-use only — keep in build/, never commit). Source ill*.png are
@@ -1829,7 +1840,7 @@ def run_book(book, force):
         return 1
     # No-wipe guard -- draft overwrites enrich output; require --force if enriched.
     if not force:
-        for _fn, _, _ in CHUNKS:
+        for _fn, _, _ in active_chunks():
             _p = OUT / _fn
             if _p.exists():
                 _txt = _p.read_text(encoding="utf-8")
@@ -1839,8 +1850,9 @@ def run_book(book, force):
                     return 1
     OUT.mkdir(parents=True, exist_ok=True)
     secs = build_sections()
-    if len(secs) != 350:
-        print(f"WARN: sections={len(secs)}", file=sys.stderr)
+    _want = int(CFG.get("section_count", 350))
+    if len(secs) != _want:
+        print(f"WARN: sections={len(secs)} want={_want}", file=sys.stderr)
     flags = {}
     knots = {}
     all_divs = []
@@ -1858,7 +1870,7 @@ def run_book(book, force):
         if body_len > 1200:
             nch = len(secs[sid]["choices"])
             print(f"long-knot sect{sid} body={body_len} choices={nch}")
-    for fname, lo, hi in CHUNKS:
+    for fname, lo, hi in active_chunks():
         p = OUT / fname
         with p.open("w", encoding="utf-8", newline="\n") as f:
             f.write(f"// {fname} — auto-draft chunk {lo}-{hi}\n")
@@ -1938,7 +1950,7 @@ def run_book(book, force):
         f.write("// Auto-draft full book — local only\n")
         for _inc in INCLUDES:
             f.write("INCLUDE %s\n" % _inc)
-        for fname, _, _ in CHUNKS:
+        for fname, _, _ in active_chunks():
             f.write(f"INCLUDE {fname}\n")
         if intro is None:
             f.write("\n-> start\n\n")
@@ -1967,7 +1979,7 @@ def run_book(book, force):
 
 
 def main(argv=None):
-    """CLI: --book 01|02|03|04 (repeatable) or --all, with --force."""
+    """CLI: --book 01|02|03|04|05 (repeatable) or --all, with --force."""
     ap = argparse.ArgumentParser(description="Full-book auto-draft (shared).")
     ap.add_argument("--book", action="append", choices=list(BOOKS), default=[],
                     help="book number (repeatable)")

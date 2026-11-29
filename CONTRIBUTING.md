@@ -9,7 +9,7 @@ are welcome to work the same way.
 
 What keeps quality up is not how the code was written but the **QA gates**:
 every book must pass its `book.json` QA list (`qa_full`, `qa_fuzz`, plus
-`qa_p8` for Book 1 / `qa_montecarlo` for Books 2-3) run as
+`qa_p8` for Book 1 / `qa_montecarlo` for Books 2-5) run as
 `python tools/qa/qa_<name>.py --book NN`. A change that fails QA does not
 ship, whoever (or whatever) wrote it. Expect review to focus on gate
 results, `decisions.log` entries, and the standards below.
@@ -32,7 +32,7 @@ results, `decisions.log` entries, and the standards below.
 - Never commit: book text, EPUB/PDF/XHTML raws, `book*/build/`,
   `book*/ingest_output/`, `book*/book??.ink` prose drafts, `.bin`/`.eenk`.
 
-## How to add Book 4 (runbook)
+## How to add Book N (runbook, Book 4 example)
 
 Do NOT copy `book03/` as a template (old forks are retired). Create the
 minimum config and grow the enrich chain pass by pass:
@@ -52,8 +52,8 @@ minimum config and grow the enrich chain pass by pass:
    `book.json` `pipeline` in order.
 5. `book04/decisions.log` + `book04/README.md` + `book04/build.sh`
    (thin wrapper: `exec "$PY" "$SCRIPT_DIR/../tools/build.py" --book 04 "$@"`).
-6. Register the book: add `"04"` to `BOOKS` in `tools/build.py` (until
-   then `--book 04` exits 1 with `ERROR: unknown --book '04'` — that is
+6. Register the book: add `"NN"` (`"04"`, `"05"`) to `BOOKS` in 7 files (`tools/build.py` + `tools/draft.py` + `tools/gen_crt.py` + `tools/ingest.py` + `tools/package_media.py` + `tools/qa/_common.py` + `tools/fix_bold_cond.py`) (until
+   then `build.py --book NN` exits 1 with `ERROR: unknown --book 'NN'` — that is
    the intended guard, proven Nov 27: no silent build of a half-made book).
 7. Runbook per pass: `gen_crt` → `ingest` → `draft --force` → write one
    enrich pass → re-run → `qa_full`/`qa_fuzz` → fix → repeat. Re-running
@@ -64,16 +64,16 @@ minimum config and grow the enrich chain pass by pass:
 
 When does `engine/` change vs `rules.ink`? `engine/` only when a mechanic
 applies to ALL books (new core pattern, inklecate workaround, FW change);
-re-run every book's QA after. Anything Book-4-specific — items, fights,
-section logic, wizards — goes in `book04/rules.ink` + `book04/tools/`.
+re-run every book's QA after. Anything Book-N-specific — items, fights,
+section logic, wizards — goes in `bookNN/rules.ink` + `bookNN/tools/`.
 
 ## Code standards
 
-- Stdlib-only Python (only exception: optional `Pillow` for cover-fit).
+- Stdlib-only Python (only exception: optional `Pillow` for cover-fit and media packing).
 - No book prose anywhere in scripts, configs, logs, or docs. Tests and QA
   print section numbers/counts/regexes, never sentences.
 - Enrich scripts are idempotent (markers, safe re-run) and carry no prose.
-- Shared `tools/` + `tools/qa/` scripts take `--book NN` (or `--all`);
+- Shared `tools/` scripts take `--book NN` (or `--all`); `tools/qa/` scripts take `--book`/`--book-dir` only (no `--all`);
   per-book `bookNN/tools/enrich_p*.py` are argless by design (they resolve
   their book dir from `__file__`); never hardcode book paths that
   `book.json` already provides.
@@ -82,7 +82,7 @@ section logic, wizards — goes in `book04/rules.ink` + `book04/tools/`.
   `decisions.log` entry explaining the false positive.
 - Sections `md5` discipline during refactors: structural moves must keep
   per-section output hashes stable unless the change is the point
-  (then say so in the commit + `decisions.log`).
+  (then say so in the commit + `decisions.log`; manual discipline, no tool enforces).
 
 ## PR checklist
 

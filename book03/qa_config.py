@@ -5,6 +5,7 @@ Healing overlap skips 164/200/208: timed-routing keeps phase-1 heal1 +
 phase-2 heal0 by design. RNT bespoke skips: 29/146 sword+MoM priority gates,
 152 wager loop, 158 single-round CRT compare, 272 sword gate (fuzz-OK).
 Readability allow sect1: single-entry intro, fidelity, scroll handles.
+MC timeout/evdead False by design (164/200/208 timed + capped timeouts allow mid-low).
 """
 QA = {
     "book": "03",

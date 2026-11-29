@@ -14,17 +14,17 @@ Full-auto Inkle-like Ink port. Illustrations DONE (20 IMAGE + 480x800 cover, .me
 - `decisions.log` — committable rulings (section + interpretation, no prose quotes).
 - `ingest_output/` — LOCAL-ONLY link graph + inventories (structural metadata; prose excerpts stay local).
 - `build/` — LOCAL-ONLY compiler outputs (`.json`, `.bin`, `.media`, `.eenk`, incl. per-pass `draft_p*.json`).
-- `tools/enrich_p2.py` … `enrich_p7.py`, `enrich_p9.py` … `enrich_p13.py` — committable enrich passes, per-book op lists by design (must not embed book text). No `enrich_p8` (this book); no toolkit patches (retired Wave 2B).
+- `tools/enrich_p2.py` … `enrich_p7.py`, `enrich_p9.py` … `enrich_p14.py` — committable enrich passes, per-book op lists by design (must not embed book text). No `enrich_p8` (this book); no toolkit patches (retired Wave 2B).
 - `qa_config.py` — committable per-book QA data for the shared `../tools/qa/` suite.
 
 ## Pipeline
 
 One-command: `./build.sh` (thin wrapper for `python ../tools/build.py --book 02`) or `python ../tools/build.py --book 02 [--skip-qa] [--skip-compile]`. Exact steps from `book.json`:
 
-`../tools/gen_crt.py --book 02` → `../tools/ingest.py --book 02` → `../tools/draft.py --book 02 --force` → `tools/enrich_p2.py` → `tools/enrich_p3.py` → `tools/enrich_p4.py` → `tools/enrich_p5.py` → `tools/enrich_p6.py` → `tools/enrich_p7.py` → `tools/enrich_p9.py` → `tools/enrich_p10.py` → `tools/enrich_p11.py` → `tools/enrich_p12.py` → `tools/enrich_p13.py` → `../tools/fix_bold_cond.py --book 02` (required after enrich; no `prune_checkpoints` — B2 relies on FW undo, see `../TOOLCHAIN.md`)
+`../tools/gen_crt.py --book 02` → `../tools/ingest.py --book 02` → `../tools/draft.py --book 02 --force` → `tools/enrich_p2.py` → `tools/enrich_p3.py` → `tools/enrich_p4.py` → `tools/enrich_p5.py` → `tools/enrich_p6.py` → `tools/enrich_p7.py` → `tools/enrich_p9.py` → `tools/enrich_p10.py` → `tools/enrich_p11.py` → `tools/enrich_p12.py` → `tools/enrich_p13.py` → `tools/enrich_p14.py` → `../tools/fix_bold_cond.py --book 02` (required after enrich; no `prune_checkpoints` — B2 relies on FW undo, see `../TOOLCHAIN.md`)
 → `build/full/book02_full.ink` → `inklecate -o .json` → `inkcpp_cl -o .bin` → QA (`python ../tools/qa/qa_*.py --book 02`)
 → open `build/full/book02_full.ink` in eenky GUI for one-click `.eenk` (+`.media`) → install via eenky Device Manager USB or copy `.bin`+`.media` to SD `/stories/lonewolf02/` (see `../TOOLCHAIN.md`).
-Re-running the draft wipes enrich output; always re-run enrich passes + fix_bold_cond after. Keep the P13 shop stepper (Top/Buy/Sell ≤4-7/gather) — never re-flatten to a wide loop (inkcpp blowup; see `decisions.log` P13 + `../TOOLCHAIN.md` loop-rule).
+Re-running the draft wipes enrich output; always re-run enrich passes + fix_bold_cond after. Keep the P13 shop stepper (Top3/Buy4/Sell4, ≤4/gather) — never re-flatten to a wide loop (inkcpp blowup; see `decisions.log` P13 + `../TOOLCHAIN.md` loop-rule).
 
 Display style (bold rule): anything not part of the book prints in **bold**
 (choice transcripts, engine prints, combat/RNT/wizard feedback); book prose

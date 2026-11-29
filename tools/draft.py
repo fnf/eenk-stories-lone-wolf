@@ -738,6 +738,9 @@ def emit_rnt_roll(L, mod_amt, mod_disc, indent=""):
         L.append(f"{indent}{{ has_disc({mod_disc}):")
         L.append(f"{indent}    ~ roll = roll + {mod_amt}")
         L.append(f"{indent}}}")
+    # NOTE: bare ** here is intentional (enrich anchors match bare draft).
+    # tools/fix_bold_cond.py (required pipeline step) guards ALL ** before compile.
+    # See phantom-choice bug: bare ** at line start => Ink * flg-18 choice.
     L.append(f"{indent}**You pick {{roll}}.**")
 
 
@@ -1175,6 +1178,7 @@ def emit_knot(sid, sec, fl):
             L.append("-> game_over")
         else:
             # P6: terminal victory cue (generic, no book text).
+            # NOTE: bare ** intentional (fix_bold_cond guards before compile).
             L.append("**Press BACK: Save & exit, Rewind, or Restart.**")
             L.append("-> END")
         return L, diverts, todos
@@ -1758,7 +1762,7 @@ def emit_knot(sid, sec, fl):
 # checked P2-P6 but Book 1 also has enrich_p9, so the superset is a fix).
 GUARD_MARKERS = ("// P2:", "// P3:", "// P4:", "// P5-DONE", "// P6:",
                  "// P7:", "// P8:", "// P9:", "// P10", "// P11",
-                 "// P12", "// P13")
+                 "// P12", "// P13", "// P14")
 
 
 def run_book(book, force):

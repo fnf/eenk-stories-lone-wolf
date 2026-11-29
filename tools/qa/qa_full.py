@@ -9,7 +9,8 @@ FAIL (genuine violations, minus explicit per-book ALLOW):
   choice audit viol_many/dup/long/digits, healing overlap, evade_max,
   RNT partition, mech_untodoed, mech_nodigit (when scanned),
   readability over-limit (only when config readability_fail is true),
-  expected combat/RNT counts/lists mismatch, final JSON inkVersion mismatch.
+  expected combat/RNT counts/lists mismatch, final JSON inkVersion mismatch,
+  bold_phantom (bare ** at line start => Ink * flg-18 phantom choice).
 INFO (never fails): terminals, fanout, gated/continue, checkpoint missing,
   healing missing/counts, TODO categories, readability stats, mech suppressed.
 """
@@ -146,6 +147,27 @@ def main():
     for nm, lst in (("choice_many", viol_many), ("choice_dup", viol_dup),
                     ("choice_long", viol_long), ("choice_digits", viol_digits)):
         print(f"GATE {nm} {fail_tag(nm, bool(lst))} list={lst}")
+    # LOOP_STATIC (INFO): raw '+' counts incl stitch targets (shops/gambles
+    # divert to cart_stake/shop266/... not sectNN, so CHOICE_RE misses them).
+    # The choice_many gate above cannot enforce the loop-rule on stitch
+    # loops; this census makes them visible instead of hidden.
+    loop_counts = {}
+    for sid, lines in knots.items():
+        # Raw '+' lines (incl '->'-newline diverts like cart_stake238,
+        # which CHOICE_ANY_RE misses for lack of a same-line target).
+        n_any = sum(1 for ln in lines if ln.strip().startswith("+"))
+        loop_counts[sid] = n_any
+    loop_mx = max(loop_counts.values()) if loop_counts else 0
+    print(f"LOOP_STATIC max_raw_plus={loop_mx} "
+          f"at={sorted([s for s, c in loop_counts.items() if c == loop_mx])} "
+          f"(info only; includes stitch targets)")
+    # Book02 P13 stepper guard: sect266 must keep the Top/Buy/Sell stepper
+    # (re-flattening to an 18-choice loop recompiles to a 12MB .bin).
+    if book == "02" and 266 in knots:
+        t266 = "\n".join(knots[266])
+        stepper_ok = ("buy266_step" in t266 and "sell266_step" in t266
+                      and "P13-DONE" in t266)
+        print(f"GATE shop266_stepper {fail_tag('shop266_stepper', not stepper_ok)}")
     gated_knots = []
     for sid, lines in knots.items():
         for ln in lines:
@@ -411,6 +433,26 @@ def main():
         flag_nodigit_eff = sorted(set(flag_nodigit) - nod_allow)
         print(f"MECH_NODIGIT restor/endurance without mech-code: count={len(flag_nodigit)} list={sorted(flag_nodigit)} (want [])")
         print(f"GATE mech_nodigit {fail_tag('mech_nodigit', bool(flag_nodigit_eff))}")
+
+    # BOLD_PHANTOM gate: bare ** at line start parses as Ink * choice (flg-18).
+    # All bold must carry {""} prefix (see tools/fix_bold_cond.py). Fail on bare.
+    BARE_BOLD_RE = re.compile(r'^[ \t]*\*\*')
+    bare_bold = []
+    for sid, lines in knots.items():
+        for ln in lines:
+            if BARE_BOLD_RE.match(ln):
+                bare_bold.append(sid)
+                break
+    for extra in [book_dir.parent / "engine" / "toolkit.ink", book_dir / "rules.ink"]:
+        try:
+            for ln in extra.read_text(encoding="utf-8").splitlines():
+                if BARE_BOLD_RE.match(ln):
+                    bare_bold.append(extra.name)
+                    break
+        except FileNotFoundError:
+            pass
+    print(f"BOLD_PHANTOM bare ** at line start (want []): {sorted(set(bare_bold), key=str)}")
+    print(f"GATE bold_phantom {fail_tag('bold_phantom', bool(bare_bold))}")
 
     jf = full / cfg.get("full_json", "book%s_full.json" % book)
     if jf.exists():

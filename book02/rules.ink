@@ -273,6 +273,10 @@
 // Same as combat() + drain/round unless Mindshield, applied after CRT before win/dead.
 // drain: END lost per round (e.g., 2). Mutual kill -> dead (win requires foe<=0 and lw_dead==0).
 === combat_drain(name, ecs, eend, allow_evade, evade_rounds, immune_mb, drain) ===
+// Clamp drain >= 0 (parity with capped max_rounds / surprise free_rounds).
+{ drain < 0:
+    ~ drain = 0
+}
 ~ temp foe_end = eend
 ~ temp round = 0
 ~ temp rnt = 0
@@ -520,7 +524,7 @@
 
 // Book02 P10: choose_path (New vs Veteran, device buttons).
 === choose_path ===
-**New hero or Veteran hero from Book 1?**
+{""}**New hero or Veteran hero from Book 1?**
 + [New hero] **New hero** ->
     ~ veteran_mode = 0
     -> new_character_new ->
@@ -533,6 +537,10 @@
 // Book02 P10: veteran_character (manual carryover; 6 disciplines, steppers, toggles).
 // No book prose. Ranges: CS 10-19, ENDmax 20-29, Gold 0-50, Meals 0-8. Weapons up to 2.
 // NOTE: Helmet/Chainmail toggles set Special only; END stepper is final (include bonus manually).
+// NOTE P14: New-Outfitter Chainmail gives up to ENDmax 33; Veteran end-stepper max
+// is 29. The book gives one static END roll; New applies the waisted-Chainmail
+// +4 after the roll while Veteran folds it into the manual entry. Leave both
+// as-is (rules-correct per footnote; do not clamp New down to Veteran).
 // Weapons use Take/Drop toggle (paged 4+4 + Done) so mispicks are fixable within 6-choice limit.
 === veteran_character ===
 ~ disciplines = ()
@@ -558,6 +566,7 @@
 ~ undo4 = ()
 ~ undo5 = ()
 ~ undo6 = ()
+~ undo7 = ()
 ~ weapons = ()
 ~ pack = ()
 ~ meals = 0
@@ -572,7 +581,7 @@
 ~ temp w_page = 0
 -> vet_cs
 - (vet_cs)
-**Veteran: set COMBAT SKILL {lw_cs} (10-19, Shield auto +2 excluded).**
+{""}**Veteran: set COMBAT SKILL {lw_cs} (10-19, Shield auto +2 excluded).**
 + [CS -5] **CS -5** ->
     ~ lw_cs = lw_cs - 5
     { lw_cs < 10:
@@ -611,7 +620,7 @@
     -> vet_cs
 + [Keep CS] **Keep CS** -> vet_end
 - (vet_end)
-**Veteran: set ENDURANCE {lw_end_max} (20-29, include Helmet +2 / Chainmail +4).**
+{""}**Veteran: set ENDURANCE {lw_end_max} (20-29, include Helmet +2 / Chainmail +4).**
 + [END -5] **END -5** ->
     ~ lw_end_max = lw_end_max - 5
     { lw_end_max < 20:
@@ -655,7 +664,7 @@
 + [Keep END] **Keep END** -> vet_gold
 + [Back] **Back** -> vet_cs
 - (vet_gold)
-**Veteran: set Gold {gold} (0-50, include +10 pouch).**
+{""}**Veteran: set Gold {gold} (0-50, include +10 pouch).**
 + [Gold -5] **Gold -5** ->
     ~ add_gold(-5)
     -> vet_gold
@@ -674,7 +683,7 @@
 { LIST_COUNT(disciplines) >= 6:
     -> vet_disc_review
 }
-**Choose 6 Kai Disciplines. ({6 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
+{""}**Choose 6 Kai Disciplines. ({6 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
 + { page == 0 and not has_disc(Camouflage) } [Camouflage] **Camouflage** -> learn(Camouflage) -> vet_disc
 + { page == 0 and not has_disc(Hunting) } [Hunting] **Hunting** -> learn(Hunting) -> vet_disc
 + { page == 0 and not has_disc(SixthSense) } [Sixth Sense] **Sixth Sense** -> learn(SixthSense) -> vet_disc
@@ -693,7 +702,7 @@
     -> vet_disc
 + { can_undo6(page) == 1 } [Undo last] **Undo last** -> undo_last_pick -> vet_disc
 - (vet_disc_review)
-**Picked 6: {disciplines}.**
+{""}**Picked 6: {disciplines}.**
 + [Keep disciplines] **Keep disciplines** -> vet_ws
 + [Undo last] **Undo last** -> undo_last_pick -> vet_disc
 + [Back to Gold] **Back to Gold** -> vet_gold
@@ -701,11 +710,11 @@
 { has_disc(Weaponskill):
     -> vet_ws_pick
 }
-**No Weaponskill. Continue to weapons.**
+{""}**No Weaponskill. Continue to weapons.**
 + [Continue] **Continue** -> vet_weapons
 + [Back to disciplines] **Back to disciplines** -> vet_disc_review
 - (vet_ws_pick)
-**Choose your Weaponskill weapon:**
+{""}**Choose your Weaponskill weapon:**
 + { ws_page == 0 } [Axe] **Axe** -> set_ws(Axe) -> vet_weapons
 + { ws_page == 0 } [Sword] **Sword** -> set_ws(Sword) -> vet_weapons
 + { ws_page == 0 } [Dagger] **Dagger** -> set_ws(Dagger) -> vet_weapons
@@ -722,7 +731,7 @@
     -> vet_ws_pick
 + [Back to disciplines] **Back to disciplines** -> vet_disc_review
 - (vet_weapons)
-**Veteran: carry up to 2 weapons. ({weapons}.)**
+{""}**Veteran: carry up to 2 weapons. ({weapons}.)**
 + { w_page == 0 and weapons ? Axe } [Drop Axe] **Drop Axe** ->
     ~ drop_weapon(Axe)
     -> vet_weapons
@@ -779,7 +788,7 @@
     -> vet_weapons
 + [Done] **Done** -> vet_special_pendant
 - (vet_special_pendant)
-**Veteran: carry Pendant?**
+{""}**Veteran: carry Pendant?**
 + [Yes Pendant] **Yes Pendant** ->
     ~ special += Pendant
     -> vet_special_helmet
@@ -788,7 +797,7 @@
     -> vet_special_helmet
 + [Back] **Back** -> vet_weapons
 - (vet_special_helmet)
-**Veteran: carry Helmet? (END includes +2)**
+{""}**Veteran: carry Helmet? (END includes +2)**
 + [Yes Helmet] **Yes Helmet** ->
     ~ special += Helmet
     -> vet_special_chain
@@ -797,7 +806,7 @@
     -> vet_special_chain
 + [Back] **Back** -> vet_special_pendant
 - (vet_special_chain)
-**Veteran: carry Chainmail? (END includes +4)**
+{""}**Veteran: carry Chainmail? (END includes +4)**
 + [Yes Chainmail] **Yes Chainmail** ->
     ~ special += Chainmail
     -> vet_special_shield
@@ -806,7 +815,7 @@
     -> vet_special_shield
 + [Back] **Back** -> vet_special_helmet
 - (vet_special_shield)
-**Veteran: carry Shield? (Armoury +2 CS)**
+{""}**Veteran: carry Shield? (Armoury +2 CS)**
 + [Yes Shield] **Yes Shield** ->
     ~ special += Shield
     -> vet_pack
@@ -815,7 +824,7 @@
     -> vet_pack
 + [Back] **Back** -> vet_special_chain
 - (vet_pack)
-**Veteran: carry Backpack?**
+{""}**Veteran: carry Backpack?**
 + [Yes Backpack] **Yes Backpack** ->
     ~ has_backpack = 1
     -> vet_meals
@@ -829,7 +838,7 @@
     ~ meals = 0
     -> vet_review
 }
-**Veteran: set Meals {meals} (0-8).**
+{""}**Veteran: set Meals {meals} (0-8).**
 + [Meals -5] **Meals -5** ->
     ~ meals = meals - 5
     { meals < 0:
@@ -869,15 +878,15 @@
 + [Keep Meals] **Keep Meals** -> vet_review
 + [Back] **Back** -> vet_pack
 - (vet_review)
-**Veteran hero ready. Disciplines: {disciplines}. WS {ws_weapon}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}. Weapons {weapons}. Meals {meals}/8, Pack {pack}, Special {special}. Backpack {has_backpack}.**
+{""}**Veteran hero ready. Disciplines: {disciplines}. WS {ws_weapon}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}. Weapons {weapons}. Meals {meals}/8, Pack {pack}, Special {special}. Backpack {has_backpack}.**
 + [Keep hero] **Keep hero** -> vet_finish
 + [Restart Veteran] **Restart Veteran** -> veteran_character // P12: full reset via re-entry (was vet_cs, kept discs/weapons)
 + [Back to Meals] **Back to Meals** -> vet_meals
 - (vet_finish)
 ~ lw_end = lw_end_max
 ~ special += Seal
-**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
-**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
+{""}**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
+{""}**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
 ->->
 
 === new_character_new ===
@@ -906,13 +915,14 @@
 ~ undo5 = ()
 // Book02 P10: new clears undo6 (Veteran re-entry safety)
 ~ undo6 = ()
+~ undo7 = ()
 ~ temp page = 0
 ~ temp ws_page = 0
 ~ temp kit_page = 0
 ~ temp kit_picks = 0
 -> stats_stage
 - (stats_stage)
-**Your COMBAT SKILL is {lw_cs}. Your ENDURANCE is {lw_end_max}. Your Belt Pouch holds {gold} Gold Crowns.**
+{""}**Your COMBAT SKILL is {lw_cs}. Your ENDURANCE is {lw_end_max}. Your Belt Pouch holds {gold} Gold Crowns.**
 + [Keep stats] **Keep stats** -> pick
 + [Reroll stats] **Reroll stats** ->
     ~ lw_cs = roll_rnt() + 10
@@ -925,7 +935,7 @@
 { LIST_COUNT(disciplines) >= 5:
     -> review
 }
-**Choose 5 Kai Disciplines. ({5 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
+{""}**Choose 5 Kai Disciplines. ({5 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
 + { page == 0 and not has_disc(Camouflage) } [Camouflage] **Camouflage** -> learn(Camouflage) -> pick
 + { page == 0 and not has_disc(Hunting) } [Hunting] **Hunting** -> learn(Hunting) -> pick
 + { page == 0 and not has_disc(SixthSense) } [Sixth Sense] **Sixth Sense** -> learn(SixthSense) -> pick
@@ -944,7 +954,7 @@
     -> pick
 + { can_undo(page) == 1 } [Undo last] **Undo last** -> undo_last_pick -> pick
 - (review)
-**Picked 5: {disciplines}.**
+{""}**Picked 5: {disciplines}.**
 + [Keep disciplines] **Keep disciplines** -> kit
 + [Undo last] **Undo last** -> undo_last_pick -> pick
 - (kit)
@@ -954,7 +964,7 @@
 -> finish_kit
 - (ws_pick)
 // NOTE: free-choice weapon vs RNT-random is intentional UX deviation (see decisions.log).
-**Choose your Weaponskill weapon:**
+{""}**Choose your Weaponskill weapon:**
 + { ws_page == 0 } [Axe] **Axe** -> set_ws(Axe) -> finish_kit
 + { ws_page == 0 } [Sword] **Sword** -> set_ws(Sword) -> finish_kit
 + { ws_page == 0 } [Dagger] **Dagger** -> set_ws(Dagger) -> finish_kit
@@ -991,7 +1001,7 @@
 { kit_picks >= 2:
     -> armoury_done
 }
-**Armoury: take any 2 ({2 - kit_picks} left). Weapons {weapons}. Meals {meals}. Special {special}.**
+{""}**Armoury: take any 2 ({2 - kit_picks} left). Weapons {weapons}. Meals {meals}. Special {special}.**
 + { kit_page == 0 and not (weapons ? Sword) } [Sword] **Sword** ->
     ~ add_weapon(Sword)
     ~ kit_picks = kit_picks + 1
@@ -1045,8 +1055,8 @@
 { LIST_COUNT(weapons) == 0:
     {""}**Warning: no Weapons - empty hands fight at -4.**
 }
-**Royal Armoury issue. You keep a Backpack, a Map, and the Seal of Hammerdal.**
-**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
-**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
+{""}**Royal Armoury issue. You keep a Backpack, a Map, and the Seal of Hammerdal.**
+{""}**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
+{""}**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
 ->->
 

@@ -73,18 +73,31 @@ def main():
     n = int(args.n)
     print(f"BOOK {book} dir={book_dir.name} N={n}")
 
-    gen_path = book_dir / "tools" / "gen_crt.py"
+    # CRT source of truth: shared tools/gen_crt.py (Wave 2B retired the
+    # per-book bookNN/tools/gen_crt.py copies; the old path below is kept
+    # as legacy fallback only). Never silently sim a stale table.
+    lw_root = pathlib.Path(__file__).resolve().parent.parent.parent
     crt = None
-    if gen_path.exists():
-        try:
-            gen_text = gen_path.read_text(encoding="utf-8")
-            m = re.search(r"^CRT = (\{.*?^\})", gen_text, re.M | re.S)
-            if m:
-                crt = ast.literal_eval(m.group(1))
-        except Exception:
-            crt = None
+    crt_src = None
+    for gen_path in (lw_root / "tools" / "gen_crt.py",
+                     book_dir / "tools" / "gen_crt.py"):
+        if gen_path.exists():
+            try:
+                gen_text = gen_path.read_text(encoding="utf-8")
+                m = re.search(r"^CRT = (\{.*?^\})", gen_text, re.M | re.S)
+                if m:
+                    crt = ast.literal_eval(m.group(1))
+                    crt_src = str(gen_path)
+                    break
+            except Exception:
+                crt = None
     if crt is None:
         crt = CRT_FALLBACK
+        print("WARN: tools/gen_crt.py CRT unreadable, using CRT_FALLBACK",
+              file=sys.stderr)
+    elif crt != CRT_FALLBACK:
+        print(f"WARN: CRT_FALLBACK stale vs {crt_src} (using source)",
+              file=sys.stderr)
 
     knot_re = re.compile(r"^===\s*sect(\d+)\s*===")
     call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped|_capped_carry|_ally|_javek|_kalkoth)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(-?\d+))?\)')

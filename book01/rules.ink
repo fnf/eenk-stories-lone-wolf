@@ -253,7 +253,7 @@
 ~ temp ws_page = 0
 -> stats_stage
 - (stats_stage)
-**Your COMBAT SKILL is {lw_cs}. Your ENDURANCE is {lw_end_max}. Your Belt Pouch holds {gold} Gold Crowns.**
+{""}**Your COMBAT SKILL is {lw_cs}. Your ENDURANCE is {lw_end_max}. Your Belt Pouch holds {gold} Gold Crowns.**
 + [Keep stats] **Keep stats** -> pick
 + [Reroll stats] **Reroll stats** ->
     ~ lw_cs = roll_rnt() + 10
@@ -266,7 +266,7 @@
 { LIST_COUNT(disciplines) >= 5:
     -> review
 }
-**Choose 5 Kai Disciplines. ({5 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
+{""}**Choose 5 Kai Disciplines. ({5 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
 + { page == 0 and not has_disc(Camouflage) } [Camouflage] **Camouflage** -> learn(Camouflage) -> pick
 + { page == 0 and not has_disc(Hunting) } [Hunting] **Hunting** -> learn(Hunting) -> pick
 + { page == 0 and not has_disc(SixthSense) } [Sixth Sense] **Sixth Sense** -> learn(SixthSense) -> pick
@@ -285,7 +285,7 @@
     -> pick
 + { can_undo(page) == 1 } [Undo last] **Undo last** -> undo_last_pick -> pick
 - (review)
-**Picked 5: {disciplines}.**
+{""}**Picked 5: {disciplines}.**
 + [Keep disciplines] **Keep disciplines** -> kit
 + [Undo last] **Undo last** -> undo_last_pick -> pick
 - (kit)
@@ -295,7 +295,7 @@
 -> finish_kit
 - (ws_pick)
 // NOTE: free-choice weapon vs RNT-random is intentional UX deviation (see decisions.log).
-**Choose your Weaponskill weapon:**
+{""}**Choose your Weaponskill weapon:**
 + { ws_page == 0 } [Axe] **Axe** -> set_ws(Axe) -> finish_kit
 + { ws_page == 0 } [Sword] **Sword** -> set_ws(Sword) -> finish_kit
 + { ws_page == 0 } [Dagger] **Dagger** -> set_ws(Dagger) -> finish_kit
@@ -371,8 +371,8 @@
     ~ add_weapon(Broadsword)
     {""}**Bonus equipment: extra Broadsword.**
 }
-**You take an Axe, a Backpack, and a Map.**
-**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
-**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
+{""}**You take an Axe, a Backpack, and a Map.**
+{""}**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
+{""}**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
 ->->
 

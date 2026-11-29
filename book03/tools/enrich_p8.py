@@ -2,12 +2,13 @@
 """P8 sections fix for Book 3 (idempotent, stdlib only).
 
 Bold-cond fix (pipeline step, must re-run after draft+p2..p7):
-- Prepend {""} to indented ** lines in sections_*.ink (inklecate v1.1.1
-  parses ** inside {...} as nested choice, ERROR without divert).
+- Prepend {""} to ALL ** lines at line start in sections_*.ink (inklecate v1.1.1
+  parses bare ** as Ink * choice: indented inside {...} => ERROR,
+  column-0 => silent phantom flg-18 choice).
   Harmless inside "+" choice bodies (still compiles, output identical).
   Idempotent: skips lines already containing {""}**.
   Safe: sections use "+" for all choices (0 "*" choices), so every
-  indented ** is bold text, never a nested choice.
+  ** at line start is bold text, never a nested choice.
 - Adds // P8: marker to patched knots (wipe-guard + audit).
 - Verifies TODO 0 (P8 is toolkit+fixup only, no new mechanics).
 
@@ -46,7 +47,7 @@ KNOT_RE = re.compile(r"^=== sect(\d+) ===\s*$")
 MARKER = "// P8:"
 MARKER_LINE = "// P8: bold-cond fix ({''} prefix, inklecate v1.1.1 nested-choice parse)\n"
 TODO_RE = re.compile(r"//\s*TODO\(([^)]+)\)")
-INDENT_BOLD_RE = re.compile(r"^([ \t]+)\*\*")
+INDENT_BOLD_RE = re.compile(r"^([ \t]*)\*\*")
 
 
 def main():

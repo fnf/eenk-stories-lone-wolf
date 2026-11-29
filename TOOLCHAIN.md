@@ -29,7 +29,8 @@ custom cover image for this build (implies `--with-media`).
   CLI: `inklecate -o build/full/book0X_full.json build/full/book0X_full.ink`
   (binary prints `Usage: inklecate2 <options> <ink file>`; `-o` = output file).
   Local cache (gitignored, 57MB, do not commit): `book01/tools/bin/inklecate_win/`.
-  `book02/build.sh` + `book03/build.sh` reuse it as fallback if `INKLECATE` / PATH miss.
+  `tools/build.py` (`INKLECATE_FALLBACK`) reuses it for every book if
+  `INKLECATE` / PATH miss.
 - `inkcpp_cl` — bundled with eenky (tested `eenky-0.2.5-win`,
   `resources/ink/win/inkcpp_cl.exe`), or build from
   https://github.com/fnf/inkcpp.git (`eenk-patches` branch, used as
@@ -63,6 +64,9 @@ custom cover image for this build (implies `--with-media`).
   Tested with undo-slot FW (Nov 26): universal pre-choice `Undo last choice`
   (ENKU sidecar, single-level, survives reboot) — no per-book undo work needed.
   B1 P11 checkpoint prune kept as hygiene only (188/350 checkpoints).
+  B2/B3 keep all 350/350 `# CHECKPOINT`s (no prune) and require the
+  undo-slot FW for sane Rewind; on stock FW their Rewind replays
+  linear/death knots. Minimum for B2/B3: fnf eenk with `Undo last choice`.
 - Install: eenky Device Manager USB (recommended, handles `.eenk` directly),
   or manual SD: copy `*.bin` + same-basename `*.media` (+ `.epdfont` if any)
   to `/stories/lonewolf0X/` (FW scans depth≤2). Saves in `/.eenk_saves/`.
@@ -73,22 +77,34 @@ custom cover image for this build (implies `--with-media`).
 
 Each book: 20 interior `illN.png` → `# IMAGE` at figure position (386px centered
 packed) + 480x800 cover (`@cover`/`@thumbnail` in `.media`). Map/small PNGs
-skipped v1; B2 `ill12_original` excluded. Sizes: B1 media 699KB/22 bin 354KB
-eenk 543KB; B2 media 654KB/22 bin 524KB eenk 552KB; B3 media 673KB/22 bin 610KB eenk 530KB. Needs device scroll QA. Rebuild: `build.sh --with-media` re-copies
+skipped v1; B2 `ill12_original` excluded. Sizes (Nov 28 device files; B2 JSON
+Nov 29 P14 648554B, `.bin` rebuild pending inkcpp_cl): B1 media 699KB/22 bin
+354KB eenk 543KB; B2 media 669228B/22 bin 545488B eenk 565663B; B3 media
+673KB/22 bin 610KB eenk 530KB. Needs device scroll QA. Rebuild:
+`build.sh --with-media` re-copies
 PNGs via `tools/draft.py` (figure capture) and packs `.media` via
 `tools/package_media.py` (eenky GUI no longer required for this step).
+`$SOURCE_DATE_EPOCH` pins header/zip timestamps for byte-identical rebuilds.
 
 ## Rules enforced by generators (do not hand-edit outputs)
 
 - Bold-rule: non-prose prints `**bold**` (`+ [L] **L**`, Took/Swapped/gold/meals/
-  combat/RNT/wizard/warnings). Indented `**` inside `{...}` must be prefixed
-  with `{\"\"}` (inklecate v1.1.1 parses bare `**` as nested choice, ERROR).
-  Fixed by `tools/fix_bold_cond.py` (B1/B2, required after enrich); B3 enrich
-  emits the guard inline (no `fix_bold_cond` step, no toolkit patch).
+  combat/RNT/wizard/warnings). ANY `**` at line start must be prefixed
+  with `{\"\"}` (inklecate v1.1.1 parses bare `**` as Ink `*` choice:
+  indented inside `{...}` => ERROR, column-0 => silent phantom flg-18 choice).
+  Fixed by `tools/fix_bold_cond.py` (all books, required after enrich, before
+  inklecate); draft/enrich emit bare intentionally (anchors match bare),
+  fix guards all. Gated by `qa_full` `bold_phantom` (fails on bare).
+  Note: `fix_bold_cond` normalises the shared `engine/toolkit.ink` too
+  (cross-book file; re-runs are content-no-ops and skip writes when clean).
 - Loop-rule: max ~8 choices per looping gather (inkcpp exponential: 8-loop 3KB /
   12-loop 34KB / 18-loop 2.1MB minimal; B2 sect266 18-loop → 12MB bin).
   Split shops to stepper/paged Top/Buy/Sell (≤4-7/gather). Non-looping gathers
-  safe at any size (B3 sect16 25-choice one-shot OK).
+  safe at any size (B3 sect16 25-choice one-shot OK). Paging exception:
+  wizard pickers may exceed 8 static choices iff page guards keep ≤8
+  simultaneously visible (B2 vet/new pickers) — verify `.bin` size on change.
+  `qa_full` reports `LOOP_STATIC` raw counts (INFO) + a B2 `shop266_stepper`
+  gate so a re-flattened 266 fails QA before it reaches inkcpp.
 - Checkpoint-rule: eenk keeps ONE unnamed checkpoint. Keep `# CHECKPOINT` only
   where rewind is useful (player `+` choice, `roll_rnt()` retry, `combat()` retry).
   Enforced by `tools/prune_checkpoints.py` (B1 only; B2/B3 rely on FW undo).

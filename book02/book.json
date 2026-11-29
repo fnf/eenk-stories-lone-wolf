@@ -44,6 +44,7 @@
     "enrich_p11",
     "enrich_p12",
     "enrich_p13",
+    "enrich_p14",
     "fix_bold_cond",
     "compile",
     "qa"

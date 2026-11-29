@@ -20,7 +20,7 @@ QA = {
     "rnt_mix_skip": [122],
     "rnt_bespoke_skip": [],
     "readability_allow": [],
-    "readability_fail": False,
+    "readability_fail": True,
     "readability_split_marker": "// P9: split long victory",
     "readability_focus": [],
     "mech_untodoed_allow": [242],

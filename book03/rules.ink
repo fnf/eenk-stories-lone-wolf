@@ -1245,7 +1245,7 @@
 { lw_end >= lw_end_max:
     ->->
 }
-**END {lw_end}/{lw_end_max}, Laumspur {laumspur_potion} doses.**
+{""}**END {lw_end}/{lw_end_max}, Laumspur {laumspur_potion} doses.**
 + [Drink Laumspur Potion] **Drink Laumspur Potion** ->
     ~ drink_laumspur_potion()
     -> loop
@@ -1277,7 +1277,7 @@
 { lw_end >= lw_end_max:
     ->->
 }
-**END {lw_end}/{lw_end_max}, Red {red_laumspur} doses.**
+{""}**END {lw_end}/{lw_end_max}, Red {red_laumspur} doses.**
 + [Drink Red Potion] **Drink Red Potion** ->
     ~ drink_red_laumspur()
     -> loop
@@ -1640,7 +1640,7 @@
 
 // Book02 P10: choose_path (New vs Veteran, device buttons).
 === choose_path ===
-**New hero or Veteran hero from Books 1-2?**
+{""}**New hero or Veteran hero from Books 1-2?**
 + [New hero] **New hero** ->
     ~ veteran_mode = 0
     -> new_character_new ->
@@ -1715,7 +1715,7 @@
 ~ temp w_page = 0
 -> vet_cs
 - (vet_cs)
-**Veteran: set COMBAT SKILL {lw_cs} (10-19, Shield auto +2 excluded).**
+{""}**Veteran: set COMBAT SKILL {lw_cs} (10-19, Shield auto +2 excluded).**
 + [CS -5] **CS -5** ->
     ~ lw_cs = lw_cs - 5
     { lw_cs < 10:
@@ -1756,7 +1756,7 @@
 // Book03 P13: Back-to-path (vet, New<->Vet fixable)
 + [Back to path] **Back to path** -> choose_path
 - (vet_end)
-**Veteran: set base ENDURANCE {lw_end_max} (20-29, gear auto-adds).** // Book03 P13: base (was include-manual)
+{""}**Veteran: set base ENDURANCE {lw_end_max} (20-29, gear auto-adds).** // Book03 P13: base (was include-manual)
 + [END -5] **END -5** ->
     ~ lw_end_max = lw_end_max - 5
     { lw_end_max < 20:
@@ -1800,7 +1800,7 @@
 + [Keep END] **Keep END** -> vet_gold
 + [Back] **Back** -> vet_cs
 - (vet_gold)
-**Veteran: set Gold {gold} (0-50, include +10 pouch).**
+{""}**Veteran: set Gold {gold} (0-50, include +10 pouch).**
 + [Gold -5] **Gold -5** ->
     ~ add_gold(-5)
     -> vet_gold
@@ -1823,7 +1823,7 @@
 { LIST_COUNT(disciplines) >= 6:
     -> vet_disc_review
 }
-**Choose 6 Kai Disciplines. ({6 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
+{""}**Choose 6 Kai Disciplines. ({6 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
 + { page == 0 and not has_disc(Camouflage) } [Camouflage] **Camouflage** -> learn(Camouflage) -> vet_disc
 + { page == 0 and not has_disc(Hunting) } [Hunting] **Hunting** -> learn(Hunting) -> vet_disc
 + { page == 0 and not has_disc(SixthSense) } [Sixth Sense] **Sixth Sense** -> learn(SixthSense) -> vet_disc
@@ -1842,7 +1842,7 @@
     -> vet_disc
 + { can_undo6(page) == 1 } [Undo last] **Undo last** -> undo_last_pick -> vet_disc
 - (vet_disc_review)
-**Picked 6: {disciplines}.**
+{""}**Picked 6: {disciplines}.**
 + [Keep 6] **Keep 6** -> vet_ws
 + [Pick 7th] **Pick 7th** -> vet_disc7
 + [Undo last] **Undo last** -> undo_last_pick -> vet_disc
@@ -1851,7 +1851,7 @@
 { LIST_COUNT(disciplines) >= 7:
     -> vet_disc7_review
 }
-**Choose 7th Kai Discipline. Picked: {disciplines}.**
+{""}**Choose 7th Kai Discipline. Picked: {disciplines}.**
 + { page == 0 and not has_disc(Camouflage) } [Camouflage] **Camouflage** -> learn(Camouflage) -> vet_disc7
 + { page == 0 and not has_disc(Hunting) } [Hunting] **Hunting** -> learn(Hunting) -> vet_disc7
 + { page == 0 and not has_disc(SixthSense) } [Sixth Sense] **Sixth Sense** -> learn(SixthSense) -> vet_disc7
@@ -1871,7 +1871,7 @@
 + { can_undo7(page) == 1 } [Undo last] **Undo last** -> undo_last_pick -> vet_disc
 + [Back to 6] **Back to 6** -> vet_disc_review
 - (vet_disc7_review)
-**Picked 7: {disciplines}.**
+{""}**Picked 7: {disciplines}.**
 + [Keep 7] **Keep 7** -> vet_ws
 + [Undo 7th] **Undo 7th** -> undo_last_pick -> vet_disc_review
 + [Back to Gold] **Back to Gold** -> vet_gold
@@ -1879,11 +1879,11 @@
 { has_disc(Weaponskill):
     -> vet_ws_pick
 }
-**No Weaponskill. Continue to weapons.**
+{""}**No Weaponskill. Continue to weapons.**
 + [Continue] **Continue** -> vet_weapons
 + [Back to disciplines] **Back to disciplines** -> vet_disc // Book03 P8: dispatcher (6/7)
 - (vet_ws_pick)
-**Choose your Weaponskill weapon:**
+{""}**Choose your Weaponskill weapon:**
 + { ws_page == 0 } [Axe] **Axe** -> set_ws(Axe) -> vet_weapons
 + { ws_page == 0 } [Sword] **Sword** -> set_ws(Sword) -> vet_weapons
 + { ws_page == 0 } [Dagger] **Dagger** -> set_ws(Dagger) -> vet_weapons
@@ -1900,7 +1900,7 @@
     -> vet_ws_pick
 + [Back to disciplines] **Back to disciplines** -> vet_disc // Book03 P8: dispatcher (6/7)
 - (vet_weapons)
-**Veteran: carry up to 2 weapons. ({weapons}.)**
+{""}**Veteran: carry up to 2 weapons. ({weapons}.)**
 + { w_page == 0 and weapons ? Axe } [Drop Axe] **Drop Axe** ->
     ~ drop_weapon(Axe)
     -> vet_weapons
@@ -1960,7 +1960,7 @@
 + [Back] **Back** -> vet_ws
 - (vet_special_helmet)
 // Book03 P13: auto-END (helmet, was manual include Yes-after-low mis-stated)
-**Veteran: carry Helmet? (auto +2 END)**
+{""}**Veteran: carry Helmet? (auto +2 END)**
 + [Yes Helmet] **Yes Helmet** ->
     { special ? Helmet == 0:
         ~ special += Helmet
@@ -1984,7 +1984,7 @@
 + [Back] **Back** -> vet_weapons
 - (vet_special_chain)
 // Book03 P13: auto-END (chainmail, was manual include)
-**Veteran: carry Chainmail? (auto +4 END)**
+{""}**Veteran: carry Chainmail? (auto +4 END)**
 + [Yes Chainmail] **Yes Chainmail** ->
     { special ? Chainmail == 0:
         ~ special += Chainmail
@@ -2007,7 +2007,7 @@
     -> vet_special_shield
 + [Back] **Back** -> vet_special_helmet
 - (vet_special_shield)
-**Veteran: carry Shield? (Book2 Armoury +2 CS)**
+{""}**Veteran: carry Shield? (Book2 Armoury +2 CS)**
 + [Yes Shield] **Yes Shield** ->
     ~ special += Shield
     -> vet_special_sword
@@ -2017,7 +2017,7 @@
 + [Back] **Back** -> vet_special_chain
 - (vet_special_sword)
 // Book03 P8: Sommerswerd carryover (Book2 relic, +8 CS, gates 29/42/146/150/170/242/272/328)
-**Veteran: carry Sommerswerd? (+8 CS)**
+{""}**Veteran: carry Sommerswerd? (+8 CS)**
 + [Yes Sommerswerd] **Yes Sommerswerd** ->
     ~ special += Sommerswerd
     -> vet_special_waistcoat
@@ -2028,7 +2028,7 @@
 - (vet_special_waistcoat)
 // Book03 P8: Waistcoat Book3 issue (+2 END, END manual, Special only)
 // Book03 P13: auto-END (waistcoat, was manual include)
-**Veteran: carry Waistcoat? (Book3 issue, auto +2 END)**
+{""}**Veteran: carry Waistcoat? (Book3 issue, auto +2 END)**
 + [Yes Waistcoat] **Yes Waistcoat** ->
     ~ add_waistcoat()
     -> vet_special_laumspur
@@ -2045,7 +2045,7 @@
 + [Back] **Back** -> vet_special_sword
 - (vet_special_laumspur)
 // Book03 P8: Laumspur Potion Book3 issue (+4, 1 dose, Backpack)
-**Veteran: carry Laumspur Potion? (Book3 issue +4, 1 dose)**
+{""}**Veteran: carry Laumspur Potion? (Book3 issue +4, 1 dose)**
 + [Yes Laumspur] **Yes Laumspur** ->
     ~ pack -= LaumspurPotion
     ~ laumspur_potion = 0
@@ -2057,7 +2057,7 @@
     -> vet_pack
 + [Back] **Back** -> vet_special_waistcoat
 - (vet_pack)
-**Veteran: carry Backpack?**
+{""}**Veteran: carry Backpack?**
 + [Yes Backpack] **Yes Backpack** ->
     ~ has_backpack = 1
     -> vet_meals
@@ -2077,7 +2077,7 @@
     ~ meals = 0
     -> vet_review
 }
-**Veteran: set Meals {meals} (0-8).**
+{""}**Veteran: set Meals {meals} (0-8).**
 + [Meals -5] **Meals -5** ->
     ~ meals = meals - 5
     { meals < 0:
@@ -2117,15 +2117,15 @@
 + [Keep Meals] **Keep Meals** -> vet_review
 + [Back] **Back** -> vet_pack
 - (vet_review)
-**Veteran hero ready. Disciplines: {disciplines}. WS {ws_weapon}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}. Weapons {weapons}. Meals {meals}/8, Pack {pack}, Special {special}. Backpack {has_backpack}.**
+{""}**Veteran hero ready. Disciplines: {disciplines}. WS {ws_weapon}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}. Weapons {weapons}. Meals {meals}/8, Pack {pack}, Special {special}. Backpack {has_backpack}.**
 + [Keep hero] **Keep hero** -> vet_finish
 + [Restart Veteran] **Restart Veteran** -> veteran_character // P12: full reset via re-entry (was vet_cs, kept discs/weapons)
 + [Back to Meals] **Back to Meals** -> vet_meals
 - (vet_finish)
 ~ lw_end = lw_end_max
 // Book03 P8: no Seal (Book2-only)
-**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
-**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
+{""}**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
+{""}**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
 ->->
 
 === new_character_new ===
@@ -2181,7 +2181,7 @@
 ~ temp kit_picks = 0
 -> stats_stage
 - (stats_stage)
-**Your COMBAT SKILL is {lw_cs}. Your ENDURANCE is {lw_end_max}. Your Belt Pouch holds {gold} Gold Crowns.**
+{""}**Your COMBAT SKILL is {lw_cs}. Your ENDURANCE is {lw_end_max}. Your Belt Pouch holds {gold} Gold Crowns.**
 // Book03 P13: Back-to-path (New<->Vet fixable, re-entry resets safe)
 + [Back to path] **Back to path** -> choose_path
 + [Keep stats] **Keep stats** -> pick
@@ -2196,7 +2196,7 @@
 { LIST_COUNT(disciplines) >= 5:
     -> review
 }
-**Choose 5 Kai Disciplines. ({5 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
+{""}**Choose 5 Kai Disciplines. ({5 - LIST_COUNT(disciplines)} left.) Picked: {disciplines}.**
 + { page == 0 and not has_disc(Camouflage) } [Camouflage] **Camouflage** -> learn(Camouflage) -> pick
 + { page == 0 and not has_disc(Hunting) } [Hunting] **Hunting** -> learn(Hunting) -> pick
 + { page == 0 and not has_disc(SixthSense) } [Sixth Sense] **Sixth Sense** -> learn(SixthSense) -> pick
@@ -2215,7 +2215,7 @@
     -> pick
 + { can_undo(page) == 1 } [Undo last] **Undo last** -> undo_last_pick -> pick
 - (review)
-**Picked 5: {disciplines}.**
+{""}**Picked 5: {disciplines}.**
 + [Keep disciplines] **Keep disciplines** -> kit
 + [Undo last] **Undo last** -> undo_last_pick -> pick
 - (kit)
@@ -2225,7 +2225,7 @@
 -> finish_kit
 - (ws_pick)
 // NOTE: free-choice weapon vs RNT-random is intentional UX deviation (see decisions.log).
-**Choose your Weaponskill weapon:**
+{""}**Choose your Weaponskill weapon:**
 + { ws_page == 0 } [Axe] **Axe** -> set_ws(Axe) -> finish_kit
 + { ws_page == 0 } [Sword] **Sword** -> set_ws(Sword) -> finish_kit
 + { ws_page == 0 } [Dagger] **Dagger** -> set_ws(Dagger) -> finish_kit
@@ -2272,7 +2272,7 @@
     -> armoury_done
 }
 // Book03 P8: Anskaven outfitting (Book3 pick-2, Short Sword maps Sword)
-**Outfitting: take any 2 ({2 - kit_picks} left). Weapons {weapons}. Meals {meals}. Special {special}.**
+{""}**Outfitting: take any 2 ({2 - kit_picks} left). Weapons {weapons}. Meals {meals}. Special {special}.**
 + { kit_page == 0 and not (weapons ? Sword) } [Sword] **Sword** ->
     ~ add_weapon(Sword)
     ~ kit_picks = kit_picks + 1
@@ -2328,9 +2328,9 @@
 { LIST_COUNT(weapons) == 0:
     {""}**Warning: no Weapons - empty hands fight at -4.**
 }
-**Anskaven outfitting. You keep winter clothes, a Backpack, and a Map of Kalte.**
-**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
-**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
+{""}**Anskaven outfitting. You keep winter clothes, a Backpack, and a Map of Kalte.**
+{""}**Meals {meals}/8, Pack {pack}, Special {special}, Weapons {weapons}.**
+{""}**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
 // Book03 P12: new restart (mirrors vet_review Restart Veteran)
 + [Keep hero] **Keep hero** ->->
 + [Restart New] **Restart New** -> new_character_new

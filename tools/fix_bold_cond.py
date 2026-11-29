@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-# Bold-cond fix - idempotent, stdlib only. Shared Wave 2A implementation
-# (was copy-pasted for Book 1/2; only the header comment differed).
-# inklecate v1.1.1 parses bare bold inside braces as nested choice.
+# Bold-guard fix - idempotent, stdlib only. Shared Wave 2A implementation
+# (was copy-pasted for Book 1/2; B3 joined after phantom-choice bug).
+# inklecate v1.1.1 parses ANY bare ** at line start as Ink * choice:
+# - indented ** inside {...} => ERROR (nested choice without parent)
+# - column-0 ** => silent phantom flg-18 choice (e.g. stats_stage, You pick)
 # Prepending empty-string literal keeps output identical, compiles clean.
-# Same fix as Book 3 P8. Fixes toolkit.ink + sections chunks.
+# Fixes engine/toolkit.ink + book rules.ink + sections chunks.
 # Run after any draft/enrich regen, before inklecate.
 # No book text embedded. Match is indent + bold prefix only.
-# Usage: python tools/fix_bold_cond.py --book 01|02 (from Lone Wolf/).
+# Usage: python tools/fix_bold_cond.py --book 01|02|03 (from Lone Wolf/).
 import argparse
 import re
 import sys
@@ -17,7 +19,7 @@ LW_ROOT = Path(__file__).resolve().parent.parent
 KNOT_RE = re.compile(r'^=== sect(\d+) ===\s*$')
 MARKER = '// BOLD-COND:'
 MARKER_LINE = '// BOLD-COND: empty-string prefix (inklecate v1.1.1 nested-choice parse)\n'
-INDENT_BOLD_RE = re.compile(r'^([ \t]+)\*\*')
+INDENT_BOLD_RE = re.compile(r'^([ \t]*)\*\*')
 PREFIX = chr(123) + chr(34) + chr(34) + chr(125)
 BOLD2 = chr(42) + chr(42)
 FULLPREFIX = PREFIX + BOLD2
@@ -56,6 +58,8 @@ def run_book(book):
     for fn in CHUNKS:
         p = FULL / fn
         lines = read_text(p).splitlines(keepends=True)
+        file_fixed = 0
+        file_marked = []
         cur_sid = None
         fixed_sids = set()
         for i, ln in enumerate(lines):
@@ -67,6 +71,7 @@ def run_book(book):
                 indent = INDENT_BOLD_RE.match(ln).group(1)
                 lines[i] = indent + PREFIX + ln[len(indent):]
                 total_fixed += 1
+                file_fixed += 1
                 if cur_sid is not None:
                     fixed_sids.add(cur_sid)
         knot_starts = {}
@@ -95,6 +100,7 @@ def run_book(book):
             if not inserted:
                 lines.insert(s + 1, MARKER_LINE)
             new_marked.append(sid)
+            file_marked.append(sid)
             knot_starts = {}
             for i2, ln2 in enumerate(lines):
                 m2 = KNOT_RE.match(ln2.strip())
@@ -105,7 +111,10 @@ def run_book(book):
             for idx2, (sid2, s2) in enumerate(starts_sorted):
                 e2 = starts_sorted[idx2 + 1][1] if idx2 + 1 < len(starts_sorted) else len(lines)
                 sid_end[sid2] = e2
-        write_text(p, ''.join(lines), newline='\n')
+        # Skip no-op writes (mtime/md5 discipline; old code rewrote all
+        # chunks every run even when fixed=0).
+        if file_fixed or file_marked:
+            write_text(p, ''.join(lines), newline='\n')
     t_total = 0
     for TOOLKIT in TOOLKITS:
         t_total += read_text(TOOLKIT).count(FULLPREFIX)
@@ -118,9 +127,9 @@ def run_book(book):
     print(f'bold-cond done: toolkit_fixed={t_fixed} toolkit_total(shared engine + book rules)={t_total} sections_fixed={total_fixed} sections_total={s_total} marked={sorted(new_marked)} markers={s_mark}')
     return 0
 def main(argv=None):
-    """CLI: --book 01|02 (repeatable)."""
+    """CLI: --book 01|02|03 (repeatable)."""
     ap = argparse.ArgumentParser(description='Bold-cond fix for books.')
-    ap.add_argument('--book', action='append', choices=['01', '02'], default=[],
+    ap.add_argument('--book', action='append', choices=['01', '02', '03'], default=[],
                     help='book number (repeatable)')
     args = ap.parse_args(argv)
     if not args.book:

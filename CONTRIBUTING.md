@@ -73,9 +73,10 @@ section logic, wizards — goes in `book04/rules.ink` + `book04/tools/`.
 - No book prose anywhere in scripts, configs, logs, or docs. Tests and QA
   print section numbers/counts/regexes, never sentences.
 - Enrich scripts are idempotent (markers, safe re-run) and carry no prose.
-- Per-book `tools/` scripts take `--book NN` (shared scripts take
-  `--book NN` or `--all`); never hardcode book paths that `book.json`
-  already provides.
+- Shared `tools/` + `tools/qa/` scripts take `--book NN` (or `--all`);
+  per-book `bookNN/tools/enrich_p*.py` are argless by design (they resolve
+  their book dir from `__file__`); never hardcode book paths that
+  `book.json` already provides.
 - QA must pass: `python tools/build.py --book NN` green, including the
   book's full `book.json` `qa` list. No `ALLOW` growth without a
   `decisions.log` entry explaining the false positive.

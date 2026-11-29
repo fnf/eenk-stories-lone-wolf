@@ -766,7 +766,7 @@ VAR v10_black = 0
 { lw_end >= lw_end_max:
     ->->
 }
-**END {lw_end}/{lw_end_max}, Herbs {laumspur} doses.**
+{""}**END {lw_end}/{lw_end_max}, Herbs {laumspur} doses.**
 + [Eat Laumspur] **Eat Laumspur** ->
     ~ eat_laumspur()
     -> loop
@@ -798,7 +798,7 @@ VAR v10_black = 0
 { lw_end >= lw_end_max:
     ->->
 }
-**END {lw_end}/{lw_end_max}, Healing {healing_potion} doses.**
+{""}**END {lw_end}/{lw_end_max}, Healing {healing_potion} doses.**
 + [Drink Healing Potion] **Drink Healing Potion** ->
     ~ drink_healing_potion()
     -> loop
@@ -1925,8 +1925,8 @@ VAR v10_black = 0
 
 // Book03 P7: take_pack_slots/take_silverhelm (silent-pickup feedback, Book02 P9 parity)
 === game_over ===
-**You have fallen. Your ENDURANCE is gone.**
-**On the X4, press BACK for the story menu: Rewind to last checkpoint, or Restart.**
+{""}**You have fallen. Your ENDURANCE is gone.**
+{""}**On the X4, press BACK for the story menu: Rewind to last checkpoint, or Restart.**
 -> DONE
 
 // ---------- Character creation (tunnel; call once at book start) ----------

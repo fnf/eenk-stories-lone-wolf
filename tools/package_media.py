@@ -50,6 +50,7 @@ script does not — keep images local for reproducible builds).
 
 import argparse
 import json
+import os
 import re
 import struct
 import sys
@@ -187,7 +188,14 @@ def build_eenk_header(title, author, font_stem, has_media):
     header[8:8 + min(63, len(title.encode("utf-8")))] = title.encode("utf-8")[:63]
     header[72:104] = b"\x00" * 32
     header[72:72 + min(31, len(author.encode("utf-8")))] = author.encode("utf-8")[:31]
-    struct.pack_into("<I", header, 104, int(time.time()))
+    # Deterministic builds: $SOURCE_DATE_EPOCH pins the timestamp so two
+    # consecutive builds are byte-identical (else wall-clock, eenky parity).
+    _sde = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
+    try:
+        _ts = int(_sde) if _sde else int(time.time())
+    except ValueError:
+        _ts = int(time.time())
+    struct.pack_into("<I", header, 104, _ts)
     struct.pack_into("<I", header, 108, 1 if has_media else 0)
     font_bytes = font_stem.encode("utf-8")[:15]
     while len(font_bytes) > 15:
@@ -215,14 +223,27 @@ def update_bin_header(bin_path, title, author, font_stem, has_media):
 
 def write_eenk_zip(eenk_path, files):
     """Minimal .eenk ZIP (deflate-9 else store), eenkPackage.js compatible."""
+    _sde = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
+    try:
+        _epoch = int(_sde) if _sde else None
+    except ValueError:
+        _epoch = None
     with zipfile.ZipFile(eenk_path, "w") as z:
         for arcname, src in files:
             data = Path(src).read_bytes()
             comp = zipfile.ZIP_DEFLATED if len(
                 __import__("zlib").compress(data, 9)) < len(data) \
                 else zipfile.ZIP_STORED
-            z.writestr(arcname, data, compress_type=comp,
-                       compresslevel=9 if comp == zipfile.ZIP_DEFLATED else None)
+            if _epoch is None:
+                z.writestr(arcname, data, compress_type=comp,
+                           compresslevel=9 if comp == zipfile.ZIP_DEFLATED else None)
+            else:
+                # Deterministic: fixed date_time from $SOURCE_DATE_EPOCH.
+                _dt = time.gmtime(_epoch)[:6]
+                _zi = zipfile.ZipInfo(arcname, date_time=_dt)
+                _zi.compress_type = comp
+                _zi.compress_level = 9 if comp == zipfile.ZIP_DEFLATED else None
+                z.writestr(_zi, data)
 
 
 def package_header_only(book):

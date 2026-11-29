@@ -4,7 +4,8 @@
 Numbers only: sect IDs + stats. No prose, no enemy names.
 Exit 0 iff all asserts pass (or SKIP when disabled for the book), 1 on fail.
 Superset sim: plain/drain/surprise/capped/carry/ally/javek/kalkoth, R1 bonus,
-double damage, Shield/Helm/Waist/Bone items, partial MB, residual chains.
+double damage, Shield/Helm/Waist/Bone items, partial MB, residual chains,
+B4 temp/breath/oneround.
 Per-book expects/ALLOW/checks come from bookNN/qa_config.py.
 """
 import argparse
@@ -100,7 +101,13 @@ def main():
               file=sys.stderr)
 
     knot_re = re.compile(r"^===\s*sect(\d+)\s*===")
-    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped|_capped_carry|_ally|_javek|_kalkoth)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(-?\d+))?\)')
+    # B4 forms: temp(name,ecs,eend,allow,ev0,immune,cs_delta,temp_rounds),
+    # breath(name,ecs,eend,allow,ev0,immune,breath_var,drain) where breath is
+    # a VAR name not a literal, oneround(name,ecs,eend,immune) 4-arg.
+    # 7th group widened (-?\d+ -> [\w-]+) to capture breath VAR; 8th group
+    # added for temp_rounds/drain. B2/B3 calls (max 7 args, numeric 7th)
+    # parse identically: f7 == old x, g8 == None.
+    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped|_capped_carry|_ally|_javek|_kalkoth|_temp|_breath|_oneround)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*([\w-]+))?(?:,\s*(-?\d+))?\)')
     kalk_full = {"k1_end": 35, "k2_end": 32, "k3_end": 30,
                  "kalkoth1_end": 35, "kalkoth2_end": 32, "kalkoth3_end": 30}
     chunks = _common.chunk_paths(book_dir)
@@ -114,9 +121,13 @@ def main():
             t = "\n".join(buf)
             fights = []
             for m in call_re.finditer(t):
-                kind, _, a, b, c, d, e, x = m.groups()
+                kind, _, a, b, c, d, e, f7, g8 = m.groups()
                 if kind == "combat_javek":
                     ecs, eend, allow, ev0, immune = int(a), int(b), 0, 0, 1
+                    td, tn, bv, bd, oro, x = 0, 0, 0, 0, 0, 0
+                elif kind == "combat_oneround":
+                    ecs, eend, allow, ev0, immune = int(a), int(b), 0, 0, int(c)
+                    td, tn, bv, bd, oro, x = 0, 0, 0, 0, 1, 0
                 else:
                     ecs = int(a)
                     if b is not None and b.isdigit():
@@ -131,14 +142,26 @@ def main():
                     else:
                         continue
                     allow, ev0, immune = int(c), int(d), int(e)
-                x = int(x) if x is not None else 0
+                    td, tn, bv, bd, oro = 0, 0, 0, 0, 0
+                    if kind == "combat_temp":
+                        td = int(f7) if f7 is not None else 0
+                        tn = int(g8) if g8 is not None else 0
+                        x = 0
+                    elif kind == "combat_breath":
+                        bv = f7  # VAR name; rolled per-trial in sim_fight
+                        bd = int(g8) if g8 is not None else 0
+                        x = 0
+                    else:
+                        x = int(f7) if f7 is not None else 0
                 fights.append(dict(ecs=ecs, eend=eend, allow=allow, ev0=ev0, immune=immune,
                                    drain=x if kind == "combat_drain" else 0,
                                    free=x if kind == "combat_surprise" else 0,
                                    cap=x if kind in ("combat_capped", "combat_capped_carry") else 0,
                                    carry=1 if kind == "combat_capped_carry" else 0,
                                    dot=x if kind == "combat_ally" else 0,
-                                   javek=1 if kind == "combat_javek" else 0))
+                                   javek=1 if kind == "combat_javek" else 0,
+                                   temp_delta=td, temp_n=tn, breath_var=bv,
+                                   breath_drain=bd, oneround=oro))
             if fights:
                 dbl = "double_eloss = 1" in t
                 sects[cur] = dict(fights=fights,
@@ -160,7 +183,8 @@ def main():
         t = p.read_text(encoding="utf-8")
         if "=== sect158 ===" in t and 158 not in sects and "r1_eloss" in t and "r1_lloss" in t:
             sects[158] = dict(fights=[dict(ecs=20, eend=28, allow=0, ev0=0, immune=0,
-                                           drain=0, free=0, cap=1, carry=0, dot=0, javek=0, single1=1)],
+                                           drain=0, free=0, cap=1, carry=0, dot=0, javek=0, single1=1,
+                                           temp_delta=0, temp_n=0, breath_var=0, breath_drain=0, oneround=0)],
                               dbl=None, r1=False, r1b=False, bare=False, spear=False, pmb1=False, pre=0)
 
     def eff_cs(b, f, s):
@@ -190,8 +214,18 @@ def main():
 
     def sim_fight(f, s, eff, lw, dbl_on, shield, policy, rng, foe_in=None):
         foe, maxr = (foe_in if foe_in is not None else f["eend"]), f["cap"] or 50
+        if f.get("oneround"):
+            maxr = 1
+        # B4 breath: roll safe rounds per fight (RNT 0->10; MoM +2 not modeled).
+        breath_n = 0
+        if f.get("breath_var"):
+            breath_n = rng.randint(0, 9)
+            if breath_n == 0:
+                breath_n = 10
         for rnd in range(1, maxr + 1):
             e2 = eff + (2 if rnd == 1 and s.get("r1b") else 0)
+            if f.get("temp_n") and rnd <= f["temp_n"]:
+                e2 += f["temp_delta"]
             el, ll = crt[rng.randint(0, 9)][ratio_to_col(e2 - f["ecs"])]
             if rnd <= f["free"]:
                 ll = 0
@@ -209,6 +243,8 @@ def main():
                 lw -= ll
             if f["drain"] and lw > 0 and not shield:
                 lw -= f["drain"]
+            if f.get("breath_drain") and lw > 0 and rnd > breath_n:
+                lw -= f["breath_drain"]
             dead = lw <= 0
             if foe <= 0 and not dead:
                 return "win", rnd, lw
@@ -309,10 +345,14 @@ def main():
     nj = sum(1 for s in sects.values() for f in s["fights"] if f["javek"])
     na = sum(1 for s in sects.values() for f in s["fights"] if f["dot"])
     ncy = sum(1 for s in sects.values() for f in s["fights"] if f["carry"])
-    print(f"PARSE blocks={nb} knots={len(sects)} evAllow={ne} drain={nd} surprise={nf} capped={nc} r1={nr1} double={ndbl} javek={nj} ally={na} carry={ncy}")
+    nt = sum(1 for s in sects.values() for f in s["fights"] if f.get("temp_n"))
+    nbr = sum(1 for s in sects.values() for f in s["fights"] if f.get("breath_var"))
+    no = sum(1 for s in sects.values() for f in s["fights"] if f.get("oneround"))
+    print(f"PARSE blocks={nb} knots={len(sects)} evAllow={ne} drain={nd} surprise={nf} capped={nc} r1={nr1} double={ndbl} javek={nj} ally={na} carry={ncy} temp={nt} breath={nbr} oneround={no}")
     print(f"SANITY N={n} LW20v20:")
     for ratio in (-11, -8, -5, -3, -1, 0, 2, 4, 6, 8, 11):
-        f = dict(ecs=10, eend=20, allow=0, ev0=0, immune=1, drain=0, free=0, cap=0, dot=0, javek=0)
+        f = dict(ecs=10, eend=20, allow=0, ev0=0, immune=1, drain=0, free=0, cap=0, dot=0, javek=0,
+                 temp_delta=0, temp_n=0, breath_var=0, breath_drain=0, oneround=0)
         s0, rng, w, d, t, rs = dict(r1=False, r1b=False), random.Random(42 + ratio), 0, 0, 0, 0
         for _ in range(n):
             r, rn, _ = sim_fight(f, s0, 10 + ratio, 20, False, False, "fight", rng)
@@ -411,7 +451,8 @@ def main():
     exp = cfg.get("mc_expect", {})
     for got, tag in ((nb, "blocks"), (len(sects), "knots"), (ne, "evAllow"), (nd, "drain"),
                      (nf, "surprise"), (nc, "capped"), (nr1, "r1"), (ndbl, "double"),
-                     (nj, "javek"), (na, "ally"), (ncy, "carry")):
+                     (nj, "javek"), (na, "ally"), (ncy, "carry"),
+                     (nt, "temp"), (nbr, "breath"), (no, "oneround")):
         if tag in exp and got != exp[tag]:
             fails.append(f"{tag}={got}!={exp[tag]}")
     if cfg.get("mc_check_timeouts_zero", False) and tot_t != 0:

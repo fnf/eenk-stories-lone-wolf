@@ -1,0 +1,231 @@
+# decisions.log — Book 4 rulings (no prose quotes, committable)
+
+Format: `sectNNN | topic | ruling | reason`
+Example: `sect045 | evade | Evade takes effect after 2 rounds per section text | explicit`
+
+(Rulings appended during P0/P1 porting.)
+
+book04 | scaffold | book.json from book03 schema (id04/code04tcod/num4/materials 04 - The Chasm of Doom/src xhtml/en/xhtml/lw/04tcod/cover Chasmdoom.jpg fallback + 04tcod.epub/350/3 chunks/engine+rules includes/pipeline gen_crt-ingest-draft-compile-qa/qa full+fuzz) + rules stub (trivial combat/new_character) + qa_config stub (p8 False/MC off/expects TODO) + decisions/README/build.sh/tools README | CONTRIBUTING runbook Nov 29 + §25 triage
+book04 | ingest_signals | SIGNALS = book03 base 22 (meal/ship/gamble wb expanded) + torch/shovel/laumspur/vashna/barraka/holy/dagger/poison/horse/shield wb (chasm dropped: title/footer FP 350/350; ration dropped: substr FP preparation/duration, 0 wb hits; horse excludes ride/riding verb FP; holy=holy water only; dagger includes generic) | triage Nov 29 §25 + ingest verify (combat116 RNT34 meal29 gold11 evade40 death32 sword8 seal2 shop6 torch22 shovel7 laumspur5 vashna4 barraka18 holy4 dagger11 poison2 horse40 shield14)
+book04 | cover_fallback | cover_src Chasmdoom.jpg (file absent in Materials/04, EPUB cover.jpg preferred 600x800) | draft prefers EPUB, fallback name documents intent only
+book04 | toolchain_register | BOOKS += 04 in build/draft/gen_crt/ingest/package_media + qa/_common choices + fix_bold_cond choices + build error want-string | CONTRIBUTING lists build only, other 6 also gate (proven P0)
+book04 | ingest-p0 | 350 sects 568 edges 0 unresolved 0 filtered orphans (raw: sect1 only) 15 terminals; fan-out 0:15/1:152/2:136/3:44/4:3; signals combat116 RNT34 meal29 gold11 item73 evade40 death32 sword8 seal2 ship60 gamble1 shop6 torch22 shovel7 laumspur5 vashna4 barraka18 holy4 dagger11 poison2 horse40 shield14 | P0 done Nov 29, matches §25 (meal29 gold11 RNT34 sword8 seal2 shop6; evade40 whole vs 32 maintext; ship60 passage FP; gamble1 FP 124)
+book04 | p0-draft | draft 350 knots 578 div (568 distinct matches ingest) 122 TODOs (10 cats: 1-link-other14 evade-deferred4 evade-rounds1 hand-rnt8 immunity5 mech-gold7 mech-item57 mech-meal13 nav-mech10 temp-mods3), 21 IMAGE + 480x800 cover (EPUB), rules stub +pack_used/add_pack (toolkit calls), inklecate exit 0 488KB; QA full 3 FAIL (mech_untodoed74/157/159 mech_nodigit74/157/298 bold_phantom29 RNT+350, fix via enrich + fix_bold_cond) fuzz PASS 350/350 100% RNT28/28 | P0 done Nov 29, expects locked 45/55/28
+book04 | p0-rnt-gap | RNT draft 28 vs triage 34 (6 hand-rnt no-roll: 43/67/112/117/173/343 + 2 cost 194/234 single-div) | enrich adds OR/mod/cost correctness, expects 28->34
+book04 | p1-rules | rules.ink P1: port B3 combat/capped/capped_carry/drain/surprise verbatim (dead-guards/stale-clears) + combat_temp (CS delta first N) + combat_breath (RNT safe rounds, drain2 past) + combat_oneround (1 round, eloss/lloss VARs, win/dead only) + rank_guardian_plus (discs>=7) + has_pick_shovel (rules VARs); pack_used/add_pack/new_character untouched | triage P1 scope
+book04 | p1-engine | engine untouched: Pick/Shovel as b4_has_pick/b4_has_shovel rules VARs (acquisition wiring deferred to item pass); no B1/B2/B3 rebuild needed | minimal-risk per handoff (prefer engine-untouched)
+sect035 | rnt-mod | +3 if Hunting OR Guardian+ (rank_guardian_plus discs>=7 approx) | explicit rank gate
+sect043 | rnt-mod | stack +1 MoM/WS and +2 Hunt/SS, <=6->262 else->111 | explicit stacking
+sect067 | pre+rnt | pre-1 + Sword->292 else RNT+2 Hunt/MoM <=4->242 <=8->263 else->278 | explicit order Sword-first
+sect075 | pre+rnt | pre-2 + Camo+3 verified <=5->192 else->16 | explicit
+sect112 | rnt-mod | END<10 -3 END>20 +3, <=4->42 else->303 | explicit END bands
+sect117 | gate+rnt | Torch+Tinderbox OR Firesphere->22 else RNT+3 SS/Track <=6->99 else->256 | explicit pair-or-single
+sect173 | gate+rnt | Sword->275 else RNT+2 Pick/Shovel (has_pick_shovel rules VARs) <=6->143 else->179 | explicit order Sword-first
+sect343 | rnt-mod | END>=20 +3 END<=12 -2, <=6->194 else->61 | explicit END bands
+sect036 | capped-carry | win<=3r->155 else residual(capped_foe_end,heal0)->277 | explicit round split
+sect047 | capped-carry | win<=5r->32 else residual(capped_foe_end,heal0)->340 | explicit round split
+sect056 | capped-carry | win<=3r->69 else residual(capped_foe_end,heal0)->203 | explicit round split
+sect062 | temp | combat_temp CS-2 first 3r (win->148) | explicit rounds
+sect153 | temp | combat_temp CS-4 first 2r (win->174) | explicit rounds
+sect316 | whole-combat | lw_cs-2 wrap whole fight (evade->31 win->146) | explicit duration=all
+sect077 | drain | combat_drain1 (Mindshield gate inside variant; evade2->98 win->10) | explicit
+sect122 | pre+cond | pre-1 + CS-4 unless Mindshield via lw_cs wrap (win->350) | explicit cond duration=all
+sect176 | pre | pre-3 (win->7) | explicit
+sect284 | pre | pre-3 (evade->89 win->7) | explicit
+sect143 | evade | no mid-fight evade (both allow=0); kill1 then Evade->87 / Fight-on choice | explicit evade-between
+sect147 | surprise | combat_surprise free1 (win->280) | explicit
+sect193 | capped-survive | combat_capped max2, win-or-timeout->311 | explicit survive-or-win
+sect260 | capped-survive | combat_capped max3, win-or-timeout->311 | explicit survive-or-win
+sect194 | breath | RNT-first breath 0=10 MoM+2 then combat_breath drain2 past limit (win->32); mech-item FP (no item ref) | explicit order RNT-before-combat
+sect234 | breath | RNT-first breath 0=10 MoM+2 then combat_breath drain2 past limit (win->32); mech-item FP (no item ref) | explicit order RNT-before-combat
+sect333 | one-round | combat_oneround + eloss-vs-lloss 3-way (209/220/344); heal(1) kept (P0 behavior) | explicit single-round compare
+sect111 | evade | evade-deferred verified (pre-combat choice 90/163) | no combat() here
+sect200 | evade | evade-deferred verified (gated->45 fight->133 run->307); GornCove flag deferred | cross-book state later
+sect220 | evade | evade-deferred verified (pre-combat choice 90/163) | no combat() here
+sect223 | evade | evade-deferred verified (fight->77 evade->128); mech-item kept for item pass | no combat() here
+sect026 | immunity | immune_mb=1 verified (win->321) | explicit
+sect088 | immunity | immune_mb=1 verified (win->321) | explicit
+sect325 | immunity | immune_mb=1 verified (win->350) | explicit
+book04 | p1-qa | qa_config: RNT 28->34 (ingest 34-list), blocks 55->58 (+3 residuals), combat_call_re+mech_code_re generic 7 variants, capped_re carry-aware, mix_skip 67/117/173 (B2-122 precedent), overlap_skip 36/47/56 (B3-164/200/208 precedent) | P1 scope deltas only
+book04 | p2-scope | enrich_p2 87 knots (77 TODO 96->0 + 10 non-TODO 45/74/95/109/117/133/157/159/200/246); gates+bulk: Torch/Shovel/Pick/Badge meals/gold/items Holy/Dagger/poison keys/medallion/scroll/sword | P2 done Nov 29
+book04 | p2-torch-model | b4_torch_count spares + pack Torch mirror (lit free); pack_used adds count-1 + pick/shovel 2 each; add_pack rejects Torch to force add_torch | engine-untouched + LIST cannot stack + lit footnote
+book04 | p2-torch-stepper | 79 max5 / 123 max6 / 213 max1 via offer_b4_torches stepper (Take 0-N filtered by space, Tinderbox first), no offer-loop | loop-safe + take-any-number faithful
+book04 | p2-firesphere | Special Firesphere carryover-only, never granted in B4; gates via has_firesphere | explicit carryover
+book04 | p2-badge | b4_has_badge chargen true (worn sleeve); gate 95 show->195 vs claim->259 | explicit options
+book04 | p2-gorn | b4_visited_gorn_cove flag (veteran wiring TODO); 200 Hunting OR Gorn->45 | cross-book state
+book04 | p2-dval | b4_has_dval_sword flag (generic Sword slot cannot distinguish); set 222 (upgrade if held), cleared 327/Sword-drop/272-Sword-loss; gates 57/279 | explicit DVal checks
+book04 | p2-vashna | b4_has_vashna_dagger flag (engine has no slot; mundane Dagger untouched); take 350 win | endgame Special
+book04 | p2-keys | Brass=pack Key (152/268->23->282); Iron=pack SilverKey (268->118->308); Whip FP (no gate/combat) | engine reuse, no new LISTs
+book04 | p2-scroll | Scroll via offer_pack (Pack reuse despite source Special/pocket label); gate 318 Scroll->279 else 57; 279 DVal gate + FP item | engine-untouched deviation logged
+book04 | p2-holy | Flask IS Holy in B4 (pack Flask); grants 78/302, gates 73/274 Flask->283 else 325, throw 283 consume Flask -3 END ->350 | explicit chain; 274 Special label read as Pack
+book04 | p2-aleather | P2 grant-only AletherPotion (302); +2 vs engine +4 consumption deferred to combat pass | no P2 VAR needed
+book04 | p2-laumspur | LaumspurPotion +4 matches B3 (12/268/302 grants); 137 NPC dressing +6 capped no Herbs; drink/offer port deferred | explicit after-combat
+book04 | p2-meal-flags | no b4_in_mines/wildlands VAR, per-knot require_meal(0/1) param (B3-style); w0 19/78/129/141/185/188/269/324/339 +44/102 loot, w1 126/139/204/247 | all meal knots fixed-location
+book04 | p2-gold | gain-only, no spend (1/37/195/272/302 FP lore/preserve/refused; 2/44/102/109/152/230/231/261/268/280 takes cap50) | explicit; no tolls/shops/gamble in B4
+book04 | p2-backpack | b4_lose/gain_backpack (pack+meals+doses+torches/tools clear, weapons/gold/specials kept); loss 94/158/342->219, gain 2/167/12, drop-one 22 via pack-meal-weapon helper | explicit total loss/footnote
+book04 | p2-poison | 200 Hunting OR Gorn->45 else 133/307; 45 auto->307 verified; 133 flawless-or-17 verified (start_end compare, evade anytime) | explicit any-END incl evade = death
+book04 | p2-sword | Sommerswerd gates 168/246 ->34 else 85 exclusive (Firesphere persists, -8 kept); DVal gates 57/279; 327 return erases Sword + clears flag | explicit binaries
+book04 | p2-borrowed | borrowed-bow kills/discards FP 39/218/323/336 (no ammo tracking); bridge/guard ropes FP 69/199/261; pick=RNT verb 271 FP | no engine tracking, scenery only
+book04 | p2-heal-loss | 74/157 sleep +1 capped, 159 insects -2, 322 hut +2 capped, 137 NPC +6 capped; 281/298 explicit no-restore lore FP (nodigit_allow) | explicit restores + P0-missed END
+sect074 | heal | sleep +1 capped (morning, before travel) | explicit restore, P0-missed
+sect157 | heal | sleep +1 capped | explicit restore, P0-missed
+sect159 | loss | insects -2 END + death check | explicit loss, P0-missed
+sect281 | lore | explicit no-restore (illusion wounds stay) + relight flavor, no Tinderbox check | FP, nodigit_allow
+sect298 | lore | explicit no-restore (illusion fight) | FP, nodigit_allow
+book04 | p3-scope | enrich_p3 8 explicit (36/47/56/193/260/133/46/65) + Alether 45 knots/58 blocks + heal-post 37 generic + 6 explicit legs + meal-after 13 knots; TODO 0 | P3 done Nov 29
+book04 | p3-alether-+2 | b4_effective_cs = effective_cs -2 when alether_active; 8 combats ratio+display swapped (16x); drink/offer Alether B3 port print +2; engine untouched, no B1/B2/B3 rebuild | B4 +2 vs engine +4
+book04 | p3-laumspur | drink/offer LaumspurPotion +4 loop port B3 (after-combat-only); offer_healing_potion + offer_laumspur reuse engine | explicit +4
+sect036 | heal-post | fast-kill heal1 win-only + residual heal0 win-only (2 legs); Alether before both calls | capped-carry split
+sect047 | heal-post | fast-kill heal1 win-only + residual heal0 win-only (2 legs); Alether before both calls | capped-carry split
+sect056 | heal-post | fast-kill heal1 win-only + residual heal0 win-only (2 legs); Alether before both calls | capped-carry split
+sect193 | heal-post | win-or-timeout gate (survive-or-win); Alether pre-capped | timeout routes 311
+sect260 | heal-post | win-or-timeout gate (survive-or-win); Alether pre-capped | timeout routes 311
+sect133 | heal-post | lost133 captured post-heal1 pre-potion, route on flag; evaded leg inline kept | potions cannot mask flawless
+sect046 | heal-post | no heal-post (heal1 discipline kept per P2 FP); Alether pre-combat kept | illusion wounds no-restore 281
+sect065 | heal-post | no heal-post (heal1 discipline kept per P2 FP); Alether pre-combat kept | illusion wounds no-restore 298
+sect194 | order | Alether after RNT breath calc, immediately pre-breath; heal win-only generic | RNT-before-combat
+sect234 | order | Alether after RNT breath calc, immediately pre-breath; heal win-only generic | RNT-before-combat
+sect333 | oneround | Alether pre-oneround + heal win-only before eloss-vs-lloss 3-way generic | single-round compare
+sect143 | evade-between | Alether before both guards + heal win-only at end generic; Evade-87 bypasses heals | no mid-fight evade
+book04 | p3-meal | offer_laumspur after require_meal dead-guard 13 knots (19/78/126/129/139/141/185/188/204/247/269/324/339); 137/281/298 no meal, audit-only | B3 P6 parity
+book04 | p3-qa | qa_config unchanged (45/58/34, overlap 36/47/56, mix 67/117/173, nodigit 281/298); no new combat/RNT calls | P3 adds offers only
+book04 | p4-scope | rules-only P4 wizards replace P0 stub, engine untouched, no section edits, header TODO updated | B3-superset B4 rules
+book04 | p4-new-pick6 | New up to 6 of 9 paged 5+4 Done-early Back-to-discs, 2-pot/5-rat count 1 pick each | B2 Meals2 precedent + 9-bullet list
+book04 | p4-new-baseline | New baseline weapons0/pack0/meals0/special Map/badge1/backpack1/doses0/torch0/pick0/shovel0/gorn0/dval0/vashna0 + full resets | B4 issue Map+Badge free
+book04 | p4-new-gear | New Chainmail +4 END special/max+4, Shield +2 CS passive, Laumspur add2, Rations add5, filters weapons2/pack1/pack5 | equip effects
+book04 | p4-new-revert | finish_kit Chainmail -4 revert before reset, picks reset, no-weapons warning, Keep/Restart | B3 Waistcoat-revert pattern
+book04 | p4-vet-678 | Veteran 6/7/8 discs paged 5+5 Undo, 8th rules-only b4_undo8+direct, can_undo8 count7, dispatcher Back preserves | engine learn caps7 untouched
+book04 | p4-vet-steppers | CS10-19 Shield-excluded Back-to-path, END20-29 base gear-auto Back, Gold0-50 include+10 Back | B3 P13 patterns
+book04 | p4-vet-toggles | Helmet+2/Chainmail+4/Waistcoat+2 auto END stack, Shield/Sword/Firesphere special-only, Gorn flag, Laumspur2 pre-Backpack | gates 29/117/168/246/270 + carryover
+book04 | p4-vet-noseal | No Seal/Pendant vet/new finish, ensure Map+Badge, lw_end=max | 0-gate precedent B3 P8
+book04 | p4-vet-meals | Meals stepper pack-aware cap entry+per-step trim dynamic 0-max/Pack, No-backpack skip+clear torches/tools | B3 P14 + b4_clear
+book04 | p4-chainmail-waistcoat-stack | Chainmail+4 and Waistcoat+2 stack separate Specials, Yes/No auto with floor1 | B2 + B3 carryover distinct
+book04 | p4-gold+10 | RNT+10 gold New RNT + Veteran seed, cap50 via add_gold | pouch rule
+book04 | p4-backpack-baseline | Backpack1 baseline both paths, No clears pack/meals/doses/torches/tools | B3 pattern + b4 tools
+book04 | p4-qa | rebuild exit0 json662K qa_full PASS qafuzz N200+N500 350/350 RNT34/34 0softlocks determinism md5-identical | P4 green no commit
+book04 | p5-scope | enrich_p5 36 explicit + 4 danger bespoke (OR 87/224/244/182, rank 40/54/209/344/253/289/113, meal-potion 13, 165/36/47/56/193/260/283/84/22, entry 168/246/133) + rules rank_aspirant/warmarn | P5 review-fix done Nov 29
+book04 | p5-rank-model | rank_aspirant_plus discs>=6 + rank_warmarn_plus discs>=8 (LIST_COUNT, mirror rank_guardian_plus>=7); 8th disc via b4_undo8 direct add so count reaches 8 | explicit rank gates
+sect087 | or-gate | SixthSense OR Tracking ->60 (fallbacks free) | label says or
+sect224 | or-gate | SixthSense OR Tracking ->60 (fallbacks free) | label says or
+sect244 | or-gate | SixthSense OR Tracking ->250 (fallbacks free) | label says or
+sect182 | or-gate | Tracking OR Hunting ->332 (other legs free) | label says either-or
+sect040 | rank-gate | Tracking AND Aspirant+ ->349, others free | explicit rank+disc
+sect054 | rank-gate | Healing AND Warmarn+ ->4, others free | explicit rank+disc
+sect209 | rank-partition | Aspirant+ ->111 else ->43, both legs gated | forced partition, no free choice
+sect344 | rank-partition | Aspirant+ ->111 else ->43, both legs gated | forced partition, no free choice
+sect253 | rank-partition | Warmarn+ ->72 else ->135, both legs gated | forced partition, no free choice
+sect289 | rank-gate | Warmarn+ ->255, Help/Rally free | explicit rank leg
+sect113 | rank-gate | Warmarn+ ->166, other 3 free | explicit rank leg
+book04 | p5-meal-potion | 13 meal knots offer_laumspur_potion (+4) replaces Herbs offer (19/78/126/129/139/141/185/188/204/247/269/324/339), P3 marker kept | Herbs dead in B4
+sect165 | decline-meal | decline leg inline require_meal(0)+death, feast leg free | explicit eat-or-3
+sect036 | residual-heal | residual heal0->heal1 (fast leg already 1) | combat occurred, suppress Healing+1, B3 P11 precedent
+sect047 | residual-heal | residual heal0->heal1 (fast leg already 1) | combat occurred, suppress Healing+1, B3 P11 precedent
+sect056 | residual-heal | residual heal0->heal1 (fast leg already 1) | combat occurred, suppress Healing+1, B3 P11 precedent
+sect193 | timeout-guard | heal-post gate ((win or timeout) and dead==0) | B3 P12 parity
+sect260 | timeout-guard | heal-post gate ((win or timeout) and dead==0) | B3 P12 parity
+sect283 | throw-print | Threw Flask (-3 END) print before pack-=Flask | throw consumes even if death
+sect084 | scroll-forced | forced take (grant backpack if missing, add_pack, print); full-pack edge silent loss, no swap UI | source place-in-pocket, P2 offer deviated
+sect022 | drop-sync | Torch count zero if pack lacks Torch; DVal flag clear if weapons lack Sword | mirror desync fix, Dropped print kept
+sect105 | danger | leg ->267 suffix (Danger!) | death-terminal free choice
+sect109 | danger | leg ->347 suffix (Danger!) | death-terminal free choice
+sect161 | danger | leg ->144 suffix (Danger!) | death-terminal free choice
+sect235 | danger | leg ->177 suffix (Danger!) | death-terminal free choice
+sect168 | entry-notice | !Sword warning 0-divert before choices | B3 P9 170/328 pattern
+sect246 | entry-notice | !Sword warning 0-divert before choices | B3 P9 170/328 pattern
+sect133 | flawless-notice | any-END-loss warning 0-divert before combat | flawless-or-17 even on evade
+book04 | p5-defer-neither | Neither/Otherwise legs stay free (335/254/291/244/182-58) | declining discipline preserves agency
+sect222 | upgrade-verified | upgrade-if-held verified, decline-no-flag correct | no change needed
+book04 | p5-defer-na | shops/Red/Kalkoth/undead-double N/A; dose/no-Alether N/A; perma-mods N/A (122/316 wraps intact) | verified, no change
+book04 | p5-defer-montecarlo | montecarlo enable to P6 (needs spike triage) | deferred
+book04 | p5-defer-signpost | signpost verify-only n/a | deferred
+book04 | p6-scope | enrich_p6 2 explicit (296 Sword-gate + 22 torch-decrement) + qa_montecarlo B4 enable (temp/breath/oneround sim) + signpost sign-off | P6 content-fix done Nov 29
+sect296 | sword-gate | Sommerswerd ->122 else ->274 mandatory exclusive + !Sword entry notice 0-divert | P2 168/246 binary + P5 WARN_SWORD pattern, both-legs-free bug
+sect022 | torch-decrement | had_torch22 before-capture, pooled Torch decrements count by 1 (floor 0) + re-mirror if left; DVal clear kept | engine pools Torch, P5 zero lost all spares
+sect273 | signpost-verified | body + 0 links, choices intact ->37/126 | sign-off, no code
+sect297 | signpost-verified | body + 0 links, choices intact ->113/252 | sign-off, no code
+book04 | signpost-fp | 33/120 prose-FP, em 117 handled | verified, no code
+sect122 | spike | mid 0.8% HIGH 34.1% (CS25/END29 bare-4 cond-Mindshield immune, single-inbound 296) | intended Barraka boss, 296 notice covers
+sect193 | spike | mid 0.0% HIGH 61.2% (capped max2 survive-or-win ->311, timeout routes win) | intended survive design, win-in-2 rare
+sect333 | spike | mid 0.0% HIGH 30.1% (oneround max1 eloss-vs-lloss 3-way 209/220/344, engine-win on survive) | intended single-round compare, 1-round kill rare
+sect260 | near-spike | mid 23.9% HIGH 99.0% (capped max3 survive-or-win ->311) | in ALLOW, not mid-low, retained guard
+sect325 | near-spike | mid 18.3% HIGH 100% (CS25/END29 immune, inbounds 73/274) | in ALLOW, not mid-low, retained guard
+book04 | spike-review-122/193/333 | mid 0.8/0.0/0.0%, Sword N/A (no cond-double/R1 in B4), SHIELD mean 83.4->88.4, HIGH 34.1/61.2/30.1%, ALLOW [122,193,260,325,333] retained, evDead all-zero, DRAIN 77 +21.6 | intended boss/survive/compare, not softlock, no new warnings (168/246/133 + 296 P6 notices suffice)
+book04 | p6-mc-enable | qa_montecarlo PASS 58/45/14/1/1/5/0/0/3/2/2/1 (blocks/knots/evAllow/drain/surprise/capped/r1/double/carry/temp/breath/oneround), timeouts unchecked, evdead checked | shared script +temp/breath/oneround, B2/B3 still PASS
+book04 | p7-scope | enrich_p7 5 explicit (84/22/222/165/291) + torch/DVal sync passes + P5 danger hotfix + QA comment-strip + danger/notice gates | P7 review round Nov 29 (3-agent audit: combat/RNT/healing + gates/inventory/wizards + UX/QA/docs)
+sect105/109/161/235 | danger-hotfix | P5 marker emitted literal backslash-n so all 4 danger choices sat after // on one line (dead in game, JSON 0/4 labels, QA blind); fixed to real newline (B2 P10 / B3 P9 shape) + enrich verify now regex-matches the choice line | critical, comments are not code
+book04 | p7-torch-sync | toolkit Swap Torch removes pooled mirror without touching b4_torch_count (stale count breaks 117 gate + display); new b4_sync_torch_swap (decrement-1 + re-mirror, P6-22 semantics) after all 24 B4 pack/meals/potion-pickup offers (11 pack + 10 meals + 3 potion) | engine-untouched; pack_slots_used verified still correct when desynced (no extra branch)
+book04 | p7-dval-sync | Swap Sword away left b4_has_dval_sword set (false 57/279 pass); clear-if-no-Sword after all 17 offer_weapon calls (222 explicit + 16 generic) + 222 Marked print | engine-untouched
+sect084 | loud-result | got84 capture: Took print only when add_pack succeeds, else offer_pack(Scroll) swap fallback (Leave = player declines, no silent loss into 318 gate) | P5 unconditional print lied when full
+sect022 | loud-result | Dropped print gated on dropped22==1, else Nothing to drop (empty pack+meals+weapons) | remove_one_* returns 0 when empty
+sect165 | potion-parity | decline-leg offers Laumspur potion after require_meal dead-guard (14th meal-after knot; feast leg stays free) | 13-knot P5 parity
+sect291 | label-shorten | filler drop 85->67 chars, 0 divert | at-cap margin; sect70 gate-description stays 85 (gated, no suffix planned)
+sect281/298 | no-restore-close | heal0 kept: lore voids past illusion losses only (no retroactive refund); Healing discipline ticks normally (hours pass at 281) | standing Kai rule, P2 FP stands
+book04 | p7-vet-undo8 | ws_weapon stale after Undo 8th kept as-is (no fix) | engine undo_last_pick precedent; all ws uses gated by has_disc
+sect272 | dead-leg | Lose BoneSword leg kept (never visible in B4, no grant path) | harmless B3-menu reuse; touching 272 risks churn
+book04 | p7-mc-defer | sim gaps documented not fixed: non-2 pre-loss, 122 cond -4, 316 whole -2, breath MoM +2 | shared-sim change needs B1/B2/B3 retriage; MC is spike-triage not exact
+book04 | p7-qa-gates | divert/choice scans strip // comments (markers contain phantom sect diverts); config-driven danger/notice gates (danger_choices + notice_texts); inbound_map strips too | P5 bug was QA-blind; B1-B3 regression PASS
+book04 | p7-docs | README rewritten P7 DONE (pipeline p1/p2/p3/p5/p6/p7 + MC on); cover actual 480x800 via EPUB fallback (Chasmdoom.jpg absent); P4 rules-only has no enrich step by design | P0-stale cleanup
+book04 | p8-scope | enrich_p8 7 knots (21/297/165 labels + 22 DVal print + 2/84/167 backpack prints) + rules 6 fixes (temp display/stale TODO/new-entry/vet-nopack/vet-weapons/laumspur guard) + shared QA (gated census, package help) + docs (TOOLCHAIN B4, qa_config order, 305 comment) | P8 review round 2 Nov 29 (3-agent audit)
+sect021 | label-fix | [It west.] -> [Follow it west.] (source typo 'wish to it west', match east leg) | editorial, 0 divert
+sect297 | label-fix | [To the east.] -> [Try to cross the river downstream to the east.] (symmetric with upstream-west leg, drop comma) | faithful + symmetric, 0 divert
+sect165 | label-fix | [Now eat a Meal ... 3 ENDURANCE] -> [Decline the food.] (core-action, mechanics stay in body/logic; require_meal kept) | symmetric with Accept leg, 0 divert
+sect022 | dval-print | DVal clear now gated on flag==1 + prints Lost D'Val Sword (weapon fallback may clear) | loud-result parity
+book04 | backpack-parity | Gained Backpack prints added 2/84/167 (sect12 flavorful print kept as-is) | loud-result parity
+book04 | p8-temp-display | combat_temp manual display now C{base + eff_delta} (ratio already included delta; other 7 variants untouched) | display-only, mechanics unchanged
+book04 | p8-new-entry | new_character_new entry clears Vet gear (weapons/pack/meals/special Map/backpack1/doses/torch/tools/badge/gorn/dval/vashna); fixes Vet Chainmail +4 stale corrupting New stats via finish_kit revert | cross-path bug, intra-New Back-loop unchanged
+book04 | p8-vet-nopack | vet_meals No-backpack auto-divert replaced with vet_meals_nopack knot (Continue/Back to vet_pack); fixes one-way trap + Laumspur stranded | Back escape
+book04 | p8-vet-weapons | vet_weapons Done via vet_weapons_done knot (no-weapons -4 warning parity with New) | warning parity
+book04 | p8-laumspur-guard | Laumspur Yes warns when No Backpack (add fails silent; pick Yes next, return to re-confirm) | silent-fail guard, order kept pre-Pack by design
+book04 | p8-scroll-keep | Scroll Leave + swappable kept as-is (player may decline/discard quest item, routes 57 not 279; no softlock) | player-agency, no engine swap-pool change
+sect305 | comment-hygiene | (FP TODO cleared) -> (FP marker cleared) in enrich_p2 source + rebuild (naive grep TODO FP; QA TODO_RE unaffected) | grep hygiene
+book04 | p8-checkpoint | B4 keeps 350/350 CHECKPOINTs like B2/B3, requires undo-slot FW; documented in TOOLCHAIN (no prune) | B2/B3 policy parity
+book04 | p8-qa | GATED_CHOICE census extended (has_disc + rank_/torch/firesphere/pick/sword/special/weapons/pack/backpack); package_media help 01|02|03|04; qa_config P6/P7 order | INFO-only, B1-B3 regression PASS
+book04 | p8-ill21 | ill21.png 772x582 (2x/spread source) kept; packer downscales to 440x760 fit, safe | confirm on device
+book04 | p9-scope | enrich_p9 14 knots (209/246/253/289/344/23/133/274/70/161/135/232/252 + 22 tools + 272 empty) + rules 2 fixes (tools-aware drop, vet Laumspur intent) + shared QA (gated census badge/dval/gorn) + docs (qa_config P3/P4/P5 + heal1+heal1) | P9 review round 3 Nov 29 (3-agent audit)
+sect209 | typo-fix | tom through -> torn through (source OCR) | prose, 0 divert
+sect246 | label-short | Still alive ... Sommerswerd (44/52ch) -> The Sommerswerd / Do not possess this Special Item (parity 168/296, core-action) | 0 divert
+sect253 | de-digit | Warmarn (you possess 8 Kai Disciplines) -> Warmarn (only digit labels in book; parity 113) + Yet ... training -> Yet ... Kai training (parity 209) | 0 divert
+sect289 | de-digit | Warmarn (you possess 8 Kai Disciplines) -> Warmarn (parity 113; Help/Rally free unchanged) | 0 divert
+sect344 | yet-unify | Not yet reached ... -> Yet to reach this level of Kai training (parity 209) | 0 divert
+sect023 | label-fix | [Do not.] -> [Do not possess a Brass Key.] (truncated, possession-gate parity 318/57) | 0 divert
+sect133 | wording-fix | means failure -> means death (any loss routes 17 terminal; notice substring any END loss here kept for QA gate) | 0 divert, qa_config unchanged
+sect022 | tools-drop | remove_one_backpack_item_or_meal -> remove_one_b4_incl_tools (pack->tools->meals->weapon; fixes Shovel/Pick immune, reachable 269->145->162->117->22) + print Tools P/S/T | engine-untouched, torch/DVal sync kept
+sect274 | label-fix | Do not possess this Special Item -> Do not possess this item (Flask is Backpack, parity 73; 168/296 Special kept) | 0 divert
+sect272 | empty-print | <=1 branch captures had_weapons272 + prints No Weapons to lose when 0 (parity 22 Nothing to drop) | 0 divert, DVal clear kept
+sect070 | label-shorten | Camouflage+Guardian 85->38ch (at-cap margin, P7-291 precedent) | 0 divert
+sect161 | verb-unify | Jump right -> Leap right (Leap/Leap symmetry, cf 9/221) | 0 divert, Danger kept
+sect135 | label-shorten | 80/80/77 -> Counterattack/Split/Make-for (core-action, gerund/infinitive) | 0 divert, e-ink 1-line
+sect252 | unify | some other way of crossing -> some other way to cross (parity 232 near-dup) | 0 divert
+book04 | p9-vet-laumspur | b4_vet_laumspur_intent Yes/No + auto-restore on Yes Backpack (fixes No-Backpack Back-loop stranded 0 doses; warning reworded auto-carry) | Back-loop fix, first-pass unchanged
+book04 | p9-qa-census | GATED_CHOICE 33->36 (adds 57/279 DVal + 95 Badge; 272 mechanical kept) via has_badge/b4_has_dval/b4_visited_gorn | INFO-only, B1-B3 regression PASS
+book04 | p9-qa-config | overlap comment heal1+heal0 -> heal1+heal1 (P5 residual) + P3/P4/P5 1-line traceability | docs-only, expects unchanged
+sect084 | leave-keep | Leave when full kept (P8 scroll-keep stands: player may decline/discard, routes 57 not 279, no softlock) | verified-no-change
+book04 | p9-drop-choice | sect22 player-choice drop UI deferred (deterministic least-critical + loud Tools print suffices; choice UI churn) | deferred
+book04 | p9-mc-keep | sim gaps still deferred (pre-loss N, 122 cond -4, 316 whole -2, breath MoM +2; P7 rationale stands) | verified-no-change
+book04 | p9-danger-punct | Danger !. kept (B2/B3 shape, consistent) | verified-no-change
+book04 | p9-do-not-keep | Do-not-possess variants kept (57 weapon / 279 it / 318 Scroll quest clarity; only 274 fixed) | verified-no-change
+book04 | p9-badge-vacuous | 95 Badge gate always-true (b4_has_badge=1 baseline, never lost) kept as-is | harmless, no softlock
+book04 | p10-scope | enrich_p10 13 labels + 133 bold repair + potion gate + 272 print + rules armoury Back + tools comment + P9 source fix | P10 review round 4 Nov 29 (3-agent audit)
+sect133 | bold-repair | P9 marker split **...** across newline (// to EOL): single guarded line + P9 source matches full line (marker own line); two-variant anchor (B3 P14 pattern), fresh==incremental f569fb61 | critical, was QA-blind
+sect133 | potion-gate | win-only offers require lost133==0 (flawless-fail ->17 path wasted doses) | 0 divert
+sect272 | loud-print | <=1 auto-loss prints Lost one Weapon when had>=1 (lost272 prints now-state only; choice legs already loud) | loud-result parity
+sect040 | label-fix | And if you have reached... -> Tracking and Aspirant rank or higher (core-action, parity P9-70) | 0 divert
+sect054 | label-fix | The Kai Discipline of Healing and you have reached... -> Healing and Warmarn rank or higher (audit-missed, same class as 40) | 0 divert
+sect038 | label-fix | Riding... -> Ride full speed for Ruanon (imperative parity) | 0 divert
+sect276 | label-fix | You run back... -> Run back to the ladder (imperative parity) | 0 divert
+sect254 | label-fix | Alternatively you can enter... -> Enter the south tunnel (symmetric) | 0 divert
+sect290 | label-fix | Your hand extended... -> Extend your hand in friendship (imperative parity) | 0 divert
+sect335 | label-fix | You will have to launch... -> Launch a surprise attack on the guard (core-action) | 0 divert
+sect279 | label-fix | sword. -> Sword. (parity 57) | 0 divert
+sect143 | label-fix | Evade/Fight on -> Evade./Fight on. (only free labels lacking period) | 0 divert
+sect182 | label-fix | Give chase and have either... -> The Kai Discipline of Tracking or Hunting (OR-gate parity 87/224/244) | 0 divert
+sect113 | label-fix | Try to sneak. -> Try to sneak past the bandits (vague vs siblings) | 0 divert
+sect139 | label-fix | Still ride east... -> Ride east... (filler drop) | 0 divert
+sect258 | label-fix | The Kai Discipline of Camouflage. -> Camouflage and Guardian rank or higher (gate misleads; parity P9-70) | 0 divert
+book04 | p10-armoury-back | armoury_done + Back to outfitting (Done-early committed; picks/page preserved, 6/6 auto-forwards harmless) | Back escape
+book04 | p10-tools-comment | rules comment 167/213/268/322 -> Shovel 167/213/269/322 + Pick 213/322 (268 is guard loot, Shovel is 269) | docs
+book04 | p10-bin-stale | .bin stale since P2 (510496B, ratio 0.740 outlier); rebuilt with INKCPP_CL set (572992B, ratio 0.831, family 0.83-0.86); media identical 710977B, eenk 562245B | env lesson: always export INKCPP_CL
+sect074/157/322 | heal-silent-keep | no loud print (prose already states restore; engine heals silent by design) | verified-no-change
+book04 | p10-mc-keep | sim gaps still deferred (pre-loss N, 122 cond -4, 316 whole -2, breath MoM +2; P7 rationale stands) | verified-no-change
+book04 | p10-cover-keep | cover_fallback 600x800 documents EPUB source (output 480x800 per p7-docs), no edit | verified-no-change
+book04 | p10-docs | README P10 + pipeline + fix_bold ../ path + qa_config trace + TOOLCHAIN sizes | docs-only

@@ -49,6 +49,17 @@ KNOT_RE = re.compile(r"^=== sect(\d+) ===\s*$", re.M)
 DIVERT_RE = re.compile(r"->\s*sect(\d+)")
 
 
+def strip_ink_comment(line):
+    """Return ``line`` cut at the first ``//`` (Ink has no block comments).
+
+    Divert scans must use this: enrich markers like
+    ``// P5: danger suffix (->sect267 death)`` contain phantom diverts.
+    (Mirror: tools/qa/_common.py carries the same helper for QA scans.)
+    """
+    i = line.find("//")
+    return line[:i] if i >= 0 else line
+
+
 def book_paths(book_dir):
     """Return path bundle for one book directory.
 
@@ -212,8 +223,9 @@ def inbound_map(data, chunks=DEFAULT_CHUNKS):
         _, spans = split_knots(data[fn])
         for sid, s, e in spans:
             knot = data[fn][s:e]
-            for m in DIVERT_RE.finditer(knot):
-                inbound.setdefault(int(m.group(1)), []).append(sid)
+            for ln in knot.splitlines():
+                for m in DIVERT_RE.finditer(strip_ink_comment(ln)):
+                    inbound.setdefault(int(m.group(1)), []).append(sid)
     return inbound
 
 

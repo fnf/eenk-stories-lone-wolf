@@ -76,11 +76,10 @@ custom cover image for this build (implies `--with-media`).
 ## Illustrations (DONE Nov 27)
 
 Each book: 20 interior `illN.png` → `# IMAGE` at figure position (386px centered
-packed) + 480x800 cover (`@cover`/`@thumbnail` in `.media`). Map/small PNGs
-skipped v1; B2 `ill12_original` excluded. Sizes (Nov 28 device files; B2 JSON
-Nov 29 P14 648554B, `.bin` rebuild pending inkcpp_cl): B1 media 699KB/22 bin
-354KB eenk 543KB; B2 media 669228B/22 bin 545488B eenk 565663B; B3 media
-673KB/22 bin 610KB eenk 530KB. Needs device scroll QA. Rebuild:
+skipped v1; B2 `ill12_original` excluded. Sizes (Nov 29 full-rebuild from
+Materials, JSON 474528/627489/721605B): B1 media 715776B/22 bin 407520B
+eenk 562138B; B2 media 669228B/22 bin 531056B eenk 556569B; B3 media
+688533B/22 bin 597584B eenk 529841B. Needs device scroll QA. Rebuild:
 `build.sh --with-media` re-copies
 PNGs via `tools/draft.py` (figure capture) and packs `.media` via
 `tools/package_media.py` (eenky GUI no longer required for this step).

@@ -146,12 +146,25 @@ def main():
                                 "    -> crush16")
                     knot2 = knot2.replace(old_meal, new_meal, 1)
                     # Marker comment at picker head.
-                    old_head = "**Crushed {crushed16}/2. Pack {pack} Meals {meals}.**"
-                    knot2 = knot2.replace(old_head,
-                        "// P12: Dropped prints (parity with 119/223 salvage)\n" + old_head, 1)
-                    if n_sub != 24:
-                        errors.append(f"sect16 Dropped legs want 24 got {n_sub}")
+                    # P15: p8 now guards col-0 (baed62e), so match the guard
+                    # first; bare-substring replace would orphan {"\"} onto
+                    # the marker line (extra blank line in output).
+                    old_head_bare = "**Crushed {crushed16}/2. Pack {pack} Meals {meals}.**"
+                    old_head_guarded = '{"\"}' + old_head_bare
+                    head_marker = "// P12: Dropped prints (parity with 119/223 salvage)\n"
+                    head_ok = True
+                    if old_head_guarded in knot2:
+                        knot2 = knot2.replace(old_head_guarded,
+                            head_marker + old_head_guarded, 1)
+                    elif old_head_bare in knot2:
+                        knot2 = knot2.replace(old_head_bare,
+                            head_marker + old_head_bare, 1)
                     else:
+                        errors.append("sect16 missing Crushed head anchor")
+                        head_ok = False
+                    if head_ok and n_sub != 24:
+                        errors.append(f"sect16 Dropped legs want 24 got {n_sub}")
+                    elif head_ok:
                         data[fn] = data[fn][:s] + knot2 + data[fn][e:]
                         patched += 1
 

@@ -21,16 +21,18 @@ Full-auto Inkle-like Ink port. Illustrations DONE (20 IMAGE + 480x800 cover, .me
 
 One-command: `./build.sh` (thin wrapper for `python ../tools/build.py --book 03`) or `python ../tools/build.py --book 03 [--skip-qa] [--skip-compile]`. Exact steps from `book.json`:
 
-`../tools/gen_crt.py --book 03` → `../tools/ingest.py --book 03` → `../tools/draft.py --book 03 --force` → `tools/enrich_p2.py` → `tools/enrich_p3.py` → `tools/enrich_p4.py` → `tools/enrich_p5.py` → `tools/enrich_p6.py` → `tools/enrich_p7.py` → `tools/enrich_p8.py` → `tools/enrich_p9.py` → `tools/enrich_p10.py` → `tools/enrich_p11.py` → `tools/enrich_p12.py` → `tools/enrich_p13.py` (no `fix_bold_cond`, no `prune_checkpoints` — B3 relies on FW undo, see `../TOOLCHAIN.md`)
+`../tools/gen_crt.py --book 03` → `../tools/ingest.py --book 03` → `../tools/draft.py --book 03 --force` → `tools/enrich_p2.py` → `tools/enrich_p3.py` → `tools/enrich_p4.py` → `tools/enrich_p5.py` → `tools/enrich_p6.py` → `tools/enrich_p7.py` → `tools/enrich_p8.py` → `tools/enrich_p9.py` → `tools/enrich_p10.py` → `tools/enrich_p11.py` → `tools/enrich_p12.py` → `tools/enrich_p13.py` → `tools/enrich_p14.py` → `../tools/fix_bold_cond.py --book 03` (no `prune_checkpoints` — B3 relies on FW undo, see `../TOOLCHAIN.md`)
 → `build/full/book03_full.ink` → `inklecate -o .json` → `inkcpp_cl -o .bin` → QA (`python ../tools/qa/qa_*.py --book 03`)
 → open `build/full/book03_full.ink` in eenky GUI for one-click `.eenk` (+`.media`) → install via eenky Device Manager USB or copy `.bin`+`.media` to SD `/stories/lonewolf03/` (see `../TOOLCHAIN.md`).
 Re-running the draft wipes enrich output; always re-run enrich passes after.
-Note: indented `**bold**` inside `{...}` must be written `{\"\"}**bold**` (inklecate v1.1.1 parses bare `**` as nested choice, ERROR). `enrich_p8.py` emits the guard inline; future passes must emit `{\"\"}**` for indented bold.
+Note: indented `**bold**` inside `{...}` must be written with the empty-string guard (inklecate v1.1.1 parses bare `**` as nested choice, ERROR); bare `**` at col-0 is a silent phantom choice. `tools/fix_bold_cond.py` guards all (engine+rules+sections) after enrich; draft/enrich emit bare intentionally, new prints should still prefer the guarded form.
 Note P9: danger suffix (Danger!) on 7 free-choice→death + entry notices 170/328 (!Sword) 139 (!Laumspur) 100/330 (both-roads) + drop prints 196/116/157, 0 divert, 350 verified-no-split (37.7 wrapped).
 Note P10: Red-split (233 pickup/139 gate/116 consume + heal-post 29 knots) + Kalkoth carryover (138/263 save, 32 consume, was2 skips K3) + multi-swaps (12 offers, 119/223 discards) + 24/196 comments + 42/99/304/116 single-in asserts, 0 divert, TODO 0.
 Note P12: Red-dedup/parity + combat/slot/zero/dup guards + Javek save + wizard Back/Restart + 158 Alether + 16 Red/Dropped + armed MagicSpear + drop/backpack feedback + heal-post guards, 0 divert, TODO 0.
 Note P13: 299 MoM-gate + 84 Triangle-offer + potion loops + vet-autoEND + Waistcoat-revert + capped-clear + Javek-save + oil/kalkoth helpers + Back-to-path, 0 divert, TODO 0.
 Note P11: Kalkoth dead-vs-fresh (-1 skip / 0 full / >0 residual, 138/263 kills -1, 32 skips dead) + sect10 once-only (v10_* gates, 90/171/289/225 flags) + heal 158/164/200/208 residual 0->1 + QA parity (numeric JSON sort, kalkoth/carry regex, stitch-fix, directed rare-chains), 0 divert, TODO 0.
+Note P14: 12 kit actual-delta (+got12, conditional evening meal, No-Backpack branch) + Dropped Key/Crystal/Bracelet 303/267/258 + 152 Paid/Pouch + Alether Drink print + vet_meals pack-aware cap, 0 divert, TODO 0.
+Note P15: p12 sect16 head anchor guard-aware (p8-new pre-guards col-0; bare-substring orphaned {""} onto marker, +39B JSON) + full-rebuild parity verified (fresh == incremental 5b087bf3), 0 divert, TODO 0.
 
 ## Choice style (P3 rule, inherited from Book 1/2)
 

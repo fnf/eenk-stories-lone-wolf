@@ -2,6 +2,7 @@
 // Supplements engine/toolkit.ink (core XOR per-book: no duplicate definitions).
 // Committable: original engine code, no Project Aon prose.
 // B3 wizards + combat variants (Sword-gated double) + slot/red/special systems.
+// P14: Alether Drink print + vet_meals pack-aware cap.
 
 === function can_undo7(page) ===
 { LIST_COUNT(disciplines) != 6:
@@ -1216,6 +1217,7 @@
 }
 + [Drink Alether] **Drink Alether** ->
     ~ drink_alether()
+    {""}**Drank Alether (+4 CS this combat).**
     ->->
 + [Keep Alether] **Keep Alether** ->
     ->->
@@ -2077,14 +2079,20 @@
     ~ meals = 0
     -> vet_review
 }
-{""}**Veteran: set Meals {meals} (0-8).**
+// P14: pack-aware cap (Laumspur 1 slot + Meals 8 overflowed pack to 9)
+{ pack_slots_used() > 8:
+    ~ meals = meals - (pack_slots_used() - 8)
+}
+~ temp pack_now_vet = pack_slots_used()
+~ temp max_meals_vet = 8 - (pack_now_vet - meals)
+{""}**Veteran: set Meals {meals} (0-{max_meals_vet}, Pack {pack_now_vet}/8).**
 + [Meals -5] **Meals -5** ->
     ~ meals = meals - 5
     { meals < 0:
         ~ meals = 0
     }
-    { meals > 8:
-        ~ meals = 8
+    { pack_slots_used() > 8:
+        ~ meals = meals - (pack_slots_used() - 8)
     }
     -> vet_meals
 + [Meals -1] **Meals -1** ->
@@ -2092,8 +2100,8 @@
     { meals < 0:
         ~ meals = 0
     }
-    { meals > 8:
-        ~ meals = 8
+    { pack_slots_used() > 8:
+        ~ meals = meals - (pack_slots_used() - 8)
     }
     -> vet_meals
 + [Meals +1] **Meals +1** ->
@@ -2101,8 +2109,8 @@
     { meals < 0:
         ~ meals = 0
     }
-    { meals > 8:
-        ~ meals = 8
+    { pack_slots_used() > 8:
+        ~ meals = meals - (pack_slots_used() - 8)
     }
     -> vet_meals
 + [Meals +5] **Meals +5** ->
@@ -2110,8 +2118,8 @@
     { meals < 0:
         ~ meals = 0
     }
-    { meals > 8:
-        ~ meals = 8
+    { pack_slots_used() > 8:
+        ~ meals = meals - (pack_slots_used() - 8)
     }
     -> vet_meals
 + [Keep Meals] **Keep Meals** -> vet_review

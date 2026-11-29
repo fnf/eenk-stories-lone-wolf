@@ -1,0 +1,331 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "code": "04tcod",
+  "cover_epub": "04tcod.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "Chasmdoom.jpg",
+  "id": "04",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "04 - The Chasm of Doom",
+  "number": 4,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p5",
+    "enrich_p6",
+    "enrich_p7",
+    "enrich_p8",
+    "enrich_p9",
+    "enrich_p10",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 350,
+  "signal_method_note": "substring (Book1/2 parity) except meal/ship/gamble/torch/shovel/laumspur/vashna/barraka/holy/dagger/poison/horse/shield = word-boundary; chasm dropped (title/footer FP 350/350); ration dropped (substr FP preparation/duration, 0 wb hits); ship keeps semantic FP (passage = corridor)",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "camouflage"
+      ],
+      "name": "dis_camouflage",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "hunting"
+      ],
+      "name": "dis_hunting",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "sixth sense"
+      ],
+      "name": "dis_sixth_sense",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "tracking"
+      ],
+      "name": "dis_tracking",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "healing"
+      ],
+      "name": "dis_healing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "weaponskill"
+      ],
+      "name": "dis_weaponskill",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "mindshield"
+      ],
+      "name": "dis_mindshield",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "mindblast"
+      ],
+      "name": "dis_mindblast",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal kinship"
+      ],
+      "name": "dis_animal_kinship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "mind over matter"
+      ],
+      "name": "dis_mind_over_matter",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "hammerdal",
+        "seal of"
+      ],
+      "name": "seal",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "ship",
+        "ships",
+        "passage",
+        "passages",
+        "boat",
+        "boats",
+        "sail",
+        "sails",
+        "sailing",
+        "captain",
+        "captains"
+      ],
+      "name": "ship",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "cartwheel",
+        "cartwheels",
+        "gamble",
+        "gambles",
+        "gambling",
+        "bet",
+        "bets",
+        "betting",
+        "wager",
+        "wagers"
+      ],
+      "name": "gamble",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shop",
+        "buy",
+        "sell",
+        "pay",
+        "price",
+        "cost"
+      ],
+      "name": "shop",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "torch",
+        "torches",
+        "tinderbox",
+        "firesphere"
+      ],
+      "name": "torch",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shovel",
+        "shovels"
+      ],
+      "name": "shovel",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "vashna"
+      ],
+      "name": "vashna",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "barraka"
+      ],
+      "name": "barraka",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "holy water"
+      ],
+      "name": "holy",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "dagger of vashna",
+        "dagger"
+      ],
+      "name": "dagger",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "poison",
+        "poisoned"
+      ],
+      "name": "poison",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "horse",
+        "horses"
+      ],
+      "name": "horse",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/04tcod",
+  "summary_title": "Book 4",
+  "title": "Lone Wolf 4: The Chasm of Doom"
+}

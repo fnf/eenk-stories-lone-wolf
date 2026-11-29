@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full-book auto-draft for Lone Wolf Books 1-3 to Ink (structural, stdlib only) -- shared Wave 2B.
+"""Full-book auto-draft for Lone Wolf Books 1-4 to Ink (structural, stdlib only) -- shared Wave 2B.
 
 Parses div.maintext only. Emits Ink draft with prose passthrough at
 runtime. This script contains only code, regexes and templates.
@@ -14,7 +14,7 @@ bookXX/book.json (data only). INCLUDE strings stay config constants so a
 later engine/ move is a one-line config change.
 
 Usage:
-    python tools/draft.py --book 01|02|03 [--force]   (from Lone Wolf/)
+    python tools/draft.py --book 01|02|03|04 [--force]   (from Lone Wolf/)
     python tools/draft.py --all [--force]
 """
 import argparse
@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03")
+BOOKS = ("01", "02", "03", "04")
 
 # Per-book config (set by configure(); module globals so the shared emit
 # engine below stays identical to the legacy per-book scripts).
@@ -1967,7 +1967,7 @@ def run_book(book, force):
 
 
 def main(argv=None):
-    """CLI: --book 01|02|03 (repeatable) or --all, with --force."""
+    """CLI: --book 01|02|03|04 (repeatable) or --all, with --force."""
     ap = argparse.ArgumentParser(description="Full-book auto-draft (shared).")
     ap.add_argument("--book", action="append", choices=list(BOOKS), default=[],
                     help="book number (repeatable)")

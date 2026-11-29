@@ -49,6 +49,7 @@ def main():
 
     DIVERT_RE = _common.DIVERT_RE
     CHOICE_RE = _common.CHOICE_RE
+    _strip = _common.strip_ink_comment
     CHOICE_ANY_RE = _common.CHOICE_ANY_RE
     STITCH_RE = _common.STITCH_RE
     HASDISC_RE = _common.HASDISC_RE
@@ -74,12 +75,12 @@ def main():
                     stitch_map[cur_stitch] = []
                     continue
                 if cur_stitch is not None:
-                    for dm in DIVERT_RE.finditer(ln):
+                    for dm in DIVERT_RE.finditer(_strip(ln)):
                         stitch_map[cur_stitch].append(int(dm.group(1)))
         choices = []
         if stitch_mode == "none":
             for ln in lines:
-                m = CHOICE_RE.match(ln)
+                m = CHOICE_RE.match(_strip(ln))
                 if m:
                     cond_label = m.group(1)
                     tgt = int(m.group(2))
@@ -90,7 +91,7 @@ def main():
                     choices.append((tgt, disc, gold))
         else:
             for ln in lines:
-                m = CHOICE_ANY_RE.match(ln)
+                m = CHOICE_ANY_RE.match(_strip(ln))
                 if m:
                     cond_label = m.group(1)
                     raw_tgt = m.group(2)
@@ -114,7 +115,7 @@ def main():
                     gm = re.search(r"gold\s*>=\s*(\d+)", cond_label)
                     gold = int(gm.group(1)) if gm else None
                     choices.append((tgt, disc, gold))
-        div_targets = [int(m.group(1)) for ln in lines for m in DIVERT_RE.finditer(ln)]
+        div_targets = [int(m.group(1)) for ln in lines for m in DIVERT_RE.finditer(_strip(ln))]
         has_rnt = "roll_rnt()" in txt
         has_mandatory = False
         mand_disc = None
@@ -493,7 +494,7 @@ def main():
     def directed_b01():
         inbound = {}
         for tgt in [270, 21, 312, 29]:
-            srcs = [s for s in knots if tgt in [int(m.group(1)) for ln in knots[s] for m in DIVERT_RE.finditer(ln)]]
+            srcs = [s for s in knots if tgt in [int(m.group(1)) for ln in knots[s] for m in DIVERT_RE.finditer(_strip(ln))]]
             inbound[tgt] = srcs
         print("DIRECTED 21->312 test (forced RNT, not random):")
         print(f"  inbound 270<-{inbound[270]} (expect [29] single)")
@@ -518,7 +519,7 @@ def main():
 
     def directed_b03():
         def inbound(tgt):
-            return sorted(set(s for s in knots for m in DIVERT_RE.finditer("\n".join(knots[s])) if int(m.group(1)) == tgt))
+            return sorted(set(s for s in knots for m in DIVERT_RE.finditer(chr(10).join(_strip(ln) for ln in knots[s])) if int(m.group(1)) == tgt))
         checks = []
         checks.append(("338<-106", inbound(338) == [106]))
         checks.append(("26<-338", inbound(26) == [338]))

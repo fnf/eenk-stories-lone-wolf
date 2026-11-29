@@ -21,6 +21,18 @@ STITCH_RE = re.compile(r"^-\s*\((\w+)\)")
 HASDISC_RE = re.compile(r"has_disc\((\w+)\)")
 TODO_RE = re.compile(r"//\s*TODO\(([^)]+)\)")
 
+def strip_ink_comment(line):
+    """Return ``line`` cut at the first ``//`` (Ink has no block comments).
+
+    Graph scans (divert/choice) must use this: enrich markers like
+    ``// P5: danger suffix (->sect267 death)`` contain phantom diverts,
+    and a choice glued after ``//`` on one line is dead in Ink.
+    (Mirror: tools/lw_common.py carries the same helper for build code.)
+    """
+    i = line.find("//")
+    return line[:i] if i >= 0 else line
+
+
 DISCS = ["Camouflage", "Hunting", "SixthSense", "Tracking", "Healing",
          "Weaponskill", "Mindshield", "Mindblast", "AnimalKinship", "MindOverMatter"]
 
@@ -28,7 +40,7 @@ CHUNK_NAMES = ("sections_001_120.ink", "sections_121_240.ink", "sections_241_350
 
 
 def add_book_args(ap):
-    ap.add_argument("--book", choices=["01", "02", "03"], default=None,
+    ap.add_argument("--book", choices=["01", "02", "03", "04"], default=None,
                     help="book number (resolves Lone Wolf/bookNN)")
     ap.add_argument("--book-dir", default=None,
                     help="explicit book directory (wins over --book)")
@@ -53,7 +65,7 @@ def resolve_book_dir(args, qa_file):
     m = re.match(r"^book(\d\d)$", cwd.name)
     if m and (cwd / "qa_config.py").exists():
         return cwd.resolve()
-    print("ERROR need --book 01|02|03 or --book-dir", file=sys.stderr)
+    print("ERROR need --book 01|02|03|04 or --book-dir", file=sys.stderr)
     sys.exit(2)
 
 

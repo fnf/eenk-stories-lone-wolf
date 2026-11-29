@@ -8,6 +8,7 @@ FAIL (genuine violations, minus explicit per-book ALLOW):
   knots missing, unresolved diverts, orphans excl start/terminals,
   choice audit viol_many/dup/long/digits, healing overlap, evade_max,
   RNT partition, mech_untodoed, mech_nodigit (when scanned),
+  danger/notice (config-listed death-leg/notice presence),
   readability over-limit (only when config readability_fail is true),
   expected combat/RNT counts/lists mismatch, final JSON inkVersion mismatch,
   bold_phantom (bare ** at line start => Ink * flg-18 phantom choice),
@@ -44,6 +45,7 @@ def main():
     KNOT_RE = _common.KNOT_RE
     DIVERT_RE = _common.DIVERT_RE
     CHOICE_RE = _common.CHOICE_RE
+    _strip = _common.strip_ink_comment
     GAMEOVER_RE = re.compile(r"->\s*game_over")
     END_RE = re.compile(r"->\s*END\b")
     LABEL_DIGIT_RE = re.compile(cfg["label_digit_re"])
@@ -58,6 +60,7 @@ def main():
     MECH_CODE_RE = re.compile(cfg["mech_code_re"])
     DIGIT = re.compile(r"\d")
 
+    DANGER_TAG = "(Danger!)"  # mirror of tools/lw_ops.py DANGER_TAG (qa/ stays import-light)
     fails = []
 
     def fail_tag(name, bad, detail=""):
@@ -77,7 +80,7 @@ def main():
     for sid, lines in knots.items():
         t = []
         for ln in lines:
-            for m in DIVERT_RE.finditer(ln):
+            for m in DIVERT_RE.finditer(_strip(ln)):
                 t.append(int(m.group(1)))
         diverts_per[sid] = t
         all_divs += len(t)
@@ -129,7 +132,7 @@ def main():
     for sid, lines in knots.items():
         labels = []
         for ln in lines:
-            m = CHOICE_RE.match(ln)
+            m = CHOICE_RE.match(_strip(ln))
             if m:
                 lab = re.sub(r"^\{[^}]*\}\s*", "", m.group(1).strip()).strip()
                 bm = re.match(r"^\[(.*?)\]\s*\*\*(.*?)\*\*\s*$", lab)
@@ -184,7 +187,15 @@ def main():
     gated_knots = []
     for sid, lines in knots.items():
         for ln in lines:
-            if ln.strip().startswith("+") and "has_disc" in ln:
+            # P8: census all gate kinds (was has_disc only, missed rank/item).
+            if ln.strip().startswith("+") and any(
+                k in ln for k in (
+                    "has_disc", "rank_", "has_torch", "has_firesphere",
+                    "has_pick", "has_badge", "b4_has_dval", "b4_visited_gorn",
+                    "has_sommerswerd", "special ?",
+                    "weapons ?", "pack ?", "has_backpack",
+                )
+            ):
                 gated_knots.append(sid)
                 break
     print(f"GATED_CHOICE knots count={len(gated_knots)} list={sorted(gated_knots)}")
@@ -192,7 +203,7 @@ def main():
     continue_knots = []
     for sid, lines in knots.items():
         for ln in lines:
-            m = CHOICE_RE.match(ln)
+            m = CHOICE_RE.match(_strip(ln))
             if m:
                 lab = re.sub(r"^\{[^}]*\}\s*", "", m.group(1).strip()).strip()
                 bm = re.match(r"^\[(.*?)\]\s*\*\*(.*?)\*\*\s*$", lab)
@@ -202,6 +213,31 @@ def main():
                     continue_knots.append(sid)
                     break
     print(f"CONTINUE fallback knots count={len(continue_knots)} list={sorted(continue_knots)} (note: intentional)")
+    # DANGER/NOTICE (config-driven; no-op when keys absent): every listed
+    # danger leg must survive as a real '+' choice carrying (Danger!), and
+    # every listed notice knot must print its warning substring. Guards the
+    # Book04 P5 bug class (choices commented out behind // markers).
+    bad_danger = []
+    for sid, tgt in sorted((cfg.get("danger_choices") or {}).items()):
+        hit = False
+        for ln in knots.get(sid, []):
+            c = _strip(ln)
+            m = CHOICE_RE.match(c)
+            if m and int(m.group(2)) == tgt and DANGER_TAG in c:
+                hit = True
+                break
+        if not hit:
+            bad_danger.append(sid)
+    print(f"DANGER legs={sorted((cfg.get('danger_choices') or {}).items())} missing={bad_danger}")
+    print(f"GATE danger {fail_tag('danger', bool(bad_danger))}")
+    bad_notice = []
+    for sid, substr in sorted((cfg.get("notice_texts") or {}).items()):
+        code = chr(10).join(_strip(ln) for ln in knots.get(sid, []))
+        if substr not in code:
+            bad_notice.append(sid)
+    print(f"NOTICE knots={sorted((cfg.get('notice_texts') or {}))} missing={bad_notice}")
+    print(f"GATE notice {fail_tag('notice', bool(bad_notice))}")
+
 
     missing_cp = [s for s in knots if not any(CHECKPOINT_RE.search(l) for l in knots[s])]
     missing_heal = []
@@ -254,7 +290,7 @@ def main():
         if s in mix_skip:
             continue
         txt3 = chr(10).join(knots[s])
-        divs = [int(m.group(1)) for ln in knots[s] for m in DIVERT_RE.finditer(ln)]
+        divs = [int(m.group(1)) for ln in knots[s] for m in DIVERT_RE.finditer(_strip(ln))]
         conds = RNT_COND_RE.findall(txt3)
         if s == 21 and expect21 is not None:
             if set(divs) != set(expect21):

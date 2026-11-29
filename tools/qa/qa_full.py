@@ -10,7 +10,8 @@ FAIL (genuine violations, minus explicit per-book ALLOW):
   RNT partition, mech_untodoed, mech_nodigit (when scanned),
   readability over-limit (only when config readability_fail is true),
   expected combat/RNT counts/lists mismatch, final JSON inkVersion mismatch,
-  bold_phantom (bare ** at line start => Ink * flg-18 phantom choice).
+  bold_phantom (bare ** at line start => Ink * flg-18 phantom choice),
+  intro (main book_intro knot missing or start chain broken).
 INFO (never fails): terminals, fanout, gated/continue, checkpoint missing,
   healing missing/counts, TODO categories, readability stats, mech suppressed.
 """
@@ -98,6 +99,18 @@ def main():
     orphans_excl = [s for s in orphans if s not in (1,) + tuple(terminals)]
     print(f"ORPHANS excl start/death/terminal: {orphans_excl}")
     print(f"GATE orphans {fail_tag('orphans', bool(orphans_excl))}")
+
+    main_p = full / ("book%s_full.ink" % book)
+    try:
+        main_txt = main_p.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        main_txt = ""
+    intro_ok = ("=== book_intro ===" in main_txt and "-> book_intro" in main_txt
+                and "-> new_character ->" in main_txt and "-> sect1" in main_txt
+                and "Begin your journey." in main_txt
+                and "# CHECKPOINT" not in main_txt)
+    print(f"INTRO book_intro in {main_p.name} (want True): {intro_ok}")
+    print(f"GATE intro {fail_tag('intro', not intro_ok)}")
 
     fan_distinct = collections.Counter()
     fan_total = collections.Counter()
@@ -443,7 +456,7 @@ def main():
             if BARE_BOLD_RE.match(ln):
                 bare_bold.append(sid)
                 break
-    for extra in [book_dir.parent / "engine" / "toolkit.ink", book_dir / "rules.ink"]:
+    for extra in [book_dir.parent / "engine" / "toolkit.ink", book_dir / "rules.ink", main_p]:
         try:
             for ln in extra.read_text(encoding="utf-8").splitlines():
                 if BARE_BOLD_RE.match(ln):

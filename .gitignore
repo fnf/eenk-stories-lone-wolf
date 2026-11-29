@@ -1,5 +1,6 @@
 # Project Aon copyrighted raw materials - personal use only, NEVER commit book text
 # Created by download_books.sh (default ./Materials/, or $LONEWOLF_MATERIALS outside repo).
+Materials
 Materials/
 *.epub
 *.pdf

@@ -62,6 +62,7 @@ def main():
             print(f"INFO {offer} static_choices={nstatic}")
     check("S1 game_over DONE", "-> DONE" in tk, "")
     check("S1 main start", "-> new_character ->" in main and "-> sect1" in main, "")
+    check("S1 main intro", "=== book_intro ===" in main and "-> book_intro" in main and "Begin your journey." in main, "")
     tail350 = chunks[2].read_text(encoding="utf-8").split("=== sect350 ===")[1:]
     check("S3 victory BACK", "Press BACK" in "".join(tail350), "sect350")
     check("S3 game_over BACK", "press back" in tk.lower(), "toolkit game_over")

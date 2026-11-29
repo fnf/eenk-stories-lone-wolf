@@ -1765,6 +1765,63 @@ GUARD_MARKERS = ("// P2:", "// P3:", "// P4:", "// P5-DONE", "// P6:",
                  "// P12", "// P13", "// P14")
 
 
+def extract_title_intro():
+    """Parse title.htm frontmatter blurb (shared, stdlib only).
+
+    Returns (h1, h2, paras) or None when title.htm is missing/unparsed.
+    Generic for all 29 books: paras before the 'Joe Dever' author bio
+    (B1 2, B2 2, B3 3, B7/8/18/27 1, B29 3). No book text embedded.
+    """
+    t_p = SRC / "title.htm"
+    if not t_p.exists():
+        print(f"WARN: missing {t_p}, skipping intro", file=sys.stderr)
+        return None
+    try:
+        raw = t_p.read_text(encoding="utf-8", errors="replace")
+    except Exception as e:
+        print(f"WARN: title.htm read failed: {e}, skipping intro", file=sys.stderr)
+        return None
+    h1 = h2 = ""
+    try:
+        m1 = re.search(r"<h1[^>]*>(.*?)</h1>", raw, re.DOTALL | re.IGNORECASE)
+        m2 = re.search(r"<h2[^>]*>(.*?)</h2>", raw, re.DOTALL | re.IGNORECASE)
+        if m1:
+            h1 = to_text(m1.group(1))
+        if m2:
+            h2 = to_text(m2.group(1))
+    except Exception:
+        h1 = h2 = ""
+    try:
+        parser = MaintextParser()
+        parser.feed(raw)
+        texts = []
+        for _cls, _html in parser.paras:
+            if _cls == "__ill__":
+                continue
+            t = to_text(_html)
+            if t:
+                texts.append(t)
+    except Exception as e:
+        print(f"WARN: title.htm parse failed: {e}, skipping intro", file=sys.stderr)
+        return None
+    cut = None
+    for i, t in enumerate(texts):
+        if t.startswith("Joe Dever"):
+            cut = i
+            break
+    if cut is None:
+        print(f"WARN: no author-bio cut in {t_p}, skipping intro", file=sys.stderr)
+        return None
+    blurb = [t for t in texts[:cut] if t]
+    if not blurb:
+        print(f"WARN: empty blurb in {t_p}, skipping intro", file=sys.stderr)
+        return None
+    if len(blurb) > 5:
+        print(f"WARN: blurb {len(blurb)} paras in {t_p}, truncating to 5", file=sys.stderr)
+        blurb = blurb[:5]
+    return (h1, h2, blurb)
+
+
 def run_book(book, force):
     configure(book)
     if not SRC.exists():
@@ -1872,6 +1929,9 @@ def run_book(book, force):
         print(f"ills={n_ill} -> {OUT}", file=sys.stderr)
     except Exception as e:
         print(f"WARN: ill copy failed: {e}", file=sys.stderr)
+    # Title-page intro (shared): h1/h2 + blurb paras before author bio.
+    # Linear, no CHECKPOINT, prose plain, choice **bold** per bold-rule.
+    intro = extract_title_intro()
     main_p = OUT / MAIN_NAME
     with main_p.open("w", encoding="utf-8", newline="\n") as f:
         f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
@@ -1880,10 +1940,27 @@ def run_book(book, force):
             f.write("INCLUDE %s\n" % _inc)
         for fname, _, _ in CHUNKS:
             f.write(f"INCLUDE {fname}\n")
-        f.write("\n-> start\n\n")
-        f.write("=== start ===\n")
-        f.write("-> new_character ->\n")
-        f.write("-> sect1\n")
+        if intro is None:
+            f.write("\n-> start\n\n")
+            f.write("=== start ===\n")
+            f.write("-> new_character ->\n")
+            f.write("-> sect1\n")
+        else:
+            _h1, _h2, _paras = intro
+            f.write("\n-> book_intro\n\n")
+            f.write("=== book_intro ===\n")
+            if _h1:
+                f.write(ink_escape_body(_h1) + "\n")
+            if _h2:
+                f.write(ink_escape_body(_h2) + "\n")
+            if _h1 or _h2:
+                f.write("\n")
+            for _pa in _paras:
+                f.write(ink_escape_body(_pa) + "\n\n")
+            f.write("+ [Begin your journey.] **Begin your journey.** -> start\n\n")
+            f.write("=== start ===\n")
+            f.write("-> new_character ->\n")
+            f.write("-> sect1\n")
     n_div = len(all_divs)
     print(f"sections={len(secs)} diverts={n_div} out={OUT}")
     return 0

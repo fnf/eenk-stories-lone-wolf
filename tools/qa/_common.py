@@ -39,8 +39,26 @@ DISCS = ["Camouflage", "Hunting", "SixthSense", "Tracking", "Healing",
 CHUNK_NAMES = ("sections_001_120.ink", "sections_121_240.ink", "sections_241_350.ink")
 
 
+def chunk_names_from_ranges(ranges):
+    """Derive chunk filenames from book.json ``chunks`` [[lo,hi],...]."""
+    return tuple(f"sections_{lo:03d}_{hi:03d}.ink" for lo, hi in ranges)
+
+
+def book_section_count(book_dir, default=350):
+    """Read book.json section_count (B5=400); fallback default."""
+    try:
+        import json
+        bj = pathlib.Path(book_dir) / "book.json"
+        if bj.exists():
+            cfg = json.loads(bj.read_text(encoding="utf-8"))
+            return int(cfg.get("section_count", default))
+    except Exception:
+        pass
+    return default
+
+
 def add_book_args(ap):
-    ap.add_argument("--book", choices=["01", "02", "03", "04"], default=None,
+    ap.add_argument("--book", choices=["01", "02", "03", "04", "05"], default=None,
                     help="book number (resolves Lone Wolf/bookNN)")
     ap.add_argument("--book-dir", default=None,
                     help="explicit book directory (wins over --book)")
@@ -65,7 +83,7 @@ def resolve_book_dir(args, qa_file):
     m = re.match(r"^book(\d\d)$", cwd.name)
     if m and (cwd / "qa_config.py").exists():
         return cwd.resolve()
-    print("ERROR need --book 01|02|03|04 or --book-dir", file=sys.stderr)
+    print("ERROR need --book 01|02|03|04|05 or --book-dir", file=sys.stderr)
     sys.exit(2)
 
 
@@ -82,7 +100,18 @@ def load_qa_config(book_dir):
 
 def chunk_paths(book_dir):
     full = pathlib.Path(book_dir) / "build" / "full"
-    return [full / n for n in CHUNK_NAMES]
+    names = CHUNK_NAMES
+    try:
+        import json
+        bj = pathlib.Path(book_dir) / "book.json"
+        if bj.exists():
+            cfg = json.loads(bj.read_text(encoding="utf-8"))
+            rng = cfg.get("chunks")
+            if rng:
+                names = chunk_names_from_ranges(rng)
+    except Exception:
+        pass
+    return [full / n for n in names]
 
 
 def load_knots(book_dir):

@@ -5,7 +5,7 @@ Numbers only: sect IDs + stats. No prose, no enemy names.
 Exit 0 iff all asserts pass (or SKIP when disabled for the book), 1 on fail.
 Superset sim: plain/drain/surprise/capped/carry/ally/javek/kalkoth, R1 bonus,
 double damage, Shield/Helm/Waist/Bone items, partial MB, residual chains,
-B4 temp/breath/oneround.
+B4 temp/breath/oneround, B5 double/parry/trap/2evade.
 Per-book expects/ALLOW/checks come from bookNN/qa_config.py.
 """
 import argparse
@@ -107,7 +107,10 @@ def main():
     # 7th group widened (-?\d+ -> [\w-]+) to capture breath VAR; 8th group
     # added for temp_rounds/drain. B2/B3 calls (max 7 args, numeric 7th)
     # parse identically: f7 == old x, g8 == None.
-    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped|_capped_carry|_ally|_javek|_kalkoth|_temp|_breath|_oneround)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*([\w-]+))?(?:,\s*(-?\d+))?\)')
+    # B5: double 6-arg (uncond x2), parry 7-arg (R1 blank), trap 7-arg (RNT fall),
+    # 2evade 5-arg (always-evade); surprise VAR free -> free=0 + surpriseVar.
+    # P10: win_branch 5-arg (fight-to-win, no timeout) + win_branch_parry (R1 blank).
+    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped_carry|_capped_parry|_capped_2evade|_capped|_ally|_javek|_kalkoth|_temp|_breath|_oneround|_double|_rnt_trap|_win_branch_parry|_win_branch)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*([\w-]+))?(?:,\s*(-?\d+))?\)')
     kalk_full = {"k1_end": 35, "k2_end": 32, "k3_end": 30,
                  "kalkoth1_end": 35, "kalkoth2_end": 32, "kalkoth3_end": 30}
     chunks = _common.chunk_paths(book_dir)
@@ -122,12 +125,53 @@ def main():
             fights = []
             for m in call_re.finditer(t):
                 kind, _, a, b, c, d, e, f7, g8 = m.groups()
+                dblU, parry, trap, cap2ev, surpriseVar, surprise, winbranch = 0, 0, None, 0, 0, 0, 0
                 if kind == "combat_javek":
                     ecs, eend, allow, ev0, immune = int(a), int(b), 0, 0, 1
                     td, tn, bv, bd, oro, x = 0, 0, 0, 0, 0, 0
                 elif kind == "combat_oneround":
                     ecs, eend, allow, ev0, immune = int(a), int(b), 0, 0, int(c)
                     td, tn, bv, bd, oro, x = 0, 0, 0, 0, 1, 0
+                elif kind == "combat_capped_2evade":
+                    # B5 5-arg (ecs,eend,immune,maxr), always-evade 2 targets.
+                    ecs = int(a)
+                    if b is not None and b.isdigit():
+                        eend = int(b)
+                    elif b in kalk_full:
+                        eend = kalk_full[b]
+                    elif b == "capped_foe_end":
+                        eend = "capped_foe_end"
+                    elif b is not None:
+                        me = re.search(r"%s\s*=\s*(\d+)" % re.escape(b), t)
+                        eend = int(me.group(1)) if me else b
+                    else:
+                        continue
+                    immune = int(c)
+                    maxr = int(d)
+                    allow, ev0 = 1, 1
+                    td, tn, bv, bd, oro, x = 0, 0, 0, 0, 0, maxr
+                    cap2ev = 1
+                elif kind in ("combat_win_branch", "combat_win_branch_parry"):
+                    # P10 5-arg (ecs,eend,immune,maxr), fight-to-win, no timeout/evade; caller branches by b5_win_rounds.
+                    ecs = int(a)
+                    if b is not None and b.isdigit():
+                        eend = int(b)
+                    elif b in kalk_full:
+                        eend = kalk_full[b]
+                    elif b == "capped_foe_end":
+                        eend = "capped_foe_end"
+                    elif b is not None:
+                        me = re.search(r"%s\s*=\s*(\d+)" % re.escape(b), t)
+                        eend = int(me.group(1)) if me else b
+                    else:
+                        continue
+                    immune = int(c)
+                    # maxr int(d) unused for winrate (fight-to-win); kept for docs.
+                    allow, ev0 = 0, 0
+                    td, tn, bv, bd, oro, x = 0, 0, 0, 0, 0, 0
+                    winbranch = 1
+                    if kind == "combat_win_branch_parry":
+                        parry = 1
                 else:
                     ecs = int(a)
                     if b is not None and b.isdigit():
@@ -151,26 +195,53 @@ def main():
                         bv = f7  # VAR name; rolled per-trial in sim_fight
                         bd = int(g8) if g8 is not None else 0
                         x = 0
-                    else:
+                    elif kind == "combat_double":
+                        dblU = 1
+                        x = 0
+                    elif kind == "combat_capped_parry":
+                        parry = 1
                         x = int(f7) if f7 is not None else 0
+                    elif kind == "combat_rnt_trap":
+                        trap = int(f7) if f7 is not None else None
+                        x = 0
+                    elif kind == "combat_surprise":
+                        surprise = 1
+                        if f7 is None:
+                            x = 0
+                        elif f7.lstrip("-").isdigit():
+                            x = int(f7)
+                        else:
+                            x = 0  # B5 VAR free (free334), conservative 0
+                            surpriseVar = 1
+                    else:
+                        if kind == "combat_surprise":
+                            surprise = 1
+                        x = int(f7) if f7 is not None and f7.lstrip("-").isdigit() else 0
+                        if kind in ("combat_capped", "combat_capped_carry"):
+                            pass
+                    if kind == "combat_surprise":
+                        surprise = 1
                 fights.append(dict(ecs=ecs, eend=eend, allow=allow, ev0=ev0, immune=immune,
                                    drain=x if kind == "combat_drain" else 0,
                                    free=x if kind == "combat_surprise" else 0,
-                                   cap=x if kind in ("combat_capped", "combat_capped_carry") else 0,
+                                   cap=x if kind in ("combat_capped", "combat_capped_carry", "combat_capped_parry", "combat_capped_2evade") else 0,
                                    carry=1 if kind == "combat_capped_carry" else 0,
                                    dot=x if kind == "combat_ally" else 0,
                                    javek=1 if kind == "combat_javek" else 0,
                                    temp_delta=td, temp_n=tn, breath_var=bv,
-                                   breath_drain=bd, oneround=oro))
+                                   breath_drain=bd, oneround=oro,
+                                   dblU=dblU, parry=parry, trap=trap, cap2ev=cap2ev, winbranch=winbranch,
+                                   surpriseVar=surpriseVar, surprise=surprise))
             if fights:
                 dbl = "double_eloss = 1" in t
                 sects[cur] = dict(fights=fights,
                     dbl=("cond" if "{ special ? Sommerswerd" in t or "has_sommerswerd()" in t else "uncond") if dbl else None,
                     r1=("r1_cs" in t and cur != 158), r1b=("r1_cs" in t and cur != 158),
                     bare="lw_cs = lw_cs - 4" in t,
-                    spear=("suppress_unarmed = 1" in t) and ("lw_cs = lw_cs - 4" not in t),
+                    # P10: Mace suppress (253 b5_mace_bonus) is not spear; exclude to avoid +2 artifact.
+                    spear=("suppress_unarmed = 1" in t) and ("lw_cs = lw_cs - 4" not in t) and ("b5_mace_bonus" not in t),
                     pmb1="partial MB +1" in t or ("lw_cs = lw_cs + 1" in t and "Mindblast" in t),
-                    pre=2 if "~ lw_end = lw_end - 2" in t else 0)
+                    pre=(lambda m: int(m.group(1)) if m else 0)(re.search(r"lw_end\s*=\s*lw_end\s*-\s*(\d+)", t)))
         for ln in p.read_text(encoding="utf-8").splitlines():
             m = knot_re.match(ln.strip())
             if m:
@@ -196,7 +267,7 @@ def main():
         if b.get("shield_item"):
             e += 2
         if b.get("helm_item"):
-            e += 2
+            e += cfg.get("mc_helm_cs", 2)
         if s["bare"]:
             return e
         if s["spear"]:
@@ -226,7 +297,8 @@ def main():
             e2 = eff + (2 if rnd == 1 and s.get("r1b") else 0)
             if f.get("temp_n") and rnd <= f["temp_n"]:
                 e2 += f["temp_delta"]
-            el, ll = crt[rng.randint(0, 9)][ratio_to_col(e2 - f["ecs"])]
+            rnt = rng.randint(0, 9)
+            el, ll = crt[rnt][ratio_to_col(e2 - f["ecs"])]
             if rnd <= f["free"]:
                 ll = 0
             if f["javek"]:
@@ -234,6 +306,12 @@ def main():
                     ll = 999 if rng.randint(0, 9) == 9 else 0
             if dbl_on and 0 < el < 999:
                 el *= 2
+            # B5 double: unconditional x2 (K/0 unaffected).
+            if f.get("dblU") and 0 < el < 999:
+                el *= 2
+            # B5 parry: R1 blank incl K (overrides double).
+            if f.get("parry") and rnd == 1:
+                el = 0
             foe = 0 if el >= 999 else max(0, foe - el)
             if f["dot"] and foe > 0 and el < 999:
                 foe = max(0, foe - f["dot"])
@@ -245,13 +323,20 @@ def main():
                 lw -= f["drain"]
             if f.get("breath_drain") and lw > 0 and rnd > breath_n:
                 lw -= f["breath_drain"]
+            # B5 trap: RNT fall after damage, dead>trapped>win (Ink P7 order).
             dead = lw <= 0
-            if foe <= 0 and not dead:
-                return "win", rnd, lw
             if dead:
                 return "dead", rnd, lw
+            if f.get("trap") is not None and rnt == f.get("trap"):
+                return "trapped", rnd, lw
+            if foe <= 0:
+                return "win", rnd, lw
             if f["allow"] and rnd >= f["ev0"] and policy == "evade":
                 return "evaded", rnd, lw
+        # B5/B4 oneround: Ink returns win unless dead (routes on eloss-vs-lloss),
+        # not win-only-if-foe-dead. Timeout would be artifact (B5-244 0% mid).
+        if f.get("oneround"):
+            return "win", maxr, lw
         return "timeout", maxr, lw
 
     def sim_capped_foe(f, s, eff, lw, dbl_on, shield, rng):
@@ -293,7 +378,7 @@ def main():
             b["waist_item"] = waist_item
         if bone_item is not None:
             b["bone_item"] = bone_item
-        lw, tot = b["end"] + (2 if b.get("waist_item") else 0) - s["pre"], 0
+        lw, tot = b["end"] + (2 if b.get("waist_item") else 0) + (cfg.get("mc_helm_end", 0) if b.get("helm_item") else 0) - s["pre"], 0
         for i, f in enumerate(s["fights"]):
             if f["eend"] == "capped_foe_end":
                 prev = s["fights"][i - 1]
@@ -338,7 +423,9 @@ def main():
     nb = sum(len(s["fights"]) for s in sects.values())
     ne = sum(f["allow"] for s in sects.values() for f in s["fights"])
     nd = sum(1 for s in sects.values() for f in s["fights"] if f["drain"])
-    nf = sum(1 for s in sects.values() for f in s["fights"] if f["free"])
+    # B5: surprise counts blocks (surprise flag), not free>0 (334 VAR free=0).
+    # B1-B4 identical (all surprise have free>0).
+    nf = sum(1 for s in sects.values() for f in s["fights"] if f.get("surprise", f["free"]))
     nc = sum(1 for s in sects.values() for f in s["fights"] if f["cap"])
     nr1 = sum(1 for s in sects.values() if s["r1"])
     ndbl = sum(1 for s in sects.values() if s["dbl"])
@@ -348,7 +435,12 @@ def main():
     nt = sum(1 for s in sects.values() for f in s["fights"] if f.get("temp_n"))
     nbr = sum(1 for s in sects.values() for f in s["fights"] if f.get("breath_var"))
     no = sum(1 for s in sects.values() for f in s["fights"] if f.get("oneround"))
-    print(f"PARSE blocks={nb} knots={len(sects)} evAllow={ne} drain={nd} surprise={nf} capped={nc} r1={nr1} double={ndbl} javek={nj} ally={na} carry={ncy} temp={nt} breath={nbr} oneround={no}")
+    n_dblU = sum(1 for s in sects.values() for f in s["fights"] if f.get("dblU"))
+    n_trap = sum(1 for s in sects.values() for f in s["fights"] if f.get("trap") is not None)
+    n_parry = sum(1 for s in sects.values() for f in s["fights"] if f.get("parry"))
+    n_cap2ev = sum(1 for s in sects.values() for f in s["fights"] if f.get("cap2ev"))
+    n_winbranch = sum(1 for s in sects.values() for f in s["fights"] if f.get("winbranch"))
+    print(f"PARSE blocks={nb} knots={len(sects)} evAllow={ne} drain={nd} surprise={nf} capped={nc} r1={nr1} double={ndbl} javek={nj} ally={na} carry={ncy} temp={nt} breath={nbr} oneround={no} doubleUncond={n_dblU} rntTrap={n_trap} parry={n_parry} cap2ev={n_cap2ev} winbranch={n_winbranch}")
     print(f"SANITY N={n} LW20v20:")
     for ratio in (-11, -8, -5, -3, -1, 0, 2, 4, 6, 8, 11):
         f = dict(ecs=10, eend=20, allow=0, ev0=0, immune=1, drain=0, free=0, cap=0, dot=0, javek=0,
@@ -394,6 +486,7 @@ def main():
     sw = []
     if cfg.get("mc_check_sword", True):
         print(f"SWORD advantage N={n} mid (no/yes, cond-double+R1+uncond):")
+        # B5 dblU excluded (uncond x2, 240/370 already 100% mid; +8 gives 0 delta, mean would fail).
         for sid in sorted(s for s in sects if sects[s]["dbl"] or sects[s]["r1"]):
             a, _, t1, _ = winrate(sid, mid, "fight", n, sword=False)
             tot_t += t1
@@ -452,7 +545,8 @@ def main():
     for got, tag in ((nb, "blocks"), (len(sects), "knots"), (ne, "evAllow"), (nd, "drain"),
                      (nf, "surprise"), (nc, "capped"), (nr1, "r1"), (ndbl, "double"),
                      (nj, "javek"), (na, "ally"), (ncy, "carry"),
-                     (nt, "temp"), (nbr, "breath"), (no, "oneround")):
+                     (nt, "temp"), (nbr, "breath"), (no, "oneround"),
+                     (n_dblU, "doubleUncond"), (n_trap, "rntTrap"), (n_parry, "parry"), (n_cap2ev, "cap2ev"), (n_winbranch, "winbranch")):
         if tag in exp and got != exp[tag]:
             fails.append(f"{tag}={got}!={exp[tag]}")
     if cfg.get("mc_check_timeouts_zero", False) and tot_t != 0:

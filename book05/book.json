@@ -1,0 +1,336 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      100
+    ],
+    [
+      101,
+      200
+    ],
+    [
+      201,
+      300
+    ],
+    [
+      301,
+      400
+    ]
+  ],
+  "code": "05sots",
+  "cover_epub": "05sots.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "Shadowsand.jpg",
+  "id": "05",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "05 - Shadow on the Sand",
+  "number": 5,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p5",
+    "enrich_p6",
+    "enrich_p7",
+    "enrich_p8",
+    "enrich_p9",
+    "enrich_p10",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 400,
+  "signal_method_note": "substring (Book1/2 parity) except meal/ship/gamble/torch/laumspur/dagger/poison/horse/shield/desert/crystal/orb/zakhan/vassagonia = word-boundary; sand dropped (title/footer FP 400/400); seal/shovel/vashna/barraka/holy dropped (0 hits); ship keeps semantic FP (passage = corridor)",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "camouflage"
+      ],
+      "name": "dis_camouflage",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "hunting"
+      ],
+      "name": "dis_hunting",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "sixth sense"
+      ],
+      "name": "dis_sixth_sense",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "tracking"
+      ],
+      "name": "dis_tracking",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "healing"
+      ],
+      "name": "dis_healing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "weaponskill"
+      ],
+      "name": "dis_weaponskill",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "mindshield"
+      ],
+      "name": "dis_mindshield",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "mindblast"
+      ],
+      "name": "dis_mindblast",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal kinship"
+      ],
+      "name": "dis_animal_kinship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "mind over matter"
+      ],
+      "name": "dis_mind_over_matter",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "ship",
+        "ships",
+        "passage",
+        "passages",
+        "boat",
+        "boats",
+        "sail",
+        "sails",
+        "sailing",
+        "captain",
+        "captains"
+      ],
+      "name": "ship",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "cartwheel",
+        "cartwheels",
+        "gamble",
+        "gambles",
+        "gambling",
+        "bet",
+        "bets",
+        "betting",
+        "wager",
+        "wagers"
+      ],
+      "name": "gamble",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shop",
+        "buy",
+        "sell",
+        "pay",
+        "price",
+        "cost"
+      ],
+      "name": "shop",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "torch",
+        "torches",
+        "tinderbox",
+        "firesphere"
+      ],
+      "name": "torch",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "dagger of vashna",
+        "dagger"
+      ],
+      "name": "dagger",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "poison",
+        "poisoned"
+      ],
+      "name": "poison",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "horse",
+        "horses"
+      ],
+      "name": "horse",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    },
+    {
+      "name": "desert",
+      "keywords": [
+        "desert",
+        "deserts"
+      ],
+      "word_boundary": true
+    },
+    {
+      "name": "crystal",
+      "keywords": [
+        "crystal",
+        "crystals"
+      ],
+      "word_boundary": true
+    },
+    {
+      "name": "orb",
+      "keywords": [
+        "orb",
+        "orbs"
+      ],
+      "word_boundary": true
+    },
+    {
+      "name": "zakhan",
+      "keywords": [
+        "zakhan"
+      ],
+      "word_boundary": true
+    },
+    {
+      "name": "vassagonia",
+      "keywords": [
+        "vassagonia"
+      ],
+      "word_boundary": true
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/05sots",
+  "summary_title": "Book 5",
+  "title": "Lone Wolf 5: Shadow on the Sand"
+}

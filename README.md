@@ -2,7 +2,7 @@
 
 Playable Lone Wolf gamebook ports for the eenk firmware on Xteink X4 readers, built on the Ink scripting system.
 
-Books 1-3 are done and playable, with illustrations (20 interior images + cover per book). The same pipeline reuses for Books 4-29. Gameplay is full-auto: combat, inventory, and choice filtering are handled for you.
+Books 1-5 are done and playable, with illustrations (B1-B3 20, B4 21, B5 24 interior images + cover per book). The same pipeline reuses for Books 6-29. Gameplay is full-auto: combat, inventory, and choice filtering are handled for you.
 
 This repo contains only the porting pipeline and game engine. Book text and images are not included — the build downloads them locally from Project Aon and converts them on your machine.
 
@@ -21,7 +21,7 @@ Prerequisites:
 1. Download the book raws (gitignored, stays on your machine):
 
 ```bash
-./download_books.sh 1 3
+./download_books.sh 1 5
 ```
 
 2. Point the build at the compilers (or put them on `PATH`):
@@ -35,12 +35,11 @@ export INKCPP_CL=/path/to/inkcpp_cl
 
 ```bash
 python tools/build.py --book 01
-python tools/build.py --book 02
-python tools/build.py --book 03
+python tools/build.py --book 05
 python tools/build.py --all
 ```
 
-Output lands in `book01/build/full/` (and `book02/`, `book03/`): `book01_full.ink`, `.json`, `.bin`, plus PNGs.
+Output lands in `bookNN/build/full/` (e.g. `book01/`, `book05/`): `bookNN_full.ink`, `.json`, `.bin`, plus PNGs.
 Add `--with-media` to also build the `.media` sidecar (cover + illustrations,
 dithered for e-ink); add `--with-eenk` for the installable `.eenk` ZIP as well. Use
 `--cover PATH` to build with a custom cover image instead of the default one:
@@ -50,11 +49,11 @@ python tools/build.py --book 01 --with-media --with-eenk
 python tools/build.py --book 01 --cover my-cover.jpg --with-eenk
 ```
 
-4. Alternative packaging in eenky: open `book01/build/full/book01_full.ink` in eenky. One click produces `.eenk` (= `.bin` + `.media` + fonts). This does the same media packing via the GUI.
+4. Alternative packaging in eenky: open `bookNN/build/full/bookNN_full.ink` in eenky. One click produces `.eenk` (= `.bin` + `.media` + fonts). This does the same media packing via the GUI.
 
 ## Install
 
 Requires eenk firmware with `Undo last choice` (universal pre-choice snapshot).
 
 - Recommended: eenky Device Manager over USB. It handles `.eenk` directly.
-- Manual SD: unzip the `.eenk` (rename to `.zip` first), then copy `*.bin` + same-basename `*.media` to `/stories/lonewolf01/` (`lonewolf02/`/`lonewolf03/` for Books 2/3) on the SD card. Do not copy the `.eenk` file itself to SD — the firmware cannot read it.
+- Manual SD: unzip the `.eenk` (rename to `.zip` first), then copy `*.bin` + same-basename `*.media` to `/stories/lonewolfNN/` (e.g. `lonewolf01/`/`lonewolf05/`) on the SD card. Do not copy the `.eenk` file itself to SD — the firmware cannot read it.

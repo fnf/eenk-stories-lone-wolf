@@ -8,8 +8,8 @@ One suite for all books. Per-book differences live in `bookNN/qa_config.py`
 - `Lone Wolf/tools/qa/` — shared scripts (this dir)
   - `qa_full.py` — main structural gate (knots/diverts/orphans/gates/checks)
   - `qa_fuzz.py` — random-walk reachability + static RNT unit + directed tests
-  - `qa_montecarlo.py` — combat Monte Carlo (books 02/03; SKIP for 01)
-  - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02/03)
+  - `qa_montecarlo.py` — combat Monte Carlo (books 02/03/04/05; SKIP for 01)
+  - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02/03/04/05)
   - `qa_bfs_crt.py`, `qa_detail.py`, `qa_gaps.py`, `qa_signals.py`,
     `qa_unvisited.py` — book-01 diagnostics, invoke with `--book 01`
   - `_common.py` — path/config/knot/seed helpers (not a gate)
@@ -36,6 +36,16 @@ cd ../book03
 python ../tools/qa/qa_full.py --book 03
 python ../tools/qa/qa_fuzz.py --book 03 200
 python ../tools/qa/qa_montecarlo.py --book 03
+
+cd ../book04
+python ../tools/qa/qa_full.py --book 04
+python ../tools/qa/qa_fuzz.py --book 04 200
+python ../tools/qa/qa_montecarlo.py --book 04
+
+cd ../book05
+python ../tools/qa/qa_full.py --book 05
+python ../tools/qa/qa_fuzz.py --book 05 200
+python ../tools/qa/qa_montecarlo.py --book 05
 ```
 
 Or with an explicit dir (also used for temp-copy negative tests):
@@ -55,11 +65,12 @@ Exit codes: 0 pass (or SKIP), 1 genuine violation, 2 usage/env error.
 `qa_full` FAILS on: knots missing, unresolved diverts, orphans excl
 start/terminals, choice-audit violations (many/dup/long/digits), healing
 overlap, evade_max, RNT partition violations, mech_untodoed (minus ALLOW),
-mech_nodigit (when scanned, minus ALLOW), readability over-limit (only when
-the book config marks it gating), expected combat/RNT counts/lists mismatch,
-final JSON inkVersion mismatch (validated only when the compiled JSON is
-present; absent prints SKIP). INFO-only: terminals, fanout, gated/continue
-lists, checkpoint missing, healing missing/counts, TODO categories,
+mech_nodigit (when scanned, minus ALLOW), danger/notice (config-listed),
+readability over-limit (only when the book config marks it gating),
+expected combat/RNT counts/lists mismatch, final JSON inkVersion mismatch
+(validated only when the compiled JSON is present; absent prints SKIP),
+bold_phantom, intro, todo (any TODO(..) remaining). INFO-only: terminals,
+fanout, gated/continue lists, checkpoint missing, healing missing/counts,
 readability stats, mech suppressed/hits.
 
 `qa_fuzz` FAILS on: walk softlocks, static RNT_UNIT miss, directed-test fail.

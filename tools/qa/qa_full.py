@@ -12,9 +12,10 @@ FAIL (genuine violations, minus explicit per-book ALLOW):
   readability over-limit (only when config readability_fail is true),
   expected combat/RNT counts/lists mismatch, final JSON inkVersion mismatch,
   bold_phantom (bare ** at line start => Ink * flg-18 phantom choice),
-  intro (main book_intro knot missing or start chain broken).
+  intro (main book_intro knot missing or start chain broken),
+  todo (any TODO(..) remaining in sections_*.ink).
 INFO (never fails): terminals, fanout, gated/continue, checkpoint missing,
-  healing missing/counts, TODO categories, readability stats, mech suppressed.
+  healing missing/counts, readability stats, mech suppressed.
 """
 import argparse
 import collections
@@ -53,7 +54,7 @@ def main():
     CHECKPOINT_RE = re.compile(r"#\s*CHECKPOINT")
     HEALING_RE = re.compile(r"end_section_healing\((\d)\)")
     COMBAT_CALL_RE = re.compile(cfg["combat_call_re"])
-    RNT_RE = re.compile(r"roll_rnt\(\)")
+    RNT_RE = re.compile(r"roll_rnt\(\)|combat_rnt_trap\(")  # P10: include trap (357; B1-4 safe)
     CAPPED_RE = re.compile(cfg["capped_re"])
     RNT_COND_RE = re.compile(r"roll\d*\s*(<=|>=|>|<|==)\s*(\d+)")
     MECH_KW = re.compile(cfg["mech_kw_re"], re.IGNORECASE)
@@ -70,7 +71,8 @@ def main():
 
     knots, order = _common.load_knots(book_dir)
     print(f"BOOK {book} dir={book_dir.name}")
-    missing = sorted(set(range(1, 351)) - set(knots))
+    _nsec = _common.book_section_count(book_dir, 350)
+    missing = sorted(set(range(1, _nsec + 1)) - set(knots))
     print(f"KNOTS total={len(knots)} range={min(knots)}-{max(knots)} missing={missing[:20]}")
     print(f"GATE knots_missing {fail_tag('knots_missing', bool(missing))} count={len(missing)}")
 
@@ -188,17 +190,25 @@ def main():
     for sid, lines in knots.items():
         for ln in lines:
             # P8: census all gate kinds (was has_disc only, missed rank/item).
+            # P6: +B5 tokens (mirror qa_config mech_code_re; INFO-only, B4 33->36 precedent).
             if ln.strip().startswith("+") and any(
                 k in ln for k in (
                     "has_disc", "rank_", "has_torch", "has_firesphere",
                     "has_pick", "has_badge", "b4_has_dval", "b4_visited_gorn",
                     "has_sommerswerd", "special ?",
                     "weapons ?", "pack ?", "has_backpack",
+                    "b5_", "has_one_arm", "has_jewelled", "has_onyx",
+                    "has_graveweed", "has_copper", "has_cube", "has_prism",
+                    "has_ever",
                 )
             ):
                 gated_knots.append(sid)
                 break
     print(f"GATED_CHOICE knots count={len(gated_knots)} list={sorted(gated_knots)}")
+    # P10: INFO-only drift WARN (not FAIL, to avoid brittle; B5 expects 46).
+    exp_gated = cfg.get("expected_gated_count")
+    if exp_gated is not None and len(gated_knots) != exp_gated:
+        print(f"WARN: gated count {len(gated_knots)} != expected {exp_gated} (INFO-only, not FAIL)")
 
     continue_knots = []
     for sid, lines in knots.items():
@@ -367,10 +377,11 @@ def main():
         for ln in lines:
             for m in TODO_RE.finditer(ln):
                 todos[m.group(1)].append(sid)
-    print("TODO categories (info only):")
+    print("TODO categories:")
     for k in sorted(todos):
         v = sorted(set(todos[k]))
         print(f"  {k}: count={len(v)} sections={v}")
+    print(f"GATE todo {fail_tag('todo', bool(todos))} total={sum(len(set(v)) for v in todos.values())}")
 
     split_marker = cfg.get("readability_split_marker")
     read_allow = set(cfg.get("readability_allow", []))
@@ -378,7 +389,9 @@ def main():
 
     def knot_wrapped(lines):
         txt = "\n".join(lines)
-        if split_marker and split_marker in txt:
+        # P10: accept P5 or P10 split markers (B5 1/200 P5 + 160/69 P10; B1-4 P5 only).
+        has_split = (split_marker and split_marker in txt) or ("// P10: split long" in txt)
+        if has_split:
             pages = []
             cur = 0
             for ln in lines:

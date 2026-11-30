@@ -8,8 +8,8 @@ One suite for all books. Per-book differences live in `bookNN/qa_config.py`
 - `Lone Wolf/tools/qa/` — shared scripts (this dir)
   - `qa_full.py` — main structural gate (knots/diverts/orphans/gates/checks)
   - `qa_fuzz.py` — random-walk reachability + static RNT unit + directed tests
-  - `qa_montecarlo.py` — combat Monte Carlo (books 02/03/04/05; SKIP for 01)
-  - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02/03/04/05)
+  - `qa_montecarlo.py` — combat Monte Carlo (books 02/03/04/05/06; SKIP for 01)
+  - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02/03/04/05/06)
   - `qa_bfs_crt.py`, `qa_detail.py`, `qa_gaps.py`, `qa_signals.py`,
     `qa_unvisited.py` — book-01 diagnostics, invoke with `--book 01`
   - `_common.py` — path/config/knot/seed helpers (not a gate)
@@ -46,6 +46,11 @@ cd ../book05
 python ../tools/qa/qa_full.py --book 05
 python ../tools/qa/qa_fuzz.py --book 05 200
 python ../tools/qa/qa_montecarlo.py --book 05
+
+cd ../book06
+python ../tools/qa/qa_full.py --book 06
+python ../tools/qa/qa_fuzz.py --book 06 200
+python ../tools/qa/qa_montecarlo.py --book 06
 ```
 
 Or with an explicit dir (also used for temp-copy negative tests):

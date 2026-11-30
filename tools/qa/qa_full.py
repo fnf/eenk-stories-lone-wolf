@@ -190,7 +190,7 @@ def main():
     for sid, lines in knots.items():
         for ln in lines:
             # P8: census all gate kinds (was has_disc only, missed rank/item).
-            # P6: +B5 tokens (mirror qa_config mech_code_re; INFO-only, B4 33->36 precedent).
+            # P6: +B5 tokens (mirror qa_config mech_code_re; INFO-only, B4 33->36 precedent). P10: +b6_ (gold skipped, would drift B2/B5 counts).
             if ln.strip().startswith("+") and any(
                 k in ln for k in (
                     "has_disc", "rank_", "has_torch", "has_firesphere",
@@ -200,6 +200,7 @@ def main():
                     "b5_", "has_one_arm", "has_jewelled", "has_onyx",
                     "has_graveweed", "has_copper", "has_cube", "has_prism",
                     "has_ever",
+                    "b6_",  # P10: B6 gates (bow/arrows/wm/flags; B1-5 safe, no b6_ elsewhere).
                 )
             ):
                 gated_knots.append(sid)
@@ -228,16 +229,18 @@ def main():
     # every listed notice knot must print its warning substring. Guards the
     # Book04 P5 bug class (choices commented out behind // markers).
     bad_danger = []
-    for sid, tgt in sorted((cfg.get("danger_choices") or {}).items()):
-        hit = False
-        for ln in knots.get(sid, []):
-            c = _strip(ln)
-            m = CHOICE_RE.match(c)
-            if m and int(m.group(2)) == tgt and DANGER_TAG in c:
-                hit = True
-                break
-        if not hit:
-            bad_danger.append(sid)
+    for sid, tgt_raw in sorted((cfg.get("danger_choices") or {}).items()):
+        tgts = tgt_raw if isinstance(tgt_raw, list) else [tgt_raw]
+        for tgt in tgts:
+            hit = False
+            for ln in knots.get(sid, []):
+                c = _strip(ln)
+                m = CHOICE_RE.match(c)
+                if m and int(m.group(2)) == tgt and DANGER_TAG in c:
+                    hit = True
+                    break
+            if not hit:
+                bad_danger.append(f"{sid}->{tgt}" if len(tgts) > 1 else sid)
     print(f"DANGER legs={sorted((cfg.get('danger_choices') or {}).items())} missing={bad_danger}")
     print(f"GATE danger {fail_tag('danger', bool(bad_danger))}")
     bad_notice = []

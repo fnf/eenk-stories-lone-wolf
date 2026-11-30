@@ -40,7 +40,7 @@ Usage:
     --output-dir DIR  write .media/.eenk beside the .bin here instead of
                       build/full/ (default: build/full/). The .bin header is
                       still updated in place in build/full/.
-    --check           dry run: report what would be packed, write nothing.
+    --check           dry run: report what would be packed, write nothing (.bin-free).
 
 Requires Pillow (``pip install -r requirements.txt``). Inline ``# IMAGE:``
 paths come from the compiled ``.json`` (same regex as eenky); URLs
@@ -59,7 +59,7 @@ import zipfile
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05")
+BOOKS = ("01", "02", "03", "04", "05", "06")
 
 # eenky imagePacker.js processImage() defaults.
 REGULAR_MAX_W, REGULAR_MAX_H = 440, 760
@@ -289,18 +289,13 @@ def package_book(book, cover=None, thumbnail=None, with_eenk=False,
     media_path = out_dir / (base + ".media")
     eenk_path = out_dir / (base + ".eenk")
 
-    for p, what in ((ink_path, ".ink"), (json_path, ".json"), (bin_path, ".bin")):
+    # P9: --check dry-run skips .bin (inkcpp_cl optional; scan .ink/.json only).
+    need = ((ink_path, ".ink"), (json_path, ".json")) if check else ((ink_path, ".ink"), (json_path, ".json"), (bin_path, ".bin"))
+    for p, what in need:
         if not p.exists():
             print("ERROR: missing %s (run tools/build.py --book %s first)"
                   % (p, book), file=sys.stderr)
             return 1
-    try:
-        import PIL  # noqa: F401
-    except ImportError:
-        print("ERROR: Pillow is required for .media packing.", file=sys.stderr)
-        print("  Run: pip install -r requirements.txt", file=sys.stderr)
-        return 1
-
     meta = parse_ink_meta(ink_path)
     title = meta["title"] or cfg.get("title", "")
     author = meta["author"] or cfg.get("author", "Joe Dever")
@@ -359,6 +354,14 @@ def package_book(book, cover=None, thumbnail=None, with_eenk=False,
         print("(dry run, wrote nothing)")
         return 0
 
+    # P11: Pillow only needed for dithering, not --check (bin-free verify Pillow-free).
+    try:
+        import PIL  # noqa: F401
+    except ImportError:
+        print("ERROR: Pillow is required for .media packing.", file=sys.stderr)
+        print("  Run: pip install -r requirements.txt", file=sys.stderr)
+        return 1
+
     entries = []
     for rel in inline_paths:
         if rel.startswith(("http://", "https://")):
@@ -407,7 +410,7 @@ def package_book(book, cover=None, thumbnail=None, with_eenk=False,
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Build .media + .bin header (+ .eenk).")
     ap.add_argument("--book", action="append", default=[],
-                    help="book number 01|02|03|04|05 (repeatable)")
+                    help="book number 01|02|03|04|05|06 (repeatable)")
     ap.add_argument("--all", action="store_true", help="all books")
     ap.add_argument("--cover", default=None,
                     help="optional cover image override (JPG/PNG)")
@@ -418,7 +421,7 @@ def main(argv=None):
     ap.add_argument("--output-dir", default=None,
                     help="write .media/.eenk here (default: build/full/)")
     ap.add_argument("--check", action="store_true",
-                    help="dry run: list what would be packed")
+                    help="dry run: list what would be packed (.bin-free)")
     ap.add_argument("--header-only", action="store_true",
                     help="only stamp the 128B .bin title header (no Pillow, "
                     "no .media/.eenk; flags=1 iff .media exists)")
@@ -428,7 +431,7 @@ def main(argv=None):
         ap.error("need --book NN and/or --all")
     for b in books:
         if b not in BOOKS:
-            print("ERROR: unknown --book '%s' (want 01|02|03|04|05)" % b,
+            print("ERROR: unknown --book '%s' (want 01|02|03|04|05|06)" % b,
                   file=sys.stderr)
             return 1
     for b in books:

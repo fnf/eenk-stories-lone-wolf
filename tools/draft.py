@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full-book auto-draft for Lone Wolf Books 1-5 to Ink (structural, stdlib only) -- shared Wave 2B.
+"""Full-book auto-draft for Lone Wolf Books 1-6 to Ink (structural, stdlib only) -- shared Wave 2B.
 
 Parses div.maintext only. Emits Ink draft with prose passthrough at
 runtime. This script contains only code, regexes and templates.
@@ -14,7 +14,7 @@ bookXX/book.json (data only). INCLUDE strings stay config constants so a
 later engine/ move is a one-line config change.
 
 Usage:
-    python tools/draft.py --book 01|02|03|04|05 [--force]   (from Lone Wolf/)
+    python tools/draft.py --book 01|02|03|04|05|06 [--force]   (from Lone Wolf/)
     python tools/draft.py --all [--force]
 """
 import argparse
@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05")
+BOOKS = ("01", "02", "03", "04", "05", "06")
 
 # Per-book config (set by configure(); module globals so the shared emit
 # engine below stays identical to the legacy per-book scripts).
@@ -161,7 +161,8 @@ WEAPON_NAME_RE = re.compile(
 )
 # P7: explicit CS/EN regexes for parse_combat (replaces last-two-numbers).
 CS_RE = re.compile(r"COMBAT\s+SKILL\s+(\d+)", re.IGNORECASE)
-EN_RE = re.compile(r"ENDURANCE\s+(\d+)", re.IGNORECASE)
+# B6 P0: allow parenthetical qualifier (TARGET/RESISTANCE points at 26/156); B1-5 no-op (no ENDURANCE ().
+EN_RE = re.compile(r"ENDURANCE\s*(?:\([^)]*\)\s*)?(\d+)", re.IGNORECASE)
 _DASH_CHARS = "\u2013\u2014-"
 RANGE_DASH_RE = re.compile("([0-9]{1,2})\\s*[" + _DASH_CHARS + "]\\s*([0-9]{1,2})")  # Book2: +N totals (12: 7-11)
 OR_LOWER_RE = re.compile(r"(\d)\s+or\s+(lower|less)\b", re.IGNORECASE)
@@ -1771,7 +1772,7 @@ def emit_knot(sid, sec, fl):
 
 # No-wipe guard markers (superset over all books; Book 1's legacy guard only
 # checked P2-P6 but Book 1 also has enrich_p9, so the superset is a fix).
-GUARD_MARKERS = ("// P2:", "// P3:", "// P4:", "// P5-DONE", "// P6:",
+GUARD_MARKERS = ("// P1:", "// P2:", "// P3:", "// P4:", "// P5:", "// P5-DONE", "// P6:",
                  "// P7:", "// P8:", "// P9:", "// P10", "// P11",
                  "// P12", "// P13", "// P14")
 
@@ -1979,7 +1980,7 @@ def run_book(book, force):
 
 
 def main(argv=None):
-    """CLI: --book 01|02|03|04|05 (repeatable) or --all, with --force."""
+    """CLI: --book 01|02|03|04|05|06 (repeatable) or --all, with --force."""
     ap = argparse.ArgumentParser(description="Full-book auto-draft (shared).")
     ap.add_argument("--book", action="append", choices=list(BOOKS), default=[],
                     help="book number (repeatable)")

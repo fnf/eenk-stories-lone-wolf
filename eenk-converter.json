@@ -97,6 +97,42 @@
           "extractTo": "04 - The Chasm of Doom/xhtml"
         }
       ]
+    },
+    {
+      "id": "05",
+      "title": "Book 5: Shadow on the Sand",
+      "lastUpdateTime": "2026-11-29T22:04:52Z",
+      "outputInk": "book05/build/full/book05_full.ink",
+      "outputName": "lonewolf05",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/05sots.epub",
+          "dest": "05 - Shadow on the Sand/05sots.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/05sots/05sots.zip",
+          "dest": "05 - Shadow on the Sand/05sots.xhtml.zip",
+          "extractTo": "05 - Shadow on the Sand/xhtml"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "title": "Book 6: The Kingdoms of Terror",
+      "lastUpdateTime": "2026-11-30T08:40:19Z",
+      "outputInk": "book06/build/full/book06_full.ink",
+      "outputName": "lonewolf06",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/06tkot.epub",
+          "dest": "06 - The Kingdoms of Terror/06tkot.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/06tkot/06tkot.zip",
+          "dest": "06 - The Kingdoms of Terror/06tkot.xhtml.zip",
+          "extractTo": "06 - The Kingdoms of Terror/xhtml"
+        }
+      ]
     }
   ]
 }

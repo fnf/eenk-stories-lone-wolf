@@ -17,7 +17,7 @@ Format recap (must stay in sync with eenky + FW ``ImageWidget``):
     images = Floyd-Steinberg dithered greyscale; regular images fit inside
              440x760 (downscale only), cover cover-fits 480x800, thumbnail
              cover-fits 152x152 (eenky code value; docs say 156 but pack 152).
-    .bin   = 128B eenk header (title/author/flags bit0=has_media) + raw inkcpp.
+    .bin   = 128B eenk header (title/author/flags bit0=has_media bit1=auto_checkpoint) + raw inkcpp.
     .eenk  = standard ZIP (``.bin`` + ``.media``) readable after rename to .zip.
 
 Usage:
@@ -75,6 +75,9 @@ META_RE = {
     "cover": re.compile(r"@cover(?::|\s)\s*([^\n\r*]+)", re.IGNORECASE),
     "thumbnail": re.compile(r"@thumbnail(?::|\s)\s*([^\n\r*]+)", re.IGNORECASE),
 }
+
+# Bare opt-in tag (no value, eenky/WritingForEenk parity): @autocheckpoint.
+AUTOCHECKPOINT_RE = re.compile(r"@autocheckpoint\b", re.IGNORECASE)
 FONT_SUFFIX_RE = re.compile(
     r"-(regular|regula|bold|italic|bolditalic|medium)$", re.IGNORECASE)
 EENK_MAGIC = 0x6B6E6565  # "eenk" little-endian
@@ -95,12 +98,13 @@ def load_book(book):
 
 
 def parse_ink_meta(ink_path):
-    """Read @title/@author/@font/@cover/@thumbnail from first 4000 chars."""
+    """Read @title/@author/@font/@cover/@thumbnail + @autocheckpoint bool."""
     text = ink_path.read_text(encoding="utf-8")[:4000]
     out = {}
     for key, rx in META_RE.items():
         m = rx.search(text)
         out[key] = m.group(1).strip() if m else ""
+    out["autocheckpoint"] = bool(AUTOCHECKPOINT_RE.search(text))
     return out
 
 
@@ -178,8 +182,8 @@ def build_media_blob(entries):
     return bytes(header) + b"".join(blobs)
 
 
-def build_eenk_header(title, author, font_stem, has_media):
-    """128B StoryMetadata header (eenky eenkCompiler.js layout)."""
+def build_eenk_header(title, author, font_stem, has_media, auto_checkpoint=False):
+    """128B StoryMetadata header (eenky eenkCompiler.js layout + FW bit1)."""
     header = bytearray(128)
     struct.pack_into("<I", header, 0, EENK_MAGIC)
     struct.pack_into("<H", header, 4, 1)    # version
@@ -196,7 +200,8 @@ def build_eenk_header(title, author, font_stem, has_media):
     except ValueError:
         _ts = int(time.time())
     struct.pack_into("<I", header, 104, _ts)
-    struct.pack_into("<I", header, 108, 1 if has_media else 0)
+    flags = (1 if has_media else 0) | (2 if auto_checkpoint else 0)
+    struct.pack_into("<I", header, 108, flags)
     font_bytes = font_stem.encode("utf-8")[:15]
     while len(font_bytes) > 15:
         font_bytes = font_bytes[:-1]
@@ -206,7 +211,7 @@ def build_eenk_header(title, author, font_stem, has_media):
     return bytes(header)
 
 
-def update_bin_header(bin_path, title, author, font_stem, has_media):
+def update_bin_header(bin_path, title, author, font_stem, has_media, auto_checkpoint=False):
     """Prepend 128B header to raw .bin, or refresh it if already present."""
     raw = bin_path.read_bytes()
     if len(raw) >= 8 and struct.unpack_from("<I", raw, 0)[0] == EENK_MAGIC \
@@ -216,7 +221,7 @@ def update_bin_header(bin_path, title, author, font_stem, has_media):
     else:
         body = raw
         replaced = False
-    header = build_eenk_header(title, author, font_stem, has_media)
+    header = build_eenk_header(title, author, font_stem, has_media, auto_checkpoint)
     bin_path.write_bytes(header + body)
     return replaced
 
@@ -250,7 +255,7 @@ def package_header_only(book):
     """Stamp 128B title header on .bin without needing Pillow/media.
 
     Used automatically after every inkcpp_cl run so plain rebuilds keep
-    correct titles. has_media = .media sidecar already exists.
+    correct titles. has_media = .media sidecar already exists, auto = @autocheckpoint.
     Tolerant of missing .bin (inkcpp optional) — WARNs, never fails build.
     """
     cfg = load_book(book)
@@ -269,10 +274,12 @@ def package_header_only(book):
     font_raw = meta["font"]
     font_stem = FONT_SUFFIX_RE.sub("", font_raw).strip() if font_raw else ""
     has_media = media_path.exists()
-    replaced = update_bin_header(bin_path, title, author, font_stem, has_media)
-    print("%s 128B header on %s (title=%r flags=%d)"
+    auto = bool(meta.get("autocheckpoint"))
+    flags = (1 if has_media else 0) | (2 if auto else 0)
+    replaced = update_bin_header(bin_path, title, author, font_stem, has_media, auto)
+    print("%s 128B header on %s (title=%r flags=%d auto=%s)"
           % ("Refreshed" if replaced else "Prepended", bin_path, title,
-             1 if has_media else 0))
+             flags, auto))
     return 0
 
 
@@ -392,9 +399,12 @@ def package_book(book, cover=None, thumbnail=None, with_eenk=False,
     print("Media sidecar created: %s (%d bytes, %d entries)"
           % (media_path, len(media_blob), len(entries)))
 
-    replaced = update_bin_header(bin_path, title, author, font_stem, True)
-    print("%s 128B header on %s (title=%r flags=1)"
-          % ("Refreshed" if replaced else "Prepended", bin_path, title))
+    auto = bool(meta.get("autocheckpoint"))
+    flags = 1 | (2 if auto else 0)
+    replaced = update_bin_header(bin_path, title, author, font_stem, True, auto)
+    print("%s 128B header on %s (title=%r flags=%d auto=%s)"
+          % ("Refreshed" if replaced else "Prepended", bin_path, title,
+             flags, auto))
 
     if with_eenk:
         write_eenk_zip(eenk_path,
@@ -424,7 +434,7 @@ def main(argv=None):
                     help="dry run: list what would be packed (.bin-free)")
     ap.add_argument("--header-only", action="store_true",
                     help="only stamp the 128B .bin title header (no Pillow, "
-                    "no .media/.eenk; flags=1 iff .media exists)")
+                    "no .media/.eenk; flags bit0=.media exists bit1=@autocheckpoint)")
     args = ap.parse_args(argv)
     books = list(BOOKS) if args.all else args.book
     if not books:

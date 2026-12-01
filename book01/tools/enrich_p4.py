@@ -276,8 +276,8 @@ PATCHES = {
             "// P4: auto Mace\n"
             "~ add_weapon(Mace)")],
     246: [("str",
-            "=== sect246 ===\n# CHECKPOINT\n",
-            "=== sect246 ===\n# CHECKPOINT\n"
+            "=== sect246 ===\n",
+            "=== sect246 ===\n"
             "// P4: deduct fee-2 from 46 single-inbound same-txn\n"
             "~ add_gold(-2)\n")],
     255: [("str",

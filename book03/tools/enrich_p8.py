@@ -78,7 +78,8 @@ def main():
                 if cur_sid is not None:
                     fixed_sids.add(cur_sid)
 
-        # Pass 2: ensure marker in each fixed knot (after CHECKPOINT).
+        # Pass 2: ensure marker in each fixed knot (tolerant: after CHECKPOINT
+        # pre-migration or header/healing post @autocheckpoint).
         # Re-scan for knot boundaries.
         knot_starts = {}  # sid -> line index of header
         for i, ln in enumerate(lines):
@@ -102,7 +103,8 @@ def main():
             knot_txt = "".join(lines[s:e])
             if MARKER in knot_txt:
                 continue
-            # Insert after CHECKPOINT line within knot.
+            # Tolerant marker insert: after CHECKPOINT (pre-migration) or after
+            # header/healing (post @autocheckpoint). Idempotent via MARKER check above.
             inserted = False
             for j in range(s, e):
                 if lines[j].strip() == "# CHECKPOINT":
@@ -110,8 +112,13 @@ def main():
                     inserted = True
                     break
             if not inserted:
-                # Fallback: after header.
-                lines.insert(s + 1, MARKER_LINE)
+                # Post-migration: after entry healing(0) if at header+1, else
+                # after header. Entry-only: never mid-knot healing (combat
+                # knots break P11 multi-line anchors, e.g. sect158).
+                if s + 1 < e and lines[s + 1].strip() == "~ end_section_healing(0)":
+                    lines.insert(s + 2, MARKER_LINE)
+                else:
+                    lines.insert(s + 1, MARKER_LINE)
             new_marked.append(sid)
             # Indices after insertion shift; but we process in reverse order,
             # and fixed_sids loop is not ordered... Rebuild indices each time

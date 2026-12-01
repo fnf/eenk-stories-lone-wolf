@@ -1067,7 +1067,10 @@ def rnt_prose(pre, post):
 def emit_knot(sid, sec, fl):
     L = []
     L.append(f"=== sect{sid} ===")
-    L.append("# CHECKPOINT")
+    # All books auto: upstream @autocheckpoint firmware owns the unnamed slot;
+    # emit no manual CHECKPOINT. Future books opt in explicitly.
+    if BOOK_ID not in ("01", "02", "03", "04", "05", "06"):
+        L.append("# CHECKPOINT")
     has_combat = fl["has_combat"]
     # P7: combat knots skip entry healing(0); only post healing(1) after
     # combat tunnel. Non-combat knots heal(0) on entry. Already satisfied
@@ -1947,7 +1950,13 @@ def run_book(book, force):
     intro = extract_title_intro()
     main_p = OUT / MAIN_NAME
     with main_p.open("w", encoding="utf-8", newline="\n") as f:
-        f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
+        # All books auto: opt into upstream firmware auto-checkpoint (FW StoryMetadata
+        # FLAG_AUTO_CHECKPOINT bit1; package_media bakes flags from this tag).
+        # Future books opt in explicitly.
+        if BOOK_ID in ("01", "02", "03", "04", "05", "06"):
+            f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n  @autocheckpoint\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
+        else:
+            f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
         f.write("// Auto-draft full book — local only\n")
         for _inc in INCLUDES:
             f.write("INCLUDE %s\n" % _inc)

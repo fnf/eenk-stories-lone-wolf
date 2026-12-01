@@ -109,8 +109,16 @@ def main():
                 inserted = True
             out.append(ln)
         if not inserted:
-            # Fallback: prepend to knot body after CHECKPOINT
-            knot = knot.replace("# CHECKPOINT\n", "# CHECKPOINT\n" + f"{MARKER} danger suffix (->sect7/270 spike, 0 divert)\n", 1)
+            # Tolerant marker insert: after CHECKPOINT (pre-migration) or after
+            # header/healing (post @autocheckpoint). Idempotent via MARKER check.
+            _ml = f"{MARKER} danger suffix (->sect7/270 spike, 0 divert)\n"
+            if MARKER not in knot:
+                if "# CHECKPOINT\n" in knot:
+                    knot = knot.replace("# CHECKPOINT\n", "# CHECKPOINT\n" + _ml, 1)
+                elif "~ end_section_healing(0)\n" in knot:
+                    knot = knot.replace("~ end_section_healing(0)\n", "~ end_section_healing(0)\n" + _ml, 1)
+                else:
+                    knot = knot.replace("=== sect200 ===\n", "=== sect200 ===\n" + _ml, 1)
         else:
             knot = "".join(out)
 

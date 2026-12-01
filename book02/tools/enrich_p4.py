@@ -50,8 +50,8 @@ MEAL_GUARD = ("~ check_death()\n"
 PATCHES = {
     # Round-2: untodoed gaps from mechanics sweep (no TODO emitted by draft).
     31: [("str",
-           "=== sect31 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect31 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect31 ===\n~ end_section_healing(0)\n",
+           "=== sect31 ===\n~ end_section_healing(0)\n"
            "// P4: physician +6 capped + footnote Backpack\n"
            "~ lw_end = lw_end + 6\n"
            "{ lw_end > lw_end_max:\n"
@@ -59,8 +59,8 @@ PATCHES = {
            "}\n"
            "~ has_backpack = 1\n")],
     108: [("str",
-           "=== sect108 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect108 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect108 ===\n~ end_section_healing(0)\n",
+           "=== sect108 ===\n~ end_section_healing(0)\n"
            "// P4: accident -2 entry (draft missed)\n"
            "~ lw_end = lw_end - 2\n"
            "~ check_death()\n"
@@ -68,8 +68,8 @@ PATCHES = {
            "    -> game_over\n"
            "}\n")],
     178: [("str",
-           "=== sect178 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect178 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect178 ===\n~ end_section_healing(0)\n",
+           "=== sect178 ===\n~ end_section_healing(0)\n"
            "// P4: pack-meal or -3 entry (single-in 314 no-hot-food)\n"
            "~ require_meal(0)\n"
            "~ check_death()\n"
@@ -90,8 +90,8 @@ PATCHES = {
            r"\n~ add_gold(-1)"
            r"\n-> sect148")],
     338: [("str",
-           "=== sect338 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect338 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect338 ===\n~ end_section_healing(0)\n",
+           "=== sect338 ===\n~ end_section_healing(0)\n"
            "// P4: crash -2 entry + erase-via-stitch (->269 keeps)\n"
            "~ lw_end = lw_end - 2\n"
            "~ check_death()\n"
@@ -232,8 +232,8 @@ PATCHES = {
            "// TODO(mech-item)",
            "// P4: FP item (no txn)")],
     123: [("str",
-           "=== sect123 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect123 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect123 ===\n~ end_section_healing(0)\n",
+           "=== sect123 ===\n~ end_section_healing(0)\n"
            "// P4: auto Sommerswerd (draft missed acquire)\n"
            "~ add_special(Sommerswerd)\n")],
     124: [("str",
@@ -318,8 +318,8 @@ PATCHES = {
            r"\n~ add_gold(-1)"
            r"\n-> sect314")],
     171: [("str",
-           "=== sect171 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect171 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect171 ===\n~ end_section_healing(0)\n",
+           "=== sect171 ===\n~ end_section_healing(0)\n"
            "// P4: -3 no-fruit entry (single-in 337)\n"
            "~ lw_end = lw_end - 3\n"
            "~ check_death()\n" + MEAL_GUARD.replace("~ check_death()\n", "") + "\n")],
@@ -365,8 +365,8 @@ PATCHES = {
            "// P4: handoff -Seal (no-op if sold at 165)\n"
            "~ special -= Seal")],
     199: [("str",
-           "=== sect199 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect199 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect199 ===\n~ end_section_healing(0)\n",
+           "=== sect199 ===\n~ end_section_healing(0)\n"
            "// P4: -1 info fee entry (single-in 217)\n"
            "~ add_gold(-1)\n")],
     204: [("str",
@@ -465,8 +465,8 @@ PATCHES = {
            "// TODO(mech-gold)",
            "// P4: FP gold (+5 executes in 305)")],
     280: [("str",
-           "=== sect280 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect280 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect280 ===\n~ end_section_healing(0)\n",
+           "=== sect280 ===\n~ end_section_healing(0)\n"
            "// P4: -1 room entry (single-in 346)\n"
            "~ add_gold(-1)\n")],
     284: [("str",

@@ -40,7 +40,6 @@
     "enrich_p6",
     "enrich_p9",
     "fix_bold_cond",
-    "prune_checkpoints",
     "compile",
     "qa"
   ],

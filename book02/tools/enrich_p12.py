@@ -69,11 +69,15 @@ def main():
                 errors.append(f"sect{sid} missing ungated choice ->sect{target}")
                 continue
         if MARKER not in knot2:
-            knot2 = knot2.replace(
-                "# CHECKPOINT\n",
-                "# CHECKPOINT\n" + f"{MARKER} seal-gate to {target} on Seal, 0 divert\n",
-                1,
-            )
+            # Tolerant marker insert: after CHECKPOINT (pre-migration) or after
+            # header/healing (post @autocheckpoint). Idempotent via MARKER check.
+            _ml = f"{MARKER} seal-gate to {target} on Seal, 0 divert\n"
+            if "# CHECKPOINT\n" in knot2:
+                knot2 = knot2.replace("# CHECKPOINT\n", "# CHECKPOINT\n" + _ml, 1)
+            elif "~ end_section_healing(0)\n" in knot2:
+                knot2 = knot2.replace("~ end_section_healing(0)\n", "~ end_section_healing(0)\n" + _ml, 1)
+            else:
+                knot2 = knot2.replace(f"=== sect{sid} ===\n", f"=== sect{sid} ===\n" + _ml, 1)
         data[fn] = data[fn][:s] + knot2 + data[fn][e:]
         patched.append(sid)
 

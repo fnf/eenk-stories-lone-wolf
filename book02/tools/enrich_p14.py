@@ -52,6 +52,18 @@ FULL = BOOK02 / "build" / "full"
 MARKER = "// P14-DONE:"
 BP = '{""}'  # bold-cond prefix (fix_bold_cond.py adds to bare indented **)
 
+def _insert_marker(knot, sid, suffix):
+    """Tolerant MARKER insert after CHECKPOINT (pre-migration) or header/healing
+    (post @autocheckpoint). Idempotent: no-op if MARKER already present."""
+    if MARKER in knot:
+        return knot
+    ml = MARKER + suffix + "\n"
+    if "# CHECKPOINT\n" in knot:
+        return knot.replace("# CHECKPOINT\n", "# CHECKPOINT\n" + ml, 1)
+    if "~ end_section_healing(0)\n" in knot:
+        return knot.replace("~ end_section_healing(0)\n", "~ end_section_healing(0)\n" + ml, 1)
+    return knot.replace(f"=== sect{sid} ===\n", f"=== sect{sid} ===\n" + ml, 1)
+
 
 def _swap(knot, olds, new, label, errors):
     """Replace exactly one of `olds` variants with `new`; else error."""
@@ -164,11 +176,7 @@ def patch_r1(sid, foe, data, errors, patched):
         errors.append(f"sect{sid} R1 label anchor found Nx (want 1x)")
         return
     knot = knot.replace(old_lab, f"**Round 1 (surprise +2): {foe} (CS 28,", 1)
-    knot = knot.replace(
-        "# CHECKPOINT\n",
-        "# CHECKPOINT\n" + MARKER + " R1 clear_potion + label (0 divert)\n",
-        1,
-    )
+    knot = _insert_marker(knot, sid, " R1 clear_potion + label (0 divert)")
     data[fn] = data[fn][:s] + knot + data[fn][e:]
     patched.append(sid)
 
@@ -201,11 +209,7 @@ def patch_238(data, errors, patched):
         if not found:
             errors.append(f"sect238 {kind} print anchor found 0x")
             return
-    knot = knot.replace(
-        "# CHECKPOINT\n",
-        "# CHECKPOINT\n" + MARKER + " actual-delta spin prints (50-cap)\n",
-        1,
-    )
+    knot = _insert_marker(knot, sid, " actual-delta spin prints (50-cap)")
     data[fn] = data[fn][:s] + knot + data[fn][e:]
     patched.append(sid)
 
@@ -232,11 +236,7 @@ def patch_327(data, errors, patched):
             errors.append(f"sect327 '{old_core}' anchor found Nx (want 1x)")
             return
         knot = knot.replace(olds[0], new_core, 1)
-    knot = knot.replace(
-        "# CHECKPOINT\n",
-        "# CHECKPOINT\n" + MARKER + " pouch prints (Buy/Take/Decline kept)\n",
-        1,
-    )
+    knot = _insert_marker(knot, sid, " pouch prints (Buy/Take/Decline kept)")
     data[fn] = data[fn][:s] + knot + data[fn][e:]
     patched.append(sid)
 
@@ -297,11 +297,7 @@ def patch_308(data, errors, patched):
         knot, ok = _swap(knot, olds, new, f"sect308 {old_tail}", errors)
         if not ok:
             return
-    knot = knot.replace(
-        "# CHECKPOINT\n",
-        "# CHECKPOINT\n" + MARKER + " actual-delta +6 prints (50-cap)\n",
-        1,
-    )
+    knot = _insert_marker(knot, sid, " actual-delta +6 prints (50-cap)")
     data[fn] = data[fn][:s] + knot + data[fn][e:]
     patched.append(sid)
 

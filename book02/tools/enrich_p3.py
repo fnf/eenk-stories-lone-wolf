@@ -63,8 +63,8 @@ def assert_single_inbound(target, expect_src, errors):
 # Regex ops capture generated labels via group instead of embedding prose.
 PATCHES = {
     10: [("str",
-           "=== sect10 ===\n# CHECKPOINT\n~ end_section_healing(0)\n",
-           "=== sect10 ===\n# CHECKPOINT\n~ end_section_healing(0)\n"
+           "=== sect10 ===\n~ end_section_healing(0)\n",
+           "=== sect10 ===\n~ end_section_healing(0)\n"
            "// P3: deduct fare-20 from 136 single-inbound same-txn\n"
            "~ add_gold(-20)\n")],
     27: [("str",

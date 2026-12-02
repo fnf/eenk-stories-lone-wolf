@@ -290,8 +290,9 @@ def main():
                     pmb1="partial MB +1" in t or ("lw_cs = lw_cs + 1" in t and "Mindblast" in t),
                     pre=(lambda m: int(m.group(1)) if m else 0)(re.search(r"lw_end\s*=\s*lw_end\s*-\s*(\d+)", t)),
                     # B7 P5: venom x2/x3 (b7_venom_mult) + air-drain (b7_round_drain). B1-6 safe (no b7_ strings, 0).
-                    venom=(lambda ms: max(int(x) for x in ms) if ms else 0)(re.findall(r"b7_venom_mult\s*=\s*(\d+)", t)),
-                    rdrain=(lambda m: int(m.group(1)) if m else 0)(re.search(r"b7_round_drain\s*=\s*(\d+)", t)))
+                    # B8 P5: same for b8_ (shared-safe b[78]_; worst-case max, Kai-baseline conservative).
+                    venom=(lambda ms: max(int(x) for x in ms) if ms else 0)(re.findall(r"b[78]_venom_mult\s*=\s*(\d+)", t)),
+                    rdrain=(lambda m: int(m.group(1)) if m else 0)(re.search(r"b[78]_round_drain\s*=\s*(\d+)", t)))
         for ln in p.read_text(encoding="utf-8").splitlines():
             m = knot_re.match(ln.strip())
             if m:

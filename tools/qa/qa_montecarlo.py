@@ -4,6 +4,7 @@
 Numbers only: sect IDs + stats. No prose, no enemy names.
 Exit 0 iff all asserts pass (or SKIP when disabled for the book), 1 on fail.
 Superset sim: plain/drain/surprise/capped/carry/ally/javek/kalkoth, R1 bonus,
+B7 venom/rdrain (B1-6 safe, 0 when absent),
 double damage, Shield/Helm/Waist/Bone items, partial MB, residual chains,
 B4 temp/breath/oneround, B5 double/parry/trap/2evade.
 Per-book expects/ALLOW/checks come from bookNN/qa_config.py.
@@ -287,7 +288,10 @@ def main():
                     # P10: Mace suppress (253 b5_mace_bonus) is not spear; exclude to avoid +2 artifact.
                     spear=("suppress_unarmed = 1" in t) and ("lw_cs = lw_cs - 4" not in t) and ("b5_mace_bonus" not in t),
                     pmb1="partial MB +1" in t or ("lw_cs = lw_cs + 1" in t and "Mindblast" in t),
-                    pre=(lambda m: int(m.group(1)) if m else 0)(re.search(r"lw_end\s*=\s*lw_end\s*-\s*(\d+)", t)))
+                    pre=(lambda m: int(m.group(1)) if m else 0)(re.search(r"lw_end\s*=\s*lw_end\s*-\s*(\d+)", t)),
+                    # B7 P5: venom x2/x3 (b7_venom_mult) + air-drain (b7_round_drain). B1-6 safe (no b7_ strings, 0).
+                    venom=(lambda ms: max(int(x) for x in ms) if ms else 0)(re.findall(r"b7_venom_mult\s*=\s*(\d+)", t)),
+                    rdrain=(lambda m: int(m.group(1)) if m else 0)(re.search(r"b7_round_drain\s*=\s*(\d+)", t)))
         for ln in p.read_text(encoding="utf-8").splitlines():
             m = knot_re.match(ln.strip())
             if m:
@@ -302,7 +306,7 @@ def main():
             sects[158] = dict(fights=[dict(ecs=20, eend=28, allow=0, ev0=0, immune=0,
                                            drain=0, free=0, cap=1, carry=0, dot=0, javek=0, single1=1,
                                            temp_delta=0, temp_n=0, breath_var=0, breath_drain=0, oneround=0)],
-                              dbl=None, r1=False, r1b=False, bare=False, spear=False, pmb1=False, pre=0)
+                              dbl=None, r1=False, r1b=False, bare=False, spear=False, pmb1=False, pre=0, venom=0, rdrain=0)
 
     def eff_cs(b, f, s):
         e = b["cs"] + (-4 if s["bare"] else 0)
@@ -350,6 +354,9 @@ def main():
             if f["javek"]:
                 if ll > 0 or ll >= 999:
                     ll = 999 if rng.randint(0, 9) == 9 else 0
+            # B7 P5: venom x2/x3 multiplies lloss (K/0 unaffected). B1-6 safe (venom 0).
+            if s.get("venom", 0) and 0 < ll < 999:
+                ll *= s["venom"]
             if dbl_on and 0 < el < 999:
                 el *= 2
             # B5 double: unconditional x2 (K/0 unaffected).
@@ -369,6 +376,9 @@ def main():
                 lw -= f["drain"]
             if f.get("breath_drain") and lw > 0 and rnd > breath_n:
                 lw -= f["breath_drain"]
+            # B7 P5: air-drain per round (no shield, B1-6 safe).
+            if s.get("rdrain", 0) and lw > 0:
+                lw -= s["rdrain"]
             # B5 trap: RNT fall after damage, dead>trapped>win (Ink P7 order).
             dead = lw <= 0
             if dead:
@@ -391,6 +401,9 @@ def main():
             el, ll = crt[rng.randint(0, 9)][ratio_to_col(eff - f["ecs"])]
             if rnd <= f["free"]:
                 ll = 0
+            # B7 P5: venom (B1-6 safe, 0).
+            if s.get("venom", 0) and 0 < ll < 999:
+                ll *= s["venom"]
             if dbl_on and 0 < el < 999:
                 el *= 2
             foe = 0 if el >= 999 else max(0, foe - el)
@@ -402,6 +415,9 @@ def main():
                 lw -= ll
             if f["drain"] and lw > 0 and not shield:
                 lw -= f["drain"]
+            # B7 P5: air-drain (B1-6 safe, 0).
+            if s.get("rdrain", 0) and lw > 0:
+                lw -= s["rdrain"]
             dead = lw <= 0
             if foe <= 0 and not dead:
                 return "win", rnd, lw, 0

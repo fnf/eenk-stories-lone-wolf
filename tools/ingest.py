@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P0 ingest for Lone Wolf Books 1-7 (structural metadata only) -- shared Wave 2B.
+"""P0 ingest for Lone Wolf Books 1-8 (structural metadata only) -- shared Wave 2B.
 
 Parses sect*.htm files WITHOUT copying prose. Outputs (per book):
   sections.tsv   id, filename, num_links, has_illustration
@@ -17,7 +17,7 @@ configured word-boundary set; Books 1/2 configure an empty set so their
 outputs reproduce the legacy substring-only behaviour byte-identical).
 
 Usage:
-    python tools/ingest.py --book 01|02|03|04|05|06|07   (from Lone Wolf/)
+    python tools/ingest.py --book 01|02|03|04|05|06|07|08   (from Lone Wolf/)
     python tools/ingest.py --all
 """
 import argparse
@@ -30,7 +30,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08")
 
 SECT_RE = re.compile(r"sect(\d+)\.htm$", re.IGNORECASE)
 ILLUST_RE = re.compile(r"^(ill|small)\d+\.png$", re.IGNORECASE)

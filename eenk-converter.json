@@ -151,6 +151,24 @@
           "extractTo": "07 - Castle Death/xhtml"
         }
       ]
+    },
+    {
+      "id": "08",
+      "title": "Book 8: The Jungle of Horrors",
+      "lastUpdateTime": "2026-12-02T12:54:17Z",
+      "outputInk": "book08/build/full/book08_full.ink",
+      "outputName": "lonewolf08",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/08tjoh.epub",
+          "dest": "08 - The Jungle of Horrors/08tjoh.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/08tjoh/08tjoh.zip",
+          "dest": "08 - The Jungle of Horrors/08tjoh.xhtml.zip",
+          "extractTo": "08 - The Jungle of Horrors/xhtml"
+        }
+      ]
     }
   ]
 }

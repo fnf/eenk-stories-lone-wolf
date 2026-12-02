@@ -9,7 +9,7 @@ are welcome to work the same way.
 
 What keeps quality up is not how the code was written but the **QA gates**:
 every book must pass its `book.json` QA list (`qa_full`, `qa_fuzz`, plus
-`qa_p8` for Book 1 / `qa_montecarlo` for Books 2-7) run as
+`qa_p8` for Book 1 / `qa_montecarlo` for Books 2-8) run as
 `python tools/qa/qa_<name>.py --book NN`. A change that fails QA does not
 ship, whoever (or whatever) wrote it. Expect review to focus on gate
 results, `decisions.log` entries, and the standards below.
@@ -52,7 +52,7 @@ minimum config and grow the enrich chain pass by pass:
    `book.json` `pipeline` in order.
 5. `book04/decisions.log` + `book04/README.md` + `book04/build.sh`
    (thin wrapper: `exec "$PY" "$SCRIPT_DIR/../tools/build.py" --book 04 "$@"`).
-6. Register the book: add `"NN"` (`"04"`, `"05"`, `"06"`, `"07"`) to `BOOKS` in 7 files (`tools/build.py` + `tools/draft.py` + `tools/gen_crt.py` + `tools/ingest.py` + `tools/package_media.py` + `tools/qa/_common.py` + `tools/fix_bold_cond.py`) (until
+6. Register the book: add `"NN"` (`"04"`, `"05"`, `"06"`, `"07"`, `"08"`) to `BOOKS` in 7 files (`tools/build.py` + `tools/draft.py` + `tools/gen_crt.py` + `tools/ingest.py` + `tools/package_media.py` + `tools/qa/_common.py` + `tools/fix_bold_cond.py`) (until
    then `build.py --book NN` exits 1 with `ERROR: unknown --book 'NN'` — that is
    the intended guard, proven Nov 27: no silent build of a half-made book).
 7. Runbook per pass: `gen_crt` → `ingest` → `draft --force` → write one

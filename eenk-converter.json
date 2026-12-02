@@ -133,6 +133,24 @@
           "extractTo": "06 - The Kingdoms of Terror/xhtml"
         }
       ]
+    },
+    {
+      "id": "07",
+      "title": "Book 7: Castle Death",
+      "lastUpdateTime": "2026-12-02T08:00:00Z",
+      "outputInk": "book07/build/full/book07_full.ink",
+      "outputName": "lonewolf07",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/07cd.epub",
+          "dest": "07 - Castle Death/07cd.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/07cd/07cd.zip",
+          "dest": "07 - Castle Death/07cd.xhtml.zip",
+          "extractTo": "07 - Castle Death/xhtml"
+        }
+      ]
     }
   ]
 }

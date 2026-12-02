@@ -1,10 +1,10 @@
 # Lone Wolf toolchain (pinned, reproducible)
 
-One-command build per book: `python tools/build.py --book 01|02|03|04|05|06`
-(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`, `book04/build.sh`, `book05/build.sh`, `book06/build.sh`)
+One-command build per book: `python tools/build.py --book 01|02|03|04|05|06|07`
+(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`, `book04/build.sh`, `book05/build.sh`, `book06/build.sh`, `book07/build.sh`)
 (run in Git Bash on Windows, or any POSIX shell). Exact steps come from
 `bookNN/book.json` (`gen_crt` → `ingest` → `draft` → `enrich_p*` →
-`fix_bold_cond` (B1–B6) / `prune_checkpoints` (B1) → `compile` →
+`fix_bold_cond` (B1–B7) / `prune_checkpoints` (B1, obsolete post-autocheckpoint) → `compile` →
 QA). Use `--skip-compile` / `--skip-qa` for partial runs.
 The 128B `.bin` title header is stamped automatically after every
 `inkcpp_cl` compile. Append `--with-media` for the `.media` sidecar,
@@ -39,7 +39,7 @@ custom cover image for this build (implies `--with-media`).
   (`Usage: inkcpp_cl <options> <json file>`, `-o` = output file).
 - `eenky` IDE — https://github.com/t0mg/eenky/releases
   One-click compile: open `build/full/book0X_full.ink` in eenky → produces `.eenk`
-  (= `story.bin` + `story.media` + `.epdfont`, ZIP + 128B eenk header), dithers +
+  (= standard ZIP containing `story.bin` (with 128B eenk header) + `story.media` + `.epdfont`), dithers +
   packs `# IMAGE` PNGs into `.media`, converts `.ttf` → `.epdfont`.
   Includes device simulator (`eenk-sim.exe`) + USB Device Manager.
   CLI alternative (no GUI): `python tools/build.py --book 0X --with-media
@@ -63,10 +63,9 @@ custom cover image for this build (implies `--with-media`).
   https://github.com/fnf/eenk.git (fork with undo + save-prudence).
   Tested with undo-slot FW (Nov 26): universal pre-choice `Undo last choice`
   (ENKU sidecar, single-level, survives reboot) — no per-book undo work needed.
-  B1 P11 checkpoint prune kept as hygiene only (188/350 checkpoints).
-  B2/B3/B4/B5/B6 keep all `# CHECKPOINT`s (B2–B4/B6 350/350, B5 400/400, no prune) and require the
-  undo-slot FW for sane Rewind; on stock FW their Rewind replays
-  linear/death knots. Minimum for B2/B3/B4/B5/B6: fnf eenk with `Undo last choice`.
+  B1–B7 use upstream `@autocheckpoint` (0 manual `# CHECKPOINT`, flags=3; B1 P11 prune obsolete).
+  Undo-slot FW still recommended for sane Rewind; on stock FW Rewind replays
+  linear/death knots. Minimum for B1–B7: fnf eenk with `Undo last choice`.
 - Install: eenky Device Manager USB (recommended, handles `.eenk` directly),
   or manual SD: copy `*.bin` + same-basename `*.media` (+ `.epdfont` if any)
   to `/stories/lonewolf0X/` (FW scans depth≤2). Saves in `/.eenk_saves/`.
@@ -79,9 +78,9 @@ Each book: 20-24 interior `illN.png` (B1-B3/B6 20, B4 21, B5 24; B6 +14 small 23
 skipped v1; B2 `ill12_original` excluded. Sizes (Nov 29 full-rebuild from
 Materials, JSON 475308/628270/722379B): B1 media 715776B/22 bin 408320B
 eenk 562138B; B2 media 669228B/22 bin 531872B eenk 556569B; B3 media
-688533B/22 bin 598384B eenk 529841B; B4 media 710977B/23 bin 572992B eenk 562245B (JSON 689751B P10 f569fb61); B5 media 798911B/26 bin 763968B(stale P6, rebuild pending P10) eenk 606476B(stale P6, rebuild pending P10) (JSON 1026295B P10 5994f903); B6 media 782158B/36 bin pending inkcpp_cl eenk via GUI (JSON 827854B P11 2083fbf7, danger15 keys/16 legs; --check now .bin-free Pillow-free). Needs device scroll QA. Rebuild:
+688533B/22 bin 598384B eenk 529841B; B4 media 710977B/23 bin 572992B eenk 562245B (JSON 689751B P10 f569fb61); B5 media 798911B/26 bin 763968B(stale P6, rebuild pending P10) eenk 606476B(stale P6, rebuild pending P10) (JSON 1026295B P10 5994f903); B6 media 782158B/36 bin pending inkcpp_cl eenk via GUI (JSON 827854B P11 2083fbf7, danger15 keys/16 legs; --check now .bin-free Pillow-free); B7 media 758382B/30 bin 631120B flags3 eenk 551873B SDE-pinned CLI (JSON 774454B P12 md5:2afdce13 x3, 20 ill + small14/8 unique, danger14 keys/16 legs/notice3, fuzz281/RNT21/MC-ALLOW11). Needs device scroll QA. Rebuild:
 `build.sh --with-media` re-copies
-PNGs (large via `tools/draft.py` figure capture, B6 small via `tools/enrich_p6.py`) and packs `.media` via
+PNGs (large via `tools/draft.py` figure capture, B6/B7 small via `bookNN/tools/enrich_p6.py`) and packs `.media` via
 `tools/package_media.py` (eenky GUI no longer required for this step).
 Note: `--with-media` still needs the compiled `.bin` (header stamp); without `inkcpp_cl` (B6 today) use `package_media.py --check` (.bin-free verify) or the eenky GUI one-click `.eenk`.
 `$SOURCE_DATE_EPOCH` pins header/zip timestamps for byte-identical rebuilds (unset SDE causes .bin header timestamp drift, .json stays deterministic).
@@ -107,7 +106,7 @@ Note: `--with-media` still needs the compiled `.bin` (header stamp); without `in
   gate so a re-flattened 266 fails QA before it reaches inkcpp.
 - Checkpoint-rule: eenk keeps ONE unnamed checkpoint. Keep `# CHECKPOINT` only
   where rewind is useful (player `+` choice, `roll_rnt()` retry, `combat()` retry).
-  Enforced by `tools/prune_checkpoints.py` (B1 only; B2/B3/B4/B5/B6 rely on FW undo).
+  Enforced by upstream `@autocheckpoint` (B1–B7, 0 manual; `prune_checkpoints.py` B1-only obsolete).
 
 ## QA
 
@@ -117,7 +116,7 @@ Shared suite `tools/qa/` (stdlib-only, no prose output); per-book data in
 
 - `qa_full.py` — main gate (knots/diverts/orphans/choice/heal/evade/RNT/mech/danger/notice/readability/expects/json/bold/intro/todo).
 - `qa_fuzz.py` — random-walk reachability + RNT coverage (FAILS on softlocks/RNT_UNIT/directed).
-- `qa_montecarlo.py` — combat Monte Carlo (B2/B3/B4/B5/B6; B1 uses `qa_p8.py` instead; FAILS on parse/ALLOW/advantage/timeout/evdead).
+- `qa_montecarlo.py` — combat Monte Carlo (B2/B3/B4/B5/B6/B7; B1 uses `qa_p8.py` instead; FAILS on parse/ALLOW/advantage/timeout/evdead).
 - B1 extras: `qa_p8.py` (P8 regression gate) + diagnostics `qa_bfs_crt.py`,
   `qa_gaps.py`, `qa_detail.py`, `qa_signals.py`, `qa_unvisited.py`
   (invoke with `--book 01`).

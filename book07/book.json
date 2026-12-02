@@ -1,0 +1,299 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "code": "07cd",
+  "cover_epub": "07cd.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "Castledeath.jpg",
+  "id": "07",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "07 - Castle Death",
+  "number": 7,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p5",
+    "enrich_p6",
+    "enrich_p7",
+    "enrich_p9",
+    "enrich_p10",
+    "enrich_p11",
+    "enrich_p12",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 350,
+  "signal_method_note": "substring (Book1/2 parity) except meal/ship/gamble/torch/laumspur/horse/shield/bow = word-boundary; map dropped (nav/footer FP 350/350); poison/dagger/crystal/orb dropped (0-16 hits, generic or B5-only); ship keeps semantic FP (passage = corridor); gold stays substring to catch crowns plural (wb misses plural); bow includes quiver (0 hits, completeness); Kai-10 dropped (0-6 hits, mastered), Magnakai-10 substring; death whole-text FP 350/350 (<title>Castle Death</title> in every file header; maintext 25 real)",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "weaponmastery"
+      ],
+      "name": "dis_weaponmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal control"
+      ],
+      "name": "dis_animal_control",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "curing"
+      ],
+      "name": "dis_curing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "invisibility"
+      ],
+      "name": "dis_invisibility",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "huntmastery"
+      ],
+      "name": "dis_huntmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "pathsmanship"
+      ],
+      "name": "dis_pathsmanship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-surge"
+      ],
+      "name": "dis_psi_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-screen"
+      ],
+      "name": "dis_psi_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "nexus"
+      ],
+      "name": "dis_nexus",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "divination"
+      ],
+      "name": "dis_divination",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "ship",
+        "ships",
+        "passage",
+        "passages",
+        "boat",
+        "boats",
+        "sail",
+        "sails",
+        "sailing",
+        "captain",
+        "captains"
+      ],
+      "name": "ship",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "cartwheel",
+        "cartwheels",
+        "gamble",
+        "gambles",
+        "gambling",
+        "bet",
+        "bets",
+        "betting",
+        "wager",
+        "wagers"
+      ],
+      "name": "gamble",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shop",
+        "buy",
+        "sell",
+        "pay",
+        "price",
+        "cost"
+      ],
+      "name": "shop",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "torch",
+        "torches",
+        "tinderbox",
+        "firesphere",
+        "lantern",
+        "lanterns"
+      ],
+      "name": "torch",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "horse",
+        "horses"
+      ],
+      "name": "horse",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "bow",
+        "bows",
+        "arrow",
+        "arrows",
+        "quiver"
+      ],
+      "name": "bow",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "lorestone"
+      ],
+      "name": "lorestone",
+      "word_boundary": false
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/07cd",
+  "summary_title": "Book 7",
+  "title": "Lone Wolf 7: Castle Death"
+}

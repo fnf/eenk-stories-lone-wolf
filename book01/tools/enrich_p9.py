@@ -4,7 +4,7 @@
 Closes user-reported silent-pickup gap + 3 missed weapon offers:
 - gold/special auto-take migrate to take_gold/take_special tunnels (toolkit prints).
 - 267/319/346 add missing offer_weapon (ingest item=0 signal, no TODO emitted).
-- 307 exchange adds Took print.
+- 307 exchange verifies offer_weapon_exchange UI (P5 explicit, feedback in rules.ink tunnel).
 - toolkit.ink offer_* Take/Swap prints applied via tools/p9_toolkit_patch.py (separate, engine file).
 
 No book sentences embedded. Match patterns use code context only
@@ -114,21 +114,19 @@ def main():
             new = "-> take_gold(20) ->\n// P9: Dagger offer missed (gold-only P4)\n-> offer_weapon(Dagger) ->"
             knot = knot.replace(old, new, 1)
             data[fname] = data[fname][:s] + knot + data[fname][e:]
-    # 307: exchange feedback print inside conditional.
+    # 307: exchange via offer_weapon_exchange (P5 explicit UI, feedback in rules.ink).
+    # Verify-only: fail-loud if P5 conversion missing or old auto block remains.
     fname, s, e = get_knot_span(data, CHUNKS, 307)
     knot = data[fname][s:e]
-    if "Took Warhammer (exchanged)" not in knot:
-        old = "    ~ remove_one_weapon()\n    ~ add_weapon(Warhammer)"
-        if old not in knot:
-            errors.append("sect307 missing exchange block")
-        else:
-            new = "    ~ remove_one_weapon()\n    ~ add_weapon(Warhammer)\n    **Took Warhammer (exchanged). Weapons: {weapons}.**"
-            knot = knot.replace(old, new, 1)
-            # add marker above conditional
-            old2 = "{ LIST_COUNT(weapons) >= 1 and not (weapons ? Warhammer):"
-            if old2 in knot:
-                knot = knot.replace(old2, "// P9: exchange feedback\n" + old2, 1)
-            data[fname] = data[fname][:s] + knot + data[fname][e:]
+    if "-> offer_weapon_exchange(Warhammer) ->" not in knot:
+        errors.append("sect307 missing offer_weapon_exchange (P5 conversion failed)")
+    else:
+        if "{ LIST_COUNT(weapons) >= 1 and not (weapons ? Warhammer):" in knot:
+            errors.append("sect307 old auto-exchange still present (P5 conversion failed)")
+        if "-> offer_meals(1) ->" not in knot:
+            errors.append("sect307 missing offer_meals(1)")
+        if "~ remove_one_weapon()" in knot:
+            errors.append("sect307 old remove_one_weapon still present (P5 conversion failed)")
 
     if errors:
         print("P9 FAIL:")
@@ -136,7 +134,8 @@ def main():
             print(f"  {er}")
         sys.exit(1)
 
-    save_chunks(FULL, data, newline=None)
+    # P9 idempotent: LF to match p2..p6/fix (None wrote CRLF on Win, drift on re-run).
+    save_chunks(FULL, data, newline="\n")
     print(f"P9 OK: gold_migrated={gold_migrated} special_migrated={special_migrated}")
 
 if __name__ == "__main__":

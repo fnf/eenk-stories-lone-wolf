@@ -21,7 +21,7 @@ Full-auto Inkle-like Ink port. Illustrations DONE (20 IMAGE + 480x800 cover, .me
 
 One-command: `./build.sh` (thin wrapper for `python ../tools/build.py --book 03`) or `python ../tools/build.py --book 03 [--skip-qa] [--skip-compile]`. Exact steps from `book.json`:
 
-`../tools/gen_crt.py --book 03` → `../tools/ingest.py --book 03` → `../tools/draft.py --book 03 --force` → `tools/enrich_p2.py` → `tools/enrich_p3.py` → `tools/enrich_p4.py` → `tools/enrich_p5.py` → `tools/enrich_p6.py` → `tools/enrich_p7.py` → `tools/enrich_p8.py` → `tools/enrich_p9.py` → `tools/enrich_p10.py` → `tools/enrich_p11.py` → `tools/enrich_p12.py` → `tools/enrich_p13.py` → `tools/enrich_p14.py` → `../tools/fix_bold_cond.py --book 03` (no `prune_checkpoints` — B3 relies on FW undo, see `../TOOLCHAIN.md`)
+`../tools/gen_crt.py --book 03` → `../tools/ingest.py --book 03` → `../tools/draft.py --book 03 --force` → `tools/enrich_p2.py` → `tools/enrich_p3.py` → `tools/enrich_p4.py` → `tools/enrich_p5.py` → `tools/enrich_p6.py` → `tools/enrich_p7.py` → `tools/enrich_p8.py` → `tools/enrich_p9.py` → `tools/enrich_p10.py` → `tools/enrich_p11.py` → `tools/enrich_p12.py` → `tools/enrich_p13.py` → `tools/enrich_p14.py` → `../tools/fix_bold_cond.py --book 03` (uses `@autocheckpoint` metadata, no manual `# CHECKPOINT` tags — see `../TOOLCHAIN.md`)
 → `build/full/book03_full.ink` → `inklecate -o .json` → `inkcpp_cl -o .bin` → QA (`python ../tools/qa/qa_*.py --book 03`)
 → open `build/full/book03_full.ink` in eenky GUI for one-click `.eenk` (+`.media`) → install via eenky Device Manager USB or copy `.bin`+`.media` to SD `/stories/lonewolf03/` (see `../TOOLCHAIN.md`).
 Re-running the draft wipes enrich output; always re-run enrich passes after.

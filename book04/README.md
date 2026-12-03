@@ -53,7 +53,7 @@ Book prose itself stays normal weight.
 
 ## Firmware
 
-Requires fnf eenk with `Undo last choice` (B4 keeps 350/350 `# CHECKPOINT`s like B2/B3, no prune; stock FW Rewind replays linear/death knots).
+Uses upstream eenk `@autocheckpoint` metadata (v0.2.2+, 0 manual `# CHECKPOINT` tags) so Rewind returns to the previous choice even from linear/death knots.
 
 ## QA gates
 

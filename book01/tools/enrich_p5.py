@@ -117,13 +117,44 @@ PATCHES = {
     199: [("str",
           "// P4: auto +1 meal partial\n~ add_meals_partial(1)",
           "// P4: auto +1 meal partial\n// P5: offer meals UI\n-> offer_meals(1) ->")],
-    # --- Offer conversions: vordak ---
+    # --- Offer conversions: vordak (auto-take, router 123/328 already chose) ---
+    # Normal: auto add + Took print, no second Take/Leave. Fallback to offer_vordak
+    # only on has_backpack==1 failure (full -> Swap/Leave; offer silent on both-held).
+    # No-backpack / both-held print Missed/Already-held, no extra choice.
     76: [("str",
           "// P4: auto Vordak after wound\n~ add_vordak_gem()",
-          "// P4: auto Vordak after wound\n// P5: offer vordak UI\n-> offer_vordak ->")],
+          "// P4: auto Vordak after wound\n"
+          "// P5: auto-take (router already chose) + full-pack fallback\n"
+          "~ temp _p5vg = add_vordak_gem()\n"
+          "{ _p5vg == 1:\n"
+          "    **Took Vordak Gem. Pack: {pack}.**\n"
+          "}\n"
+          "{ _p5vg == 0 and has_backpack == 0:\n"
+          "    **Missed Vordak Gem (no Backpack). Pack: {pack}.**\n"
+          "}\n"
+          "{ _p5vg == 0 and pack ? VordakGem and pack ? VordakGem2:\n"
+          "    **Already hold Vordak Gems. Pack: {pack}.**\n"
+          "}\n"
+          "{ _p5vg == 0 and has_backpack == 1:\n"
+          "    -> offer_vordak ->\n"
+          "}")],
     304: [("str",
           "// P4: auto Vordak after wound\n~ add_vordak_gem()",
-          "// P4: auto Vordak after wound\n// P5: offer vordak UI\n-> offer_vordak ->")],
+          "// P4: auto Vordak after wound\n"
+          "// P5: auto-take (router already chose) + full-pack fallback\n"
+          "~ temp _p5vg = add_vordak_gem()\n"
+          "{ _p5vg == 1:\n"
+          "    **Took Vordak Gem. Pack: {pack}.**\n"
+          "}\n"
+          "{ _p5vg == 0 and has_backpack == 0:\n"
+          "    **Missed Vordak Gem (no Backpack). Pack: {pack}.**\n"
+          "}\n"
+          "{ _p5vg == 0 and pack ? VordakGem and pack ? VordakGem2:\n"
+          "    **Already hold Vordak Gems. Pack: {pack}.**\n"
+          "}\n"
+          "{ _p5vg == 0 and has_backpack == 1:\n"
+          "    -> offer_vordak ->\n"
+          "}")],
     # --- Offer conversions: laumspur pickup ---
     113: [("str",
           "// P4: laumspur 2 doses 1-slot\n~ temp _p4h = add_pack(Herbs)\n{ _p4h == 1:\n    ~ laumspur = 2\n}",
@@ -177,11 +208,18 @@ PATCHES = {
           "    -> offer_weapon(Spear) ->\n"
           "- else:\n"
           "    -> offer_weapon(Dagger) ->\n}")],
-    # --- Combined: meals + exchange (307, exchange stays auto) ---
+    # --- Combined: meals + exchange (307, explicit exchange UI) ---
     307: [("str",
-          "// P4: +1 meal + exchange-only Warhammer\n~ add_meals_partial(1)",
           "// P4: +1 meal + exchange-only Warhammer\n"
-          "// P5: offer meals UI, exchange stays auto\n-> offer_meals(1) ->")],
+          "~ add_meals_partial(1)\n"
+          "{ LIST_COUNT(weapons) >= 1 and not (weapons ? Warhammer):\n"
+          "    ~ remove_one_weapon()\n"
+          "    ~ add_weapon(Warhammer)\n"
+          "}",
+          "// P4: +1 meal + exchange-only Warhammer\n"
+          "// P5: offer meals + exchange UI\n"
+          "-> offer_meals(1) ->\n"
+          "-> offer_weapon_exchange(Warhammer) ->")],
     # --- Combined: triple pickup (347) ---
     347: [("str",
           "// P4: auto Sword+Tinderbox+Torch\n~ add_weapon(Sword)\n~ add_pack(Tinderbox)\n~ add_pack(Torch)",

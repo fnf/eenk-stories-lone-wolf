@@ -1649,128 +1649,223 @@ VAR v10_black = 0
     ->->
 }
 ~ temp got_swap = 0 // P12: swap-count temp (knot scope, assigned per branch)
-+ { pack_used() < 8 } [Take {n} Meals] **Take {n} Meals** ->
-    ~ temp got_meals = add_meals_partial(n)
-    {""}**Took {got_meals}/{n} Meals.**
+// Meal grammar: singular Take 1 Meal / Took 1/1 Meal (Issue #3 follow-up).
++ { pack_used() < 8 and n == 1 } [Take 1 Meal] **Take 1 Meal** ->
+    ~ temp got_meals1 = add_meals_partial(n)
+    {""}**Took {got_meals1}/{n} Meal.**
+    ->->
++ { pack_used() < 8 and n != 1 } [Take {n} Meals] **Take {n} Meals** ->
+    ~ temp got_mealsN = add_meals_partial(n)
+    {""}**Took {got_mealsN}/{n} Meals.**
     ->->
 + { pack_used() >= 8 and pack ? Rope } [Swap Rope] **Swap Rope** ->
     ~ pack -= Rope
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Potion } [Swap Potion] **Swap Potion** ->
     ~ pack -= Potion
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Key } [Swap Key] **Swap Key** ->
     ~ pack -= Key
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Flask } [Swap Flask] **Swap Flask** ->
     ~ pack -= Flask
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
     ~ pack -= Scroll
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Gem } [Swap Gem] **Swap Gem** ->
     ~ pack -= Gem
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
     ~ pack -= Amulet
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
     ~ pack -= Herbs
     ~ laumspur = 0
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
     ~ pack -= Tinderbox
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
     ~ pack -= Ticket
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
     ~ pack -= CrystalStar
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
     ~ pack -= Firesphere
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Torch } [Swap Torch] **Swap Torch** ->
     ~ pack -= Torch
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
     ~ pack -= HealingPotion
     ~ healing_potion = 0
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
     ~ pack -= LaumspurPotion
     ~ laumspur_potion = 0
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 // Book03 P12: Red swap (meals parity, full pack with Red couldn't swap)
 + { pack_used() >= 8 and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
     ~ pack -= RedLaumspur
     ~ red_laumspur = 0
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
     ~ pack -= OrangePotion
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 // Book03 P5: new-item swaps (Furs2/Tent3/Alether/Graveweed/Gallowbrush)
 + { pack_used() >= 8 and pack ? Furs } [Swap Furs] **Swap Furs** ->
     ~ pack -= Furs
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? Tent } [Swap Tent] **Swap Tent** ->
     ~ pack -= Tent
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
     ~ pack -= AletherPotion
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
     ~ pack -= GraveweedPotion
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 + { pack_used() >= 8 and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
     ~ pack -= GallowbrushPotion
     ~ got_swap = add_meals_partial(n)
-    {""}**Took {got_swap}/{n} Meals (swapped).**
+    { n == 1:
+        {""}**Took {got_swap}/{n} Meal (swapped).**
+    - else:
+        {""}**Took {got_swap}/{n} Meals (swapped).**
+    }
     ->->
 // P8: quest items (GoldenKey/SilverKey/VordakGem*) excluded from meal swaps (no soft-lock).
-+ [Leave Meal] **Leave Meal** ->
++ { n == 1 } [Leave Meal] **Leave Meal** ->
+    ->->
++ { n != 1 } [Leave Meals] **Leave Meals** ->
     ->->
 
 === offer_buy_weapon(w, price) ===
@@ -1877,7 +1972,11 @@ VAR v10_black = 0
 }
 ~ temp _tm_got = add_meals_partial(n)
 { _tm_got > 0:
-    {""}**Took {_tm_got} Meals. Meals: {meals}.**
+    { _tm_got == 1:
+        {""}**Took {_tm_got} Meal. Meals: {meals}.**
+    - else:
+        {""}**Took {_tm_got} Meals. Meals: {meals}.**
+    }
 }
 { _tm_got == 0:
     {""}**No room for Meals. Pack full or no Backpack.**

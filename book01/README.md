@@ -9,7 +9,7 @@ Full-auto Inkle-like Ink port. Illustrations DONE (20 IMAGE + 480x800 cover, .me
 ## Outputs
 
 - `../engine/crt.ink` + `../engine/toolkit.ink` — shared engine (RNG/CRT/combat/inventory/disciplines/meals/healing/death). No book text.
-- `rules.ink` — committable per-book extensions (creation wizard, combat pair, pack fns). No book text.
+- `rules.ink` — committable per-book extensions (creation wizard, combat pair, pack fns, exchange offer). No book text.
 - `book.json` — committable build config (pipeline + INCLUDEs + signals, data only). INCLUDEs, in order: `../../../engine/crt.ink`, `../../../engine/toolkit.ink`, `../../rules.ink`.
 - `book01.ink` — LOCAL-ONLY (contains transcribed prose, gitignored). One knot per section. (Pilot leftover; B2/B3 have no such file — all prose drafts are local-only.)
 - `decisions.log` — committable rulings (section + interpretation, no prose quotes).

@@ -376,3 +376,59 @@
 {""}**Disciplines: {disciplines}. CS {lw_cs}, END {lw_end}/{lw_end_max}, Gold {gold}.**
 ->->
 
+// ---------- Exchange-only weapon offer (B1 sect307) ----------
+// Explicit per-held-weapon Exchange + Leave. Guards: dead/already-have/0-weapons skip silent (no state change).
+// Max visible 3 (2 held + Leave); static 9 (8 Exchange + Leave) safe button-only.
+=== offer_weapon_exchange(w) ===
+{ lw_dead == 1:
+    ->->
+}
+{ weapons ? w:
+    ->->
+}
+{ LIST_COUNT(weapons) == 0:
+    ->->
+}
++ { weapons ? Axe } [Exchange Axe] **Exchange Axe** ->
+    ~ drop_weapon(Axe)
+    ~ add_weapon(w)
+    {""}**Swapped Axe for {w}. Weapons: {weapons}.**
+    ->->
++ { weapons ? Sword } [Exchange Sword] **Exchange Sword** ->
+    ~ drop_weapon(Sword)
+    ~ add_weapon(w)
+    {""}**Swapped Sword for {w}. Weapons: {weapons}.**
+    ->->
++ { weapons ? Dagger } [Exchange Dagger] **Exchange Dagger** ->
+    ~ drop_weapon(Dagger)
+    ~ add_weapon(w)
+    {""}**Swapped Dagger for {w}. Weapons: {weapons}.**
+    ->->
++ { weapons ? Mace } [Exchange Mace] **Exchange Mace** ->
+    ~ drop_weapon(Mace)
+    ~ add_weapon(w)
+    {""}**Swapped Mace for {w}. Weapons: {weapons}.**
+    ->->
++ { weapons ? Quarterstaff } [Exchange Quarterstaff] **Exchange Quarterstaff** ->
+    ~ drop_weapon(Quarterstaff)
+    ~ add_weapon(w)
+    {""}**Swapped Quarterstaff for {w}. Weapons: {weapons}.**
+    ->->
++ { weapons ? Spear } [Exchange Spear] **Exchange Spear** ->
+    ~ drop_weapon(Spear)
+    ~ add_weapon(w)
+    {""}**Swapped Spear for {w}. Weapons: {weapons}.**
+    ->->
++ { weapons ? Broadsword } [Exchange Broadsword] **Exchange Broadsword** ->
+    ~ drop_weapon(Broadsword)
+    ~ add_weapon(w)
+    {""}**Swapped Broadsword for {w}. Weapons: {weapons}.**
+    ->->
++ { weapons ? BoneSword } [Exchange BoneSword] **Exchange BoneSword** ->
+    ~ drop_weapon(BoneSword)
+    ~ add_weapon(w)
+    {""}**Swapped BoneSword for {w}. Weapons: {weapons}.**
+    ->->
++ [Leave Weapon] **Leave Weapon** ->
+    ->->
+

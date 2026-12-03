@@ -22,16 +22,15 @@ Full-auto Inkle-like Ink port. Illustrations DONE (20 IMAGE + 480x800 cover, .me
 
 One-command: `./build.sh` (thin wrapper for `python ../tools/build.py --book 01`) or `python ../tools/build.py --book 01 [--skip-qa] [--skip-compile]`. Exact steps from `book.json`:
 
-`../tools/gen_crt.py --book 01` → `../tools/ingest.py --book 01` → `../tools/draft.py --book 01 --force` → `tools/enrich_p2.py` → `tools/enrich_p3.py` → `tools/enrich_p4.py` → `tools/enrich_p5.py` → `tools/enrich_p6.py` → `tools/enrich_p9.py` → `../tools/fix_bold_cond.py --book 01` → `../tools/prune_checkpoints.py --book 01`
+`../tools/gen_crt.py --book 01` → `../tools/ingest.py --book 01` → `../tools/draft.py --book 01 --force` → `tools/enrich_p2.py` → `tools/enrich_p3.py` → `tools/enrich_p4.py` → `tools/enrich_p5.py` → `tools/enrich_p6.py` → `tools/enrich_p9.py` → `../tools/fix_bold_cond.py --book 01`
 → `build/full/book01_full.ink` → `inklecate -o .json` → `inkcpp_cl -o .bin` → QA (`python ../tools/qa/qa_*.py --book 01`)
 → open `build/full/book01_full.ink` in eenky GUI for one-click `.eenk` (+`.media`) → install via eenky Device Manager USB or copy `.bin`+`.media` to SD `/stories/lonewolf01/` (see `../TOOLCHAIN.md`).
-Re-running the draft wipes enrich output; always re-run enrich passes + fix_bold_cond + prune_checkpoints after.
+Re-running the draft wipes enrich output; always re-run enrich passes + fix_bold_cond after.
 
-Checkpoints (P11): kept only where rewind is useful (player `+` choice,
-`roll_rnt` retry, or `combat` retry). Linear bridges, offer-only detours,
-and instant-death terminals have no checkpoint, so Rewind goes to the
-previous choice instead of replaying the current dead-end.
-(Kept as hygiene only — FW `Undo last choice` covers rewind; see `../TOOLCHAIN.md`.)
+Checkpoints: enabled via `@autocheckpoint` in the top metadata header (eenk
+v0.2.2+ automatically saves a checkpoint before every player choice; manual
+per-section `# CHECKPOINT` tags are omitted so dead-end sections never
+overwrite it).
 
 ## Choice style (P3 rule)
 

@@ -59,13 +59,13 @@ custom cover image for this build (implies `--with-media`).
 
 ## Firmware + device
 
-- eenk FW: https://github.com/t0mg/eenk.git (upstream) /
+- eenk FW: https://github.com/t0mg/eenk.git (upstream, v0.2.2+ supports
+  `@autocheckpoint` metadata flag bit 1 = automatic pre-choice checkpoints) /
   https://github.com/fnf/eenk.git (fork with undo + save-prudence).
-  Tested with undo-slot FW (Nov 26): universal pre-choice `Undo last choice`
-  (ENKU sidecar, single-level, survives reboot) — no per-book undo work needed.
-  B1–B8 use upstream `@autocheckpoint` (0 manual `# CHECKPOINT`, flags=3; B1 P11 prune obsolete).
-  Undo-slot FW still recommended for sane Rewind; on stock FW Rewind replays
-  linear/death knots. Minimum for B1–B8: fnf eenk with `Undo last choice`.
+  B1–B8 use upstream `@autocheckpoint` (0 manual `# CHECKPOINT`, flags=3;
+  B1 P11 prune obsolete), so Rewind in upstream eenk v0.2.2+ returns to the
+  previous player choice — including from linear/death knots — without
+  overwriting the checkpoint slot on dead-ends.
 - Install: eenky Device Manager USB (recommended, handles `.eenk` directly),
   or manual SD: copy `*.bin` + same-basename `*.media` (+ `.epdfont` if any)
   to `/stories/lonewolf0X/` (FW scans depth≤2). Saves in `/.eenk_saves/`.

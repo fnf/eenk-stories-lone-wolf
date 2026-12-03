@@ -113,6 +113,7 @@ def main():
     intro_ok = ("=== book_intro ===" in main_txt and "-> book_intro" in main_txt
                 and "-> new_character ->" in main_txt and "-> sect1" in main_txt
                 and "Begin your journey." in main_txt
+                and "@autocheckpoint" in main_txt
                 and "# CHECKPOINT" not in main_txt)
     print(f"INTRO book_intro in {main_p.name} (want True): {intro_ok}")
     print(f"GATE intro {fail_tag('intro', not intro_ok)}")
@@ -252,7 +253,7 @@ def main():
     print(f"GATE notice {fail_tag('notice', bool(bad_notice))}")
 
 
-    missing_cp = [s for s in knots if not any(CHECKPOINT_RE.search(l) for l in knots[s])]
+    forced_cp = [s for s in knots if any(CHECKPOINT_RE.search(l) for l in knots[s])]
     missing_heal = []
     heal0 = []
     heal1 = []
@@ -266,7 +267,7 @@ def main():
                 heal0.append(s)
             if "1" in m:
                 heal1.append(s)
-    print(f"CHECKPOINT missing={missing_cp} (info only)")
+    print(f"CHECKPOINT forced count={len(forced_cp)} list={forced_cp} (expect 0 with @autocheckpoint)")
     print(f"HEALING missing={missing_heal} (info only)")
     print(f"HEALING heal0 count={len(heal0)} heal1 count={len(heal1)}")
     overlap_skip = set(cfg.get("healing_overlap_skip", []))

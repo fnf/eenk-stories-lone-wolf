@@ -1,4 +1,4 @@
-# book05/tools — enrich passes (P10 DONE, review5)
+# book05/tools — enrich passes (P11 DONE, Issue #3 RNT loud)
 
 - `enrich_p1.py` — combat/RNT mechanics (39/39/34).
 - `enrich_p2.py` — gates+inventory (125 TODOs → 0, puzzles 58/331, confiscate/sword/bleed wiring).
@@ -9,6 +9,7 @@
 - `enrich_p8.py` — review3: deducts (22/278/354/371) + gates (122) + pickups/shop (182/388) + bare-hands 91 + bleed-cure/kourshah/jakan + labels.
 - `enrich_p9.py` — review4: 156/161 + 63/14/310/333/19 + prints/labels/meal + 162 info.
 - `enrich_p10.py` — review5: 270/253/56/162/353 + loud/gates/labels + 200/160/69 + 127/win_branch/325/166.
+- `enrich_p11.py` — Issue #3 follow-up: RNT loud 23/127/372 (pre-1/branch -1, 0 diverts).
 
 No p4 by design (rules-only: creation wizards + vet carryover in `rules.ink`).
 P6 also touches `rules.ink` (`// P6:` markers: erase/restore/armed/Laumspur/331/guards).

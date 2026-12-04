@@ -1,4 +1,4 @@
-# book07/tools — enrich passes (P12 DONE, review6)
+# book07/tools — enrich passes (P13 DONE, Issue #3 RNT loud)
 
 - `enrich_p1.py` — combat/RNT mechanics (39/40, Adgana/venom/temp/win_branch; 62 sids).
 - `enrich_p2.py` — gates+bulk (TODO 90→0, Magnakai/item/light/Bow gates, loot/loss, Lorestone/strip, puzzles 100/306→34; 99 sids).
@@ -10,6 +10,7 @@
 - `enrich_p10.py` — review4: 27 auto + 178/221 fallback+gather + 250/200/309/315 danger + 5 loud/270 label/314+196+124+180 comments (13 sids).
 - `enrich_p11.py` — review5: 214 Nexus-waive/43 convert-only + 161/236 rack offers + 2/46 danger both-arches + 314/196/232 comments (9 sids).
 - `enrich_p12.py` — review6: 222 -3/131+32 WM-loss + 265/107/287 danger + 66 fatal/257 notice + 252 label + 5/27/43/79 comments (13 sids).
+- `enrich_p13.py` — Issue #3 RNT loud: 241 0-damage + Adgana 13-site verify (1 sid + rules verify).
 
 No p4 by design (rules-only: creation wizards + WM 9-pick + kit/carryover in `rules.ink`).
 P6 also touches `rules.ink` (`// P6:` markers: Helmet/Waistcoat END-value prints).
@@ -18,6 +19,7 @@ P9 also touches `rules.ink` (`// P9:` markers: restore quiver cap6).
 P10 touches sections only (no rules change).
 P11 touches sections + rules comment (B6 P10 marker clarify, no logic change).
 P12 touches sections + rules logic (`// P12:` markers: b7_remove_one_weapon WM-aware loss).
+P13 touches sections (241 0-damage) + rules logic (`// P13:` markers: Adgana addicted/save VARs + function flags + 13 call-site prints).
 END-revert: none Section-side (survey: no give/loss of END gear; 122/264/335 keep worn Specials).
 VAR-pack swaps stay leave-only (B6 precedent).
 

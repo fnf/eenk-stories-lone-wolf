@@ -378,10 +378,11 @@ PATCHES[212] = [("str",
           '-> sect39',
           '// P2: horse payment (Silver-Bow vs 20GC vs 2 Specials deferred passthrough)\n' + PICKER_212.rstrip("\n"))]
 
+# Silent-boring RNT (Dec 4): 340 boring silent (no You-pick, roll + diverts only; Jakan break loud kept).
 # Fix 340 quoting: P2 emits bare **You pick (guarded later by fix_bold_cond; P11 dead-duplicate removed)
 # Our PATCHES[340] old mistakenly wrapped in double quotes; correct below.
 PATCHES[340] = [("str",
-          '// P1: 3-dice sum Bow+3 <=7->103 else->26 (P8: ranges restored)\n'
+          '// P1: 3-dice sum Bow+3 <=7->103 else->26 (boring silent)\n'
           '~ b6_use_arrow()\n'
           '~ b6_use_arrow()\n'
           '~ b6_use_arrow()\n'
@@ -390,13 +391,13 @@ PATCHES[340] = [("str",
           '~ temp roll3 = roll_rnt()\n'
           '~ temp roll = roll1 + roll2 + roll3\n'
           '~ roll = roll + b6_bow_bonus()\n'
-          '**You pick {roll1}+{roll2}+{roll3}={roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 7:\n'
           '    -> sect103\n'
           '- else:\n'
           '    -> sect26\n'
           '}',
-          '// P1: 3-dice sum Bow+3 <=7->103 else->26 (P8: ranges restored)\n'
+          '// P1: 3-dice sum Bow+3 <=7->103 else->26 (boring silent)\n'
           '// P3: Jakan break-0 (any 0 breaks borrowed Jakan, fail to 103)\n'
           '~ b6_use_arrow()\n'
           '~ b6_use_arrow()\n'
@@ -406,7 +407,7 @@ PATCHES[340] = [("str",
           '~ temp roll3 = roll_rnt()\n'
           '~ temp roll = roll1 + roll2 + roll3\n'
           '~ roll = roll + b6_bow_bonus()\n'
-          '**You pick {roll1}+{roll2}+{roll3}={roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{ b6_has_jakan == 1 and b6_jakan_broken == 0 and (roll1 == 0 or roll2 == 0 or roll3 == 0):\n'
           '    ~ b6_has_jakan = 0\n'
           '    ~ b6_jakan_broken = 1\n'

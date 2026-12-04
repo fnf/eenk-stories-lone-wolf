@@ -193,14 +193,14 @@ PATCHES = {
           "-> offer_weapon(Dagger) ->\n"
           "-> offer_weapon(Sword) ->")],
     117: [("str",
-          "// P1: Torch+Tinderbox OR Firesphere->22 else RNT+3 SS/Track <=6->99 else->256\n"
+          "// P1: Torch+Tinderbox OR Firesphere->22 else RNT+3 SS/Track <=6->99 else->256 (boring silent)\n"
           "{ pack ? Torch and pack ? Tinderbox:\n"
           "    -> sect22\n"
           "}\n"
           "{ special ? Firesphere:\n"
           "    -> sect22\n"
           "}",
-          "// P1: Torch+Tinderbox OR Firesphere->22 else RNT+3 SS/Track <=6->99 else->256\n"
+          "// P1: Torch+Tinderbox OR Firesphere->22 else RNT+3 SS/Track <=6->99 else->256 (boring silent)\n"
           "// P2: count-aware has_torch_tinder_or_fire (mirror-safe)\n"
           "{ has_torch_tinder_or_fire() == 1:\n"
           "    -> sect22\n"

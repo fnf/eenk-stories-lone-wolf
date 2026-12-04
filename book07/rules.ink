@@ -45,6 +45,8 @@ VAR b7_adgana_doses = 0
 VAR b7_adgana_active = 0
 VAR b7_mace_bonus = 0 // P7: Jewelled Mace whole-combat +5 (27, B5-253 footnote)
 VAR b7_adgana_used = 0
+VAR b7_adgana_addicted = 0 // P13: loud flag (Issue #3 follow-up, presentation-only)
+VAR b7_adgana_save = -1 // P13: last addiction roll (presentation-only)
 VAR b7_has_blanket = 0
 VAR b7_has_robe = 0
 VAR b7_has_towel = 0
@@ -223,12 +225,17 @@ VAR b7_has_towel = 0
 
 === function b7_adgana_check() ===
 { b7_adgana_active == 0:
+    ~ b7_adgana_addicted = 0 // P13: clear stale loud flag
+    ~ b7_adgana_save = -1 // P13: clear stale roll
     ~ return 0
 }
 ~ b7_adgana_active = 0
 ~ b7_adgana_used = b7_adgana_used + 1
 ~ temp save = roll_rnt()
+~ b7_adgana_save = save // P13: expose roll for loud feedback
+~ b7_adgana_addicted = 0 // P13: reset loud flag
 { save <= 1:
+    ~ b7_adgana_addicted = 1 // P13: flag for loud feedback
     ~ lw_end_max = lw_end_max - 4
     { lw_end_max < 1:
         ~ lw_end_max = 1
@@ -438,6 +445,10 @@ VAR b7_has_towel = 0
 { foe_end <= 0 and lw_dead == 0:
     {""}**Victory over {name}! (END left: {lw_end})**
     ~ b7_adgana_check()
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ clear_potion()
     ~ clear_alether()
     ~ suppress_unarmed = 0
@@ -494,6 +505,10 @@ VAR b7_has_towel = 0
     ~ b7_venom_mult = 0
     ~ b7_double_enemy = 0
     ~ b7_adgana_check() // P7: addiction on evaded (129 resolved-combat)
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ combat_result = "evaded"
     ->->
 + [Press on] **Press on** -> loop
@@ -632,6 +647,10 @@ VAR b7_has_towel = 0
 { foe_end <= 0 and lw_dead == 0:
     {""}**Victory over {name}! (END left: {lw_end})**
     ~ b7_adgana_check()
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ clear_potion()
     ~ clear_alether()
     ~ suppress_unarmed = 0
@@ -686,6 +705,10 @@ VAR b7_has_towel = 0
     ~ b7_venom_mult = 0
     ~ b7_double_enemy = 0
     ~ b7_adgana_check() // P7: addiction on timeout (129 resolved-combat)
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ combat_result = "timeout"
     ->->
 }
@@ -707,6 +730,10 @@ VAR b7_has_towel = 0
     ~ b7_venom_mult = 0
     ~ b7_double_enemy = 0
     ~ b7_adgana_check() // P7: addiction on evaded (129 resolved-combat)
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ combat_result = "evaded"
     ->->
 + [Press on] **Press on** ->
@@ -864,6 +891,10 @@ VAR b7_has_towel = 0
 { foe_end <= 0 and lw_dead == 0:
     {""}**Victory over {name}! (END left: {lw_end})**
     ~ b7_adgana_check()
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ clear_potion()
     ~ clear_alether()
     ~ suppress_unarmed = 0
@@ -920,6 +951,10 @@ VAR b7_has_towel = 0
     ~ b7_venom_mult = 0
     ~ b7_double_enemy = 0
     ~ b7_adgana_check() // P7: addiction on evaded (129 resolved-combat)
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ combat_result = "evaded"
     ->->
 + [Press on] **Press on** -> loop
@@ -1067,6 +1102,10 @@ VAR b7_has_towel = 0
 { foe_end <= 0 and lw_dead == 0:
     {""}**Victory over {name}! (END left: {lw_end})**
     ~ b7_adgana_check()
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ clear_potion()
     ~ clear_alether()
     ~ suppress_unarmed = 0
@@ -1123,6 +1162,10 @@ VAR b7_has_towel = 0
     ~ b7_venom_mult = 0
     ~ b7_double_enemy = 0
     ~ b7_adgana_check() // P7: addiction on evaded (129 resolved-combat)
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ combat_result = "evaded"
     ->->
 + [Press on] **Press on** -> loop
@@ -1272,12 +1315,20 @@ VAR oneround_lloss = 0
     ~ b7_venom_mult = 0
     ~ b7_double_enemy = 0
     ~ b7_adgana_check() // P7: addiction on trapped (129 resolved-combat)
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ combat_result = "trapped"
     ->->
 }
 { foe_end <= 0 and lw_dead == 0:
     {""}**Victory over {name}! (END left: {lw_end})**
     ~ b7_adgana_check()
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ clear_potion()
     ~ clear_alether()
     ~ suppress_unarmed = 0
@@ -1334,6 +1385,10 @@ VAR oneround_lloss = 0
     ~ b7_venom_mult = 0
     ~ b7_double_enemy = 0
     ~ b7_adgana_check() // P7: addiction on evaded (129 resolved-combat)
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ combat_result = "evaded"
     ->->
 + [Press on] **Press on** -> loop
@@ -1463,6 +1518,10 @@ VAR oneround_lloss = 0
 { foe_end <= 0 and lw_dead == 0:
     {""}**Victory over {name}! (END left: {lw_end})**
     ~ b7_adgana_check()
+    // P13: loud addiction feedback (Issue #3 follow-up, presentation-only)
+    { b7_adgana_addicted == 1:
+        {""}**Adgana addiction (roll {b7_adgana_save}): -4 END. (END: {lw_end})**
+    }
     ~ b7_win_rounds = round
     ~ clear_potion()
     ~ clear_alether()
@@ -2448,6 +2507,8 @@ VAR b7_stripped = 0
 ~ b7_adgana_doses = 0
 ~ b7_adgana_active = 0
 ~ b7_adgana_used = 0
+~ b7_adgana_addicted = 0 // P13: reset loud flag
+~ b7_adgana_save = -1 // P13: reset roll
 ~ b7_has_blanket = 0
 ~ b7_has_robe = 0
 ~ b7_has_towel = 0
@@ -3049,6 +3110,8 @@ VAR b7_stripped = 0
 ~ b7_adgana_doses = 0
 ~ b7_adgana_active = 0
 ~ b7_adgana_used = 0
+~ b7_adgana_addicted = 0 // P13: reset loud flag
+~ b7_adgana_save = -1 // P13: reset roll
 ~ b7_has_blanket = 0
 ~ b7_has_robe = 0
 ~ b7_has_towel = 0

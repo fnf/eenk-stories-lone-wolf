@@ -13,6 +13,7 @@ P9 (Dec 02): review3 (Div 135/187 + Path 239 gates + 241 floor/131 Bow/15 cap6 +
 P10 (Dec 02): review4 (27 auto/178+221 fallback+gather H3 + 250/200/309/315 danger + 5 loud/270 label/314+196+124+180 comments; expects 39/40/21, danger9/notice2, MC ALLOW11; fuzz 281/350 RNT21/21).
 P11 (Dec 02): review5 (214 Nexus-waive/43 convert-only + 161/236 rack offers + 2/46 danger both-arches + 314/196/232 comments; expects 39/40/21, danger11 keys/13 legs/notice2, MC ALLOW11).
 P12 (Dec 02): review6 (222 -3/131+32 WM-loss + 265/107/287 danger + 66 fatal/257 notice + 252 label + 5/27/43/79 comments; expects 39/40/21, danger14 keys/16 legs/notice3, MC ALLOW11).
+P13 (Dec 04): Issue #3 follow-up RNT loud (241 0-damage + 129 Adgana 13-site prints; expects unchanged 39/40/21, danger14/notice3, MC ALLOW11; fuzz 281/350 RNT21/21).
 """
 
 QA = {

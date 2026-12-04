@@ -271,10 +271,45 @@ def main():
     if res is None:
         return 1
     patched, skipped = res
+    # Phase B: 158 loud pre-cost feedback (Issue #3 follow-up, presentation-only).
+    # Draft leaves P2 pre-cost -6 silent; insert generic bold after state change.
+    # Idempotent: skip if loud line present (bare or guarded form).
+    # Bare ** intentional; fix_bold_cond guards before compile.
+    loud158_done = []
+    for fname in CHUNKS:
+        p = FULL / fname
+        text = read_text(p)
+        if "=== sect158 ===" not in text:
+            continue
+        head, spans = split_knots(text)
+        knots = {sid: text[s:e] for sid, s, e in spans}
+        if 158 not in knots:
+            continue
+        knot = knots[158]
+        # Match generic template only, not body prose (which says ENDURANCE).
+        if "You lose 6 END. (END:" in knot:
+            pass
+        else:
+            anchor = "~ lw_end = lw_end - 6\n"
+            if knot.count(anchor) != 1:
+                errors.append("sect158 loud pre-cost anchor found Nx (want 1x)")
+            else:
+                loud = anchor + "// P2: loud pre-cost -6 feedback\n**You lose 6 END. (END: {lw_end})**\n"
+                knot = knot.replace(anchor, loud, 1)
+                knots[158] = knot
+                out = [head]
+                for sid, s, e in spans:
+                    out.append(knots[sid])
+                write_text(p, "".join(out))
+                loud158_done.append(158)
+                if 158 not in patched and 158 not in skipped:
+                    patched.append(158)
+        break
     # Sections not found in any chunk?
     seen = set(patched) | set(skipped)
     missing = report_missing(PATCHES, seen, errors)
     print(f"p2: patched={sorted(patched)} skipped={sorted(skipped)}")
+    print(f"p2: loud158={sorted(loud158_done)}")
     # TODO recount (mechanics categories only)
     counts = todo_counts(FULL, CHUNKS)
     print(f"p2: TODO remaining: {dict(sorted(counts.items()))} total={sum(counts.values())}")

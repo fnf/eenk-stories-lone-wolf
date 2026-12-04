@@ -740,7 +740,7 @@ def rnt_modifier(bodies):
     return (0, None, False)
 
 
-def emit_rnt_roll(L, mod_amt, mod_disc, indent=""):
+def emit_rnt_roll(L, mod_amt, mod_disc, indent="", silent=False):
     if mod_amt == 0:
         L.append(f"{indent}~ temp roll = roll_rnt()")
     elif mod_disc is None:
@@ -750,10 +750,14 @@ def emit_rnt_roll(L, mod_amt, mod_disc, indent=""):
         L.append(f"{indent}{{ has_disc({mod_disc}):")
         L.append(f"{indent}    ~ roll = roll + {mod_amt}")
         L.append(f"{indent}}}")
-    # NOTE: bare ** here is intentional (enrich anchors match bare draft).
-    # tools/fix_bold_cond.py (required pipeline step) guards ALL ** before compile.
-    # See phantom-choice bug: bare ** at line start => Ink * flg-18 choice.
-    L.append(f"{indent}**You pick {{roll}}.**")
+    if silent:
+        # Silent-boring RNT: no roll text, divert only (presentation-only).
+        L.append(f"{indent}// silent RNT (boring turn-to, no stakes text)")
+    else:
+        # NOTE: bare ** here is intentional (enrich anchors match bare draft).
+        # tools/fix_bold_cond.py (required pipeline step) guards ALL ** before compile.
+        # See phantom-choice bug: bare ** at line start => Ink * flg-18 choice.
+        L.append(f"{indent}**You pick {{roll}}.**")
 
 
 def emit_rnt_branches(L, diverts, items, indent=""):
@@ -766,6 +770,9 @@ def emit_rnt_branches(L, diverts, items, indent=""):
     def _lose(i, ind):
         if loses[i] is not None:
             L.append(f"{ind}~ lw_end = lw_end - {loses[i]}")
+            # Issue #3 follow-up: loud RNT END-loss feedback (presentation-only,
+            # bare ** intentional — fix_bold_cond guards before compile).
+            L.append(f"{ind}**You lose {loses[i]} END. (END: {{lw_end}})**")
             L.append(f"{ind}~ check_death()")
             L.append(f"{ind}{{lw_dead:")
             L.append(f"{ind}    -> game_over")
@@ -1064,6 +1071,85 @@ def rnt_prose(pre, post):
     return out
 
 
+# Silent-boring RNT design rule (Dec 4): boring = pure range + turn-to,
+# no outcome text, no END loss, no post text. Conservative: anything
+# ambiguous returns interesting (False) to avoid hiding stakes.
+def is_boring_rnt_choice(pre, post):
+    # Interesting if END loss in branch.
+    if LOSE_N_RE.search(pre) or LOSE_N_RE.search(post):
+        return False
+    # Interesting if post has trailing meaningful text.
+    if trailing_post(post):
+        return False
+    rp = rnt_prose(pre, post)
+    # Interesting if comma + outcome (e.g. "If ... 0-4, you have fallen.").
+    if "," in rp:
+        after = rp.split(",", 1)[1]
+        if re.search(r"[A-Za-z]{2,}", after):
+            return False
+    # Interesting if multiple sentences.
+    core = rp.strip()
+    if core.endswith((".", "!", "?")):
+        inner = core[:-1]
+        if "." in inner or "!" in inner or "?" in inner:
+            return False
+    low = rp.lower()
+    # Interesting if outcome clause ("then you ...").
+    if re.search(r"\bthen\b", low):
+        return False
+    # Strip generic condition phrases, then check for remaining outcome words.
+    tmp = low
+    tmp = re.sub(r"your (total|score|current)(\s+score)?(\s+is)?(\s+now)?", " ", tmp)
+    tmp = re.sub(r"numbers? you have (picked|chosen)", " ", tmp)
+    tmp = re.sub(r"you have (picked|chosen)( a number)?", " ", tmp)
+    tmp = re.sub(r"you (pick|choose|have picked|have chosen)", " ", tmp)
+    tmp = re.sub(r"numbers? (picked|chosen)", " ", tmp)
+    tmp = re.sub(r"total (score )?(is )?(now )?", " ", tmp)
+    if re.search(r"\b(you|they|we|he|she|your|their|our)\b", tmp):
+        return False
+    # Interesting if long (boring are short range-only, <70 chars).
+    if len(rp) > 70:
+        return False
+    return True
+
+
+# Prompt/modifier sentences to strip for boring (silent) knots.
+# Story sentences are kept. All regexes are generic, no book text.
+_PROMPT_SENT_RES = [
+    re.compile(r"\bpick a number from the random number table\b", re.IGNORECASE),
+    re.compile(r"\bpick another number\b", re.IGNORECASE),
+    re.compile(r"\bto see if\b.*\bpick a number\b", re.IGNORECASE),
+    re.compile(r"^\s*if not,?\s+pick\b", re.IGNORECASE),
+    re.compile(r"^\s*otherwise,?\s+pick\b", re.IGNORECASE),
+    re.compile(r"\bif you\b.*\bpick a number\b", re.IGNORECASE),
+    re.compile(r"\badd\s+\d+\s+to\b.*\bnumber\b", re.IGNORECASE),
+    re.compile(r"\bdeduct\s+\d+\s+from\b", re.IGNORECASE),
+    re.compile(r"\bif you (have|possess)\b.*\badd\s+\d+\b", re.IGNORECASE),
+    re.compile(r"\bif your\b.*\b(add|deduct)\s+\d+\b", re.IGNORECASE),
+    re.compile(r"\bif at any time\b.*\badd\s+\d+\b", re.IGNORECASE),
+    re.compile(r"\bif you have reached\b.*\badd\s+\d+\b", re.IGNORECASE),
+]
+
+
+def strip_rnt_prompt_sentences(text):
+    # Split on sentence boundaries, drop prompt/modifier sentences, keep story.
+    parts = re.split(r"(?<=[.!?])\s+", text.strip())
+    kept = []
+    for sent in parts:
+        is_prompt = False
+        for rx in _PROMPT_SENT_RES:
+            if rx.search(sent):
+                is_prompt = True
+                break
+        if not is_prompt and re.match(r"^\s*pick\b.*\brandom number table\b", sent, re.IGNORECASE):
+            is_prompt = True
+        if not is_prompt:
+            kept.append(sent)
+    out = " ".join(kept).strip()
+    out = WS_RE.sub(" ", out).strip()
+    return out
+
+
 def emit_knot(sid, sec, fl):
     L = []
     L.append(f"=== sect{sid} ===")
@@ -1077,6 +1163,28 @@ def emit_knot(sid, sec, fl):
     # for Book 1 (321 heal0 + 29 heal1, no overlap); guard is semantic.
     if not has_combat:
         L.append("~ end_section_healing(0)")
+    # Silent-boring RNT: compute early so prompt bodies can be stripped.
+    # Boring = all plain RNT branches pure range + turn-to. single_cost
+    # never silent (cost in bodies, always interesting).
+    _silent_rnt = False
+    try:
+        _ch_early = sec.get("choices", [])
+        if fl.get("hand_complex") and _ch_early:
+            if all(is_boring_rnt_choice(c["pre"], c["post"]) for c in _ch_early):
+                _silent_rnt = True
+        elif fl.get("is_rnt") and fl.get("n", 0) >= 2 and not fl.get("single_cost"):
+            _plain_early = []
+            for _cc in _ch_early:
+                _dd = disc_of(_cc["full"])
+                _rr = rnt_range_from_pre(_cc["pre"])
+                if _dd is not None and _rr is None:
+                    continue
+                if _rr is not None:
+                    _plain_early.append(_cc)
+            if len(_plain_early) >= 2 and all(is_boring_rnt_choice(c["pre"], c["post"]) for c in _plain_early):
+                _silent_rnt = True
+    except Exception:
+        _silent_rnt = False
     pre_bodies = []
     post_bodies = []
     if has_combat:
@@ -1092,7 +1200,12 @@ def emit_knot(sid, sec, fl):
             # P11-proto: eenk inline image (FW ImageWidget + ENKM .media).
             L.append(f"# IMAGE: {b['ill']}")
             continue
-        t = ink_escape_body(b["text"])
+        _btxt = b["text"]
+        if _silent_rnt:
+            _btxt = strip_rnt_prompt_sentences(_btxt)
+            if not _btxt.strip():
+                continue
+        t = ink_escape_body(_btxt)
         if t:
             L.append(t)
     # P10: signposts as ink-escaped body lines (0 sect-links, graph unchanged).
@@ -1162,7 +1275,12 @@ def emit_knot(sid, sec, fl):
             if b.get("ill"):
                 L.append(f"# IMAGE: {b['ill']}")
                 continue
-            t = ink_escape_body(b["text"])
+            _btxt2 = b["text"]
+            if _silent_rnt:
+                _btxt2 = strip_rnt_prompt_sentences(_btxt2)
+                if not _btxt2.strip():
+                    continue
+            t = ink_escape_body(_btxt2)
             if t:
                 L.append(t)
 
@@ -1229,20 +1347,46 @@ def emit_knot(sid, sec, fl):
         tgts = [c["target"] for c in choices]
         while len(tgts) < 3:
             tgts.append(tgts[-1] if tgts else 1)
+        # Silent-boring RNT: hand_complex silent only if all boring
+        # (in practice always interesting, keep verbatim + loud).
+        _hand_silent = False
+        try:
+            if choices and all(is_boring_rnt_choice(c["pre"], c["post"]) for c in choices):
+                _hand_silent = True
+        except Exception:
+            _hand_silent = False
+        if _hand_silent:
+            L.append("// silent hand_complex (boring turn-to, no stakes text)")
+        else:
+            # Issue #3 follow-up: present 3-roll chain choices verbatim so stakes
+            # are visible before auto-rolls (presentation-only, no logic change).
+            for c in choices:
+                _rh = ink_escape_body(rnt_prose(c["pre"], c["post"]))
+                if _rh:
+                    L.append(_rh)
         L.append("~ temp roll = roll_rnt()")
-        L.append("**You pick {roll}.**")
+        if _hand_silent:
+            L.append("// silent RNT (boring turn-to, no stakes text)")
+        else:
+            L.append("**You pick {roll}.**")
         L.append(f"{{roll >= {t0}:")
         L.append(f"    -> sect{tgts[0]}")
         diverts.append(tgts[0])
         L.append("- else:")
         L.append("    ~ temp roll2 = roll_rnt()")
-        L.append("    **You pick {roll2}.**")
+        if _hand_silent:
+            L.append("    // silent RNT (boring turn-to, no stakes text)")
+        else:
+            L.append("    **You pick {roll2}.**")
         L.append(f"    {{roll2 > {t1}:")
         L.append(f"        -> sect{tgts[1]}")
         diverts.append(tgts[1])
         L.append("    - else:")
         L.append("        ~ temp roll3 = roll_rnt()")
-        L.append("        **You pick {roll3}.**")
+        if _hand_silent:
+            L.append("        // silent RNT (boring turn-to, no stakes text)")
+        else:
+            L.append("        **You pick {roll3}.**")
         L.append(f"        {{roll3 == {t2}:")
         L.append(f"            -> sect{tgts[2]}")
         diverts.append(tgts[2])
@@ -1292,6 +1436,7 @@ def emit_knot(sid, sec, fl):
                     L.append("    // TODO(mech-item)")
                     L.append("- else:")
                     L.append(f"    ~ lw_end = lw_end - {_end[2]}")
+                    L.append(f"    **You lose {_end[2]} END. (END: {{lw_end}})**")
                     L.append("    ~ check_death()")
                     L.append("    {lw_dead:")
                     L.append("        -> game_over")
@@ -1302,6 +1447,7 @@ def emit_knot(sid, sec, fl):
                     L.append("    // TODO(mech-item)")
                     L.append("- else:")
                     L.append(f"    ~ lw_end = lw_end - {_end[2]}")
+                    L.append(f"    **You lose {_end[2]} END. (END: {{lw_end}})**")
                     L.append("    ~ check_death()")
                     L.append("    {lw_dead:")
                     L.append("        -> game_over")
@@ -1314,6 +1460,7 @@ def emit_knot(sid, sec, fl):
                 else:
                     L.append(f"{{roll >= {_end[0]}:")
                 L.append(f"    ~ lw_end = lw_end - {_end[2]}")
+                L.append(f"    **You lose {_end[2]} END. (END: {{lw_end}})**")
                 L.append("    ~ check_death()")
                 L.append("    {lw_dead:")
                 L.append("        -> game_over")
@@ -1336,6 +1483,7 @@ def emit_knot(sid, sec, fl):
             if ln is not None:
                 L.append(f"{{roll >= {lo}:")
                 L.append(f"    ~ lw_end = lw_end - {ln}")
+                L.append(f"    **You lose {ln} END. (END: {{lw_end}})**")
                 L.append("    ~ check_death()")
                 L.append("    {lw_dead:")
                 L.append("        -> game_over")
@@ -1384,17 +1532,30 @@ def emit_knot(sid, sec, fl):
             if _exp != 10 + _mod_amt:
                 _ok = False
             if _ok:
-                for c in choices:
-                    rp = ink_escape_body(rnt_prose(c["pre"], c["post"]))
-                    if rp:
-                        L.append(rp)
+                # Silent-boring RNT: keep gate prose, silence boring RNT part only.
+                try:
+                    _plain_boring_g = all(is_boring_rnt_choice(choices[i]["pre"], choices[i]["post"]) for i in _plain_idx)
+                except Exception:
+                    _plain_boring_g = False
+                for _ci, c in enumerate(choices):
+                    if _ci in _gated_idx:
+                        rp = ink_escape_body(rnt_prose(c["pre"], c["post"]))
+                        if rp:
+                            L.append(rp)
+                    else:
+                        if not _plain_boring_g:
+                            rp = ink_escape_body(rnt_prose(c["pre"], c["post"]))
+                            if rp:
+                                L.append(rp)
+                if _plain_boring_g:
+                    L.append("// silent RNT plain branches (boring turn-to, no stakes text)")
                 _g = choices[_gated_idx[0]]
                 _gd = disc_of(_g["full"])
                 L.append(f"{{has_disc({_gd}):")
                 L.append(f"    -> sect{_g['target']}")
                 diverts.append(_g["target"])
                 L.append("- else:")
-                emit_rnt_roll(L, _mod_amt, _mod_disc, indent="    ")
+                emit_rnt_roll(L, _mod_amt, _mod_disc, indent="    ", silent=_plain_boring_g)
                 emit_rnt_branches(L, diverts, _items, indent="    ")
                 L.append("}")
                 if _mod_todo and "// TODO(hand-rnt)" not in todos:
@@ -1429,15 +1590,23 @@ def emit_knot(sid, sec, fl):
                     emit_seq(combats, allow, rlist, imm, ev)
                     add_combat_post(False, None)
                     emit_post_bodies()
-                for c in choices:
-                    rp = rnt_prose(c["pre"], c["post"])
-                    rp = ink_escape_body(rp)
-                    if rp:
-                        L.append(rp)
-                    lm = LOSE_N_RE.search(c["pre"])
-                    if lm:
-                        pass
-                emit_rnt_roll(L, _mod_amt, _mod_disc)
+                # Silent-boring RNT: all boring -> silent roll + diverts only.
+                try:
+                    _plain_boring = all(is_boring_rnt_choice(choices[i]["pre"], choices[i]["post"]) for i in _plain_idx)
+                except Exception:
+                    _plain_boring = False
+                if _plain_boring:
+                    L.append("// silent RNT (boring turn-to, no stakes text)")
+                else:
+                    for c in choices:
+                        rp = rnt_prose(c["pre"], c["post"])
+                        rp = ink_escape_body(rp)
+                        if rp:
+                            L.append(rp)
+                        lm = LOSE_N_RE.search(c["pre"])
+                        if lm:
+                            pass
+                emit_rnt_roll(L, _mod_amt, _mod_disc, silent=_plain_boring)
                 emit_rnt_branches(L, diverts, items)
                 if _mod_todo and "// TODO(hand-rnt)" not in todos:
                     todos.append("// TODO(hand-rnt)")

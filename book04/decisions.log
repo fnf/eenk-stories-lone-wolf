@@ -229,3 +229,6 @@ sect074/157/322 | heal-silent-keep | no loud print (prose already states restore
 book04 | p10-mc-keep | sim gaps still deferred (pre-loss N, 122 cond -4, 316 whole -2, breath MoM +2; P7 rationale stands) | verified-no-change
 book04 | p10-cover-keep | cover_fallback 600x800 documents EPUB source (output 480x800 per p7-docs), no edit | verified-no-change
 book04 | p10-docs | README P10 + pipeline + fix_bold ../ path + qa_config trace + TOOLCHAIN sizes | docs-only
+sect067 | rnt-loud | Pre-cost -1 prints generic END feedback via P1 sweep (idempotent bare template guarded by fix_bold_cond) | Issue #3 follow-up presentation-only
+sect075 | rnt-loud | Pre-cost -2 prints generic END feedback via P1 sweep (idempotent) | Issue #3 follow-up presentation-only
+rnt | presentation-verify | 0 hand_complex (all 3-way distinct) + 0 branch LOSE (shared draft vacuous) + 2 single_cost breath loud via Breath/Air + 18 plain +16 modifier stakes+You-pick loud via draft+P1; meal pre-RNT 126/247 silent by design (generic require_meal, 12 other meal parity) | Issue #3 follow-up verify

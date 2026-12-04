@@ -69,14 +69,12 @@ PATCHES = {
           '-> sect79\n')],
     17: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect6\n\+ \[[^\n]*?-> sect77\n",
-          'If your total is now 0\u20137.\n'
-          'If it is 8 or higher.\n'
-          '// P1: Fire+Light+3 <=7->6 else->77\n'
+          '// P1: Fire+Light+3 <=7->6 else->77 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_has_fire_light() == 1:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 7:\n'
           '    -> sect6\n'
           '- else:\n'
@@ -84,9 +82,7 @@ PATCHES = {
           '}\n')],
     18: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect57\n\+ \[[^\n]*?-> sect234\n",
-          'If your total is 0\u20133.\n'
-          'If it is 4 or more.\n'
-          '// P1: pre-2 + Animal/Hunt+3 + Primate+2 <=3->57 else->234\n'
+          '// P1: pre-2 + Animal/Hunt+3 + Primate+2 <=3->57 else->234 (boring silent)\n'
           '~ lw_end = lw_end - 2\n'
           '~ check_death()\n'
           '{lw_dead:\n'
@@ -99,22 +95,23 @@ PATCHES = {
           '{ b8_is_primate() == 1:\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 3:\n'
           '    -> sect57\n'
           '- else:\n'
           '    -> sect234\n'
           '}\n')],
     28: [("str",
-          '~ temp roll = roll_rnt()\n**You pick {roll}.**\n{roll <= 4:',
-          '// P1: verified plain <=4->38 else->125 + arrow 0-safe\n'
+          # Silent-boring RNT (Dec 4): anchor on roll code only, preserve
+          # following silent/You-pick line (no prose re-add, idempotent).
+          # Boring 28 stays silent (draft emits // silent RNT...; Fired loud kept).
+          '~ temp roll = roll_rnt()\n',
+          '// P1: verified plain <=4->38 else->125 + arrow 0-safe (boring silent)\n'
           '~ temp fired28 = b8_use_arrow()\n'
           '{ fired28 == 1:\n'
           '    **Fired 1 Arrow. Arrows: {b8_arrows}.**\n'
           '}\n'
-          '~ temp roll = roll_rnt()\n'
-          '**You pick {roll}.**\n'
-          '{roll <= 4:')],
+          '~ temp roll = roll_rnt()\n')],
     30: [("str",
           '// TODO(temp-mods)\n// TODO(immunity)\n-> combat("Gnaag Helghast", 34, 48, 0, 0, 1) ->',
           '// P1: Spirit+2 + drain2 unless Psi + MB-only + double (win->268)\n'
@@ -146,14 +143,12 @@ PATCHES = {
           '-> combat_temp("Monks of the Sword", 22, 31, 0, 0, 0, 5, 99) ->')],
     45: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect155\n\+ \[[^\n]*?-> sect167\n",
-          'If your total is now 0\u20136.\n'
-          'If your total is now 7 or more.\n'
-          '// P1: Invis+3 <=6->155 else->167\n'
+          '// P1: Invis+3 <=6->155 else->167 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_has_disc(Invisibility):\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 6:\n'
           '    -> sect155\n'
           '- else:\n'
@@ -178,14 +173,12 @@ PATCHES = {
           '-> combat("Taan-spider", 18, 52, 0, 0, 0) ->')],
     54: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect134\n\+ \[[^\n]*?-> sect219\n",
-          'If your total is now 0\u20132.\n'
-          'If it is 3 or more.\n'
-          '// P1: Hunt+Div+3 <=2->134 else->219\n'
+          '// P1: Hunt+Div+3 <=2->134 else->219 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_has_disc(Huntmastery) and b8_has_disc(Divination):\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 2:\n'
           '    -> sect134\n'
           '- else:\n'
@@ -213,14 +206,12 @@ PATCHES = {
           '-> sect254')],
     77: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect51\n\+ \[[^\n]*?-> sect43\n",
-          'If your total is now 0\u20131.\n'
-          'If it is 2 or more.\n'
-          '// P1: Hunt+2 <=1->51 else->43\n'
+          '// P1: Hunt+2 <=1->51 else->43 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_has_disc(Huntmastery):\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 1:\n'
           '    -> sect51\n'
           '- else:\n'
@@ -258,11 +249,12 @@ PATCHES = {
           '}\n'
           '-> combat_temp("Vordaks", 23, 30, 0, 0, 1, delta101, 99) ->')],
     102: [("str",
-          '~ temp roll = roll_rnt()\n**You pick {roll}.**\n{roll <= 5:',
-          '// P1: verified plain <=5->278 else->150\n'
-          '~ temp roll = roll_rnt()\n'
-          '**You pick {roll}.**\n'
-          '{roll <= 5:')],
+          # Silent-boring RNT (Dec 4): anchor on roll code only, preserve
+          # following silent/You-pick line (no prose re-add, idempotent).
+          # Boring 102 stays silent (draft emits // silent RNT...).
+          '~ temp roll = roll_rnt()\n',
+          '// P1: verified plain <=5->278 else->150 (boring silent)\n'
+          '~ temp roll = roll_rnt()\n')],
     106: [("str",
           '// TODO(temp-mods)\n-> combat("Monks (on horseback)", 22, 29, 0, 0, 0) ->',
           '// P1: Animal+2 whole (win->247)\n'
@@ -277,10 +269,7 @@ PATCHES = {
           '-> combat("Monks of the Sword", 25, 45, 1, 3, 1) ->')],
     117: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect154\n\+ \[[^\n]*?-> sect40\n\+ \[[^\n]*?-> sect251\n",
-          'If your total score is now 0\u20134.\n'
-          'If it is 5\u20138.\n'
-          'If it is 9 or more.\n'
-          '// P1: Hunt+3 Div+Primate+1 <=4->154 <=8->40 else->251\n'
+          '// P1: Hunt+3 Div+Primate+1 <=4->154 <=8->40 else->251 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_has_disc(Huntmastery):\n'
           '    ~ roll = roll + 3\n'
@@ -288,7 +277,7 @@ PATCHES = {
           '{ b8_has_disc(Divination) and b8_is_primate() == 1:\n'
           '    ~ roll = roll + 1\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{\n'
           '- roll <= 4:\n'
           '    -> sect154\n'
@@ -299,14 +288,12 @@ PATCHES = {
           '}\n')],
     122: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect115\n\+ \[[^\n]*?-> sect334\n",
-          'If the total is 0\u20135.\n'
-          'If it is 6 or more.\n'
-          '// P1: Hunt+2 <=5->115 else->334\n'
+          '// P1: Hunt+2 <=5->115 else->334 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_has_disc(Huntmastery):\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 5:\n'
           '    -> sect115\n'
           '- else:\n'
@@ -354,14 +341,12 @@ PATCHES = {
           '-> combat_temp("Vordak", 18, 26, 0, 0, 1, delta169, 99) ->')],
     176: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect115\n\+ \[[^\n]*?-> sect334\n",
-          'If your total is now 0\u20135.\n'
-          'If it is 6 or more.\n'
-          '// P1: Hunt+3 <=5->115 else->334\n'
+          '// P1: Hunt+3 <=5->115 else->334 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_has_disc(Huntmastery):\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 5:\n'
           '    -> sect115\n'
           '- else:\n'
@@ -391,9 +376,7 @@ PATCHES = {
           '-> combat("Ghagrim", 23, 38, 1, 3, 0) ->')],
     209: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect162\n\+ \[[^\n]*?-> sect303\n",
-          'If the total is now 0\u20136.\n'
-          'If it is 7 or more.\n'
-          '// P1: Animal+3 + arrow 0-safe <=6->162 else->303\n'
+          '// P1: Animal+3 + arrow 0-safe <=6->162 else->303 (boring silent)\n'
           '~ temp fired209 = b8_use_arrow()\n'
           '{ fired209 == 1:\n'
           '    **Fired 1 Arrow. Arrows: {b8_arrows}.**\n'
@@ -402,7 +385,7 @@ PATCHES = {
           '{ b8_has_disc(AnimalControl):\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 6:\n'
           '    -> sect162\n'
           '- else:\n'
@@ -422,10 +405,7 @@ PATCHES = {
           '-> combat("Hunting Dogs", 15, 25, 0, 0, 0) ->')],
     246: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect184\n\+ \[[^\n]*?-> sect4\n\+ \[[^\n]*?-> sect213\n",
-          'If your total is now 0\u20134.\n'
-          'If it is 5\u20137.\n'
-          'If it is 8 or more.\n'
-          '// P1: WM-Bow+3 + arrow 0-safe <=4->184 <=7->4 else->213\n'
+          '// P1: WM-Bow+3 + arrow 0-safe <=4->184 <=7->4 else->213 (boring silent)\n'
           '~ temp fired246 = b8_use_arrow()\n'
           '{ fired246 == 1:\n'
           '    **Fired 1 Arrow. Arrows: {b8_arrows}.**\n'
@@ -434,7 +414,7 @@ PATCHES = {
           '{ b8_has_disc(Weaponmastery) and b8_wm ? WMBow:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{\n'
           '- roll <= 4:\n'
           '    -> sect184\n'
@@ -473,14 +453,12 @@ PATCHES = {
           '-> combat("Xlorg", 22, 30, 0, 0, 0) ->')],
     284: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect302\n\+ \[[^\n]*?-> sect119\n",
-          'If your total is now 5 or less.\n'
-          'If it is now 6 or more.\n'
-          '// P1: Primate+3 <=5->302 else->119\n'
+          '// P1: Primate+3 <=5->302 else->119 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_is_primate() == 1:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 5:\n'
           '    -> sect302\n'
           '- else:\n'
@@ -500,13 +478,13 @@ PATCHES = {
           '// P1: sequential 2nd same delta\n'
           '-> combat_temp("Vordak 2", 21, 26, 0, 0, 1, delta287, 99) ->')],
     296: [("str",
-          '~ temp roll = roll_rnt() + 3\n**You pick {roll}.**\n{roll <= 4:\n    -> sect69\n- else:\n    -> sect140\n}\n// TODO(hand-rnt)',
-          '// P1: Hunt+Primate+3 <=4->69 else->140 (draft +3 unconditional fixed)\n'
+          '~ temp roll = roll_rnt() + 3\n// silent RNT (boring turn-to, no stakes text)\n{roll <= 4:\n    -> sect69\n- else:\n    -> sect140\n}\n// TODO(hand-rnt)',
+          '// P1: Hunt+Primate+3 <=4->69 else->140 (draft +3 unconditional fixed) (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b8_has_disc(Huntmastery) and b8_is_primate() == 1:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 4:\n'
           '    -> sect69\n'
           '- else:\n'
@@ -538,9 +516,7 @@ PATCHES = {
           '-> combat_temp("Gnaag Helghast", 38, 48, 0, 0, 1, delta308, 99) ->')],
     310: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect184\n\+ \[[^\n]*?-> sect213\n",
-          'If your total is now 0\u20138.\n'
-          'If it is 9 or more.\n'
-          '// P1: WM-Bow+3 + arrow 0-safe <=8->184 else->213\n'
+          '// P1: WM-Bow+3 + arrow 0-safe <=8->184 else->213 (boring silent)\n'
           '~ temp fired310 = b8_use_arrow()\n'
           '{ fired310 == 1:\n'
           '    **Fired 1 Arrow. Arrows: {b8_arrows}.**\n'
@@ -549,7 +525,7 @@ PATCHES = {
           '{ b8_has_disc(Weaponmastery) and b8_wm ? WMBow:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 8:\n'
           '    -> sect184\n'
           '- else:\n'

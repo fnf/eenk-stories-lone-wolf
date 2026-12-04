@@ -94,9 +94,10 @@ PATCHES = {
            "- else:\n"
            "    -> sect78\n"
            "}")],
+    # Silent-boring RNT (Dec 4): 340 boring silent (P1/P3 markers carry boring silent).
     340: [("str",
-           "// P1: 3-dice sum Bow+3 <=7->103 else->26 (P8: ranges restored)\n// P3: Jakan break-0 (any 0 breaks borrowed Jakan, fail to 103)\n~ b6_use_arrow()\n~ b6_use_arrow()\n~ b6_use_arrow()\n",
-           "// P1: 3-dice sum Bow+3 <=7->103 else->26 (P8: ranges restored)\n"
+           "// P1: 3-dice sum Bow+3 <=7->103 else->26 (boring silent)\n// P3: Jakan break-0 (any 0 breaks borrowed Jakan, fail to 103)\n~ b6_use_arrow()\n~ b6_use_arrow()\n~ b6_use_arrow()\n",
+           "// P1: 3-dice sum Bow+3 <=7->103 else->26 (boring silent)\n"
            "// P3: Jakan break-0 (any 0 breaks borrowed Jakan, fail to 103)\n"
            "// P5: no erase (tourney provides 3 per source; P1 erases removed)\n")],
     301: [("str",

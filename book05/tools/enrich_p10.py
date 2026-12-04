@@ -49,8 +49,11 @@ PATCHES = {
          "// P2: Jakan take (keep) + Arrow take then consumed by single shot (RNT P1 kept)\n-> offer_b5_jakan ->\n// P7: arrow auto (mandatory single shot, immediate consume)\n~ b5_add_arrow()\n~ temp had_arrow56 = b5_has_arrow\n~ b5_has_arrow = 0\n{ had_arrow56 == 1:\n    **Fired 1 Arrow (spent).**\n}\n{ had_arrow56 == 0:\n    **Fired the shot.**\n}",
          "// P10: Arrow infallible single shot (no Backpack gate; immediate consume)\n~ b5_has_arrow = 1\n~ temp had_arrow56 = 1\n~ b5_has_arrow = 0\n**Fired 1 Arrow (spent).**"),
           ("str",
-         "**You pick {roll}.**\n{roll <= 3:",
-         "**You pick {roll}.**\n// P10: Jakan take after shot (single-shot spent; needs Arrow to use, dead-weight)\n-> offer_b5_jakan ->\n{roll <= 3:")],
+         # Silent-boring RNT (Dec 4): anchor on branch code only, preserve
+         # preceding silent/You-pick line (no prose re-add, idempotent).
+         # Boring 56 stays silent (draft emits // silent RNT...).
+         "{roll <= 3:",
+         "// P10: Jakan take after shot (single-shot spent; needs Arrow to use, dead-weight)\n-> offer_b5_jakan ->\n{roll <= 3:")],
     162: [("str",
           "// P1: pre-1 + one-arm RNT-cost 0=10 else immune combat (win->114)\n~ lw_end = lw_end - 1\n~ check_death()\n{lw_dead:\n    -> game_over\n}",
           "// P1: pre-1 + one-arm RNT-cost 0=10 else immune combat (win->114)\n// P10: pre-1 loud (0 divert)\n~ lw_end = lw_end - 1\n**Lost 1 END (now {lw_end}/{lw_end_max}).**\n~ check_death()\n{lw_dead:\n    -> game_over\n}"),
@@ -362,10 +365,14 @@ def main():
     # 166 stale must be gone (code line, not P10 comment).
     if "~ temp _p2_166" in tables.get(166, ""):
         errors.append("sect166 stale _p2_166 still present")
-    # 56 Jakan must be after You pick.
+    # 56 Jakan must be after roll (boring silent, no You pick).
     k56 = tables.get(56, "")
-    if k56.find("offer_b5_jakan") < k56.find("**You pick"):
-        errors.append("sect56 Jakan still before You pick")
+    if k56.find("offer_b5_jakan") < k56.find("roll_rnt()"):
+        errors.append("sect56 Jakan still before roll")
+    if "// silent RNT (boring turn-to, no stakes text)" not in k56:
+        errors.append("sect56 boring silent missing")
+    if "**You pick" in k56:
+        errors.append("sect56 unexpected You pick (boring should be silent)")
     # 200 tick must be at top (before first prose) and single.
     k200 = tables.get(200, "")
     if k200.count("~ b5_bleed_tick()") != 1:

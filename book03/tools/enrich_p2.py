@@ -56,7 +56,9 @@ PATCHES = {
           '}')],
     29: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[\S[^\n]*?-> sect43\n\+ \{has_disc\(MindOverMatter\)\} [^\n]*?-> sect121\n\+ \[[^\n]*?-> sect226\n\+ \[[^\n]*?-> sect266\n\+ \[[^\n]*?-> sect312\n",
-          '// P2: Sword->43 + MoM->121 priority, else RNT 0->312/1-4->226/5-9->266\n'
+          # Silent-boring RNT (Dec 4): gated keeps Sword/MoM gates, boring
+          # plain 0/1-4/5-9 silent (no You-pick, roll + diverts only).
+          '// P2: Sword->43 + MoM->121 priority, else RNT 0->312/1-4->226/5-9->266 (boring silent)\n'
           '{ has_sommerswerd() == 1:\n'
           '    -> sect43\n'
           '}\n'
@@ -64,7 +66,7 @@ PATCHES = {
           '    -> sect121\n'
           '}\n'
           '~ temp roll = roll_rnt()\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{ roll == 0:\n'
           '    -> sect312\n'
           '}\n'
@@ -144,12 +146,14 @@ PATCHES = {
           '~ baknar_oil = 1\n'
           '-> sect134\n')],
     96: [("str",
-          '~ temp roll = roll_rnt() + 2\n**You pick {roll}.**',
+          # Silent-boring RNT (Dec 4): anchor on roll code only, preserve
+          # following silent/You-pick line (no prose re-add, idempotent).
+          # Boring 96 stays silent (draft emits // silent RNT...).
+          '~ temp roll = roll_rnt() + 2\n',
           '~ temp roll = roll_rnt()\n'
           '{ baknar_oil == 1:\n'
           '    ~ roll = roll + 2\n'
-          '}\n'
-          '**You pick {roll}.**'),
+          '}\n'),
          ("str",
           '}\n// TODO(hand-rnt)',
           '}\n// P2: +2 only if Baknar-oil smeared (unconditional draft over-buffed)')],
@@ -200,7 +204,9 @@ PATCHES = {
            '}')],
     146: [("regex",
            r"// TODO\(hand-rnt\)\n\+ \[\S[^\n]*?-> sect43\n\+ \{has_disc\(MindOverMatter\)\} [^\n]*?-> sect121\n\+ \[[^\n]*?-> sect226\n\+ \[[^\n]*?-> sect266\n\+ \[[^\n]*?-> sect312\n",
-           '// P2: Sword->43 + MoM->121 priority, else RNT 0->312/1-4->226/5-9->266\n'
+           # Silent-boring RNT (Dec 4): gated keeps Sword/MoM gates, boring
+           # plain 0/1-4/5-9 silent (no You-pick, roll + diverts only).
+           '// P2: Sword->43 + MoM->121 priority, else RNT 0->312/1-4->226/5-9->266 (boring silent)\n'
            '{ has_sommerswerd() == 1:\n'
            '    -> sect43\n'
            '}\n'
@@ -208,7 +214,7 @@ PATCHES = {
            '    -> sect121\n'
            '}\n'
            '~ temp roll = roll_rnt()\n'
-           '**You pick {roll}.**\n'
+           '// silent RNT (boring turn-to, no stakes text)\n'
            '{ roll == 0:\n'
            '    -> sect312\n'
            '}\n'
@@ -293,9 +299,11 @@ PATCHES = {
            '}\n')],
     155: [("regex",
            r"// TODO\(mech-meal\)\n// TODO\(mech-item\)\n// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect248\n\+ \[[^\n]*?-> sect191\n",
+           # Silent-boring RNT (Dec 4): END-mods kept (P16 loud), boring
+           # plain ranges silent (no You-pick, roll + diverts only).
            '// TODO(mech-meal)\n'
            '// TODO(mech-item)\n'
-           '// P2: END<10 -2 / END>20 +1, <=2->248 else->191 (meal defers to P3)\n'
+           '// P2: END<10 -2 / END>20 +1, <=2->248 else->191 (meal defers to P3, boring silent)\n'
            '~ temp roll = roll_rnt()\n'
            '{ lw_end < 10:\n'
            '    ~ roll = roll - 2\n'
@@ -303,7 +311,7 @@ PATCHES = {
            '{ lw_end > 20:\n'
            '    ~ roll = roll + 1\n'
            '}\n'
-           '**You pick {roll}.**\n'
+           '// silent RNT (boring turn-to, no stakes text)\n'
            '{ roll <= 2:\n'
            '    -> sect248\n'
            '- else:\n'
@@ -498,13 +506,15 @@ PATCHES = {
            '// P2: immune_mb=1 verified (no evade, win->3)\n// TODO(mech-item)')],
     272: [("regex",
            r"// TODO\(mech-item\)\n// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect213\n\+ \[[^\n]*?-> sect143\n\+ \[[^\n]*?-> sect58\n",
+           # Silent-boring RNT (Dec 4): gated keeps Sword gate, boring
+           # plain 0-3/4-9 silent (no You-pick, roll + diverts only).
            '// TODO(mech-item)\n'
-           '// P2: Sword->213 else RNT 0-3->143/4-9->58\n'
+           '// P2: Sword->213 else RNT 0-3->143/4-9->58 (boring silent)\n'
            '{ has_sommerswerd() == 1:\n'
            '    -> sect213\n'
            '}\n'
            '~ temp roll = roll_rnt()\n'
-           '**You pick {roll}.**\n'
+           '// silent RNT (boring turn-to, no stakes text)\n'
            '{ roll <= 3:\n'
            '    -> sect143\n'
            '- else:\n'
@@ -512,7 +522,9 @@ PATCHES = {
            '}\n')],
     284: [("regex",
            r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect94\n\+ \[[^\n]*?-> sect176\n",
-           '// P2: Hunting +2 stacks with END<8 -2, <=3->94 else->176\n'
+           # Silent-boring RNT (Dec 4): Hunting/END-mods kept (P16 loud),
+           # boring plain ranges silent (no You-pick, roll + diverts only).
+           '// P2: Hunting +2 stacks with END<8 -2, <=3->94 else->176 (boring silent)\n'
            '~ temp roll = roll_rnt()\n'
            '{ has_disc(Hunting):\n'
            '    ~ roll = roll + 2\n'
@@ -520,7 +532,7 @@ PATCHES = {
            '{ lw_end < 8:\n'
            '    ~ roll = roll - 2\n'
            '}\n'
-           '**You pick {roll}.**\n'
+           '// silent RNT (boring turn-to, no stakes text)\n'
            '{ roll <= 3:\n'
            '    -> sect94\n'
            '- else:\n'

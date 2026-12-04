@@ -249,3 +249,8 @@ sect307 | exchange-ui | Explicit per-held-weapon Exchange + Leave via offer_weap
 sect076 | vordak-auto | Auto-take after -2 wound (router 328 already chose); Took on success, fallback to offer_vordak on has_backpack==1 failure (full Swap/Leave), Missed/Already-held prints otherwise, no second Take/Leave normal | Issue #3 duplicate choice, cost-before-choice
 sect304 | vordak-auto | Auto-take after -2 wound (router 123 already chose); Took on success, fallback to offer_vordak on has_backpack==1 failure (full Swap/Leave), Missed/Already-held prints otherwise, no second Take/Leave normal | Issue #3 duplicate choice, cost-before-choice
 p9 | idempotent-newline | save LF (was None CRLF on Win), standalone re-run stable, full rebuild bytes unchanged | idempotency
+sect158 | rnt-loud | Pre-cost -6 prints generic END feedback via P2 sweep (idempotent bare template guarded by fix_bold_cond); branch -4 loud via shared draft | Issue #3 follow-up presentation-only
+sect188 | rnt-loud | Pack-loss branch prints generic Pack/Meals feedback via P5 sweep (idempotent); END -3 loud via shared draft | Issue #3 follow-up presentation-only
+sect294 | rnt-loud | Pre-RNT full strip prints generic Pack/Weapons/Meals feedback via P5 sweep (idempotent) | Issue #3 follow-up presentation-only
+sect205 | rnt-loud | Pre-RNT full strip prints generic Pack/Weapons/Meals feedback via P5 sweep (RNT parity with 294, idempotent) | Issue #3 follow-up presentation-only
+rnt | presentation-verify | 21 hand_complex 3-roll stakes verbatim via shared draft + P2 verify; 36 RNT+LOSE loud via shared draft; 160/237 + 15 other plain RNT stakes + You-pick loud via draft; 283 R1 bespoke loud intact; non-RNT strips 162/174/258 stay silent per r12 | Issue #3 follow-up verify no per-book change

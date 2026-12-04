@@ -1,6 +1,6 @@
 # Book 5 — Shadow on the Sand (05sots)
 
-P10 DONE + ills24 (review5 + 24 ills). Full-auto Inkle-like Ink port. JSON 1026295B 5994f903 (deterministic x3).
+P11 DONE + ills24 (Issue #3 RNT loud + 24 ills). Full-auto Inkle-like Ink port. JSON 1025017B 5c7b82de (deterministic x2, SDE-pinned 1700000000 flags3).
 
 ## Inputs (local-only, never commit)
 
@@ -14,7 +14,7 @@ P10 DONE + ills24 (review5 + 24 ills). Full-auto Inkle-like Ink port. JSON 10262
 - `decisions.log` — committable rulings (section + interpretation, no prose quotes).
 - `ingest_output/` — LOCAL-ONLY link graph + inventories (structural metadata; prose excerpts stay local).
 - `build/` — LOCAL-ONLY compiler outputs (`.json`, `.bin`, `.media`, `.eenk`).
-- `tools/enrich_p1.py` … `enrich_p10.py` — committable enrich passes, per-book op lists by design (must not embed book text). P4 is rules-only (no enrich_p4 step).
+- `tools/enrich_p1.py` … `enrich_p11.py` — committable enrich passes, per-book op lists by design (must not embed book text). P4 is rules-only (no enrich_p4 step).
 - `qa_config.py` — committable per-book QA data for the shared `../tools/qa/` suite. (expects 39 combat knots / 39 blocks / 34 RNT, MC enabled capped3/winbranch4, danger/notice gates, directed b05_rare).
 
 ## Pipeline
@@ -22,7 +22,7 @@ P10 DONE + ills24 (review5 + 24 ills). Full-auto Inkle-like Ink port. JSON 10262
 One-command: `./build.sh` (thin wrapper for `python ../tools/build.py --book 05`) or `python ../tools/build.py --book 05 [--skip-qa] [--skip-compile] [--skip-compile-bin] [--cover PATH] [--thumbnail PATH] [--with-media] [--with-eenk]`. Exact steps from `book.json`:
 
 `../tools/gen_crt.py --book 05` → `../tools/ingest.py --book 05` → `../tools/draft.py --book 05 --force`
-→ `tools/enrich_p1.py` → `enrich_p2.py` → `enrich_p3.py` → `enrich_p5.py` → `enrich_p6.py` → `enrich_p7.py` → `enrich_p8.py` → `enrich_p9.py` → `enrich_p10.py`
+→ `tools/enrich_p1.py` → `enrich_p2.py` → `enrich_p3.py` → `enrich_p5.py` → `enrich_p6.py` → `enrich_p7.py` → `enrich_p8.py` → `enrich_p9.py` → `enrich_p10.py` → `enrich_p11.py`
 → `../tools/fix_bold_cond.py --book 05` → `build/full/book05_full.ink` → `inklecate -o .json` → `inkcpp_cl -o .bin` → QA (`python ../tools/qa/qa_*.py --book 05`)
 → `build.py --with-media` / `--with-eenk` for `.media` / `.eenk` (24 ills + 480x800 cover), or open `build/full/book05_full.ink` in eenky GUI for one-click `.eenk` (+`.media`) → install via eenky Device Manager USB or copy `.bin`+`.media` to SD `/stories/lonewolf05/` (see `../TOOLCHAIN.md`).
 Re-running the draft wipes enrich output; always re-run enrich passes after.

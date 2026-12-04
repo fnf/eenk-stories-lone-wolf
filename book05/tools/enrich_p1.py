@@ -51,12 +51,12 @@ PATCHES = {
           '-> sect180\n')],
     11: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect167\n\+ \[[^\n]*?-> sect190\n",
-          '// P1: Camo/Hunt-2 <=2->167 else->190\n'
+          '// P1: Camo/Hunt-2 <=2->167 else->190 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Camouflage) or has_disc(Hunting):\n'
           '    ~ roll = roll - 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 2:\n'
           '    -> sect167\n'
           '- else:\n'
@@ -70,12 +70,12 @@ PATCHES = {
           '~ lw_cs = lw_cs + 2')],
     15: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect151\n\+ \[[^\n]*?-> sect175\n",
-          '// P1: Guardian-1 <=7->151 else->175\n'
+          '// P1: Guardian-1 <=7->151 else->175 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ rank_guardian_plus() == 1:\n'
           '    ~ roll = roll - 1\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 7:\n'
           '    -> sect151\n'
           '- else:\n'
@@ -107,7 +107,7 @@ PATCHES = {
     23: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect77\n\+ \[[^\n]*?-> sect192\n"
           r"\+ \[[^\n]*?-> sect114\n",
-          '// P1: pre-1 + one-arm-3 + Hunt+2 stack <=-1->77 <=6->192 else->114\n'
+          '// P1: pre-1 + one-arm-3 + Hunt+2 stack <=-1->77 <=6->192 else->114 (boring silent)\n'
           '~ lw_end = lw_end - 1\n'
           '~ check_death()\n'
           '{lw_dead:\n'
@@ -120,7 +120,7 @@ PATCHES = {
           '{ has_disc(Hunting):\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{\n'
           '- roll <= -1:\n'
           '    -> sect77\n'
@@ -135,12 +135,12 @@ PATCHES = {
           '-> combat("Vestibule Guard 2", 14, 24, 0, 0, 0) ->')],
     48: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect34\n\+ \[[^\n]*?-> sect80\n",
-          '// P1: Guardian+3 <=4->34 else->80\n'
+          '// P1: Guardian+3 <=4->34 else->80 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ rank_guardian_plus() == 1:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 4:\n'
           '    -> sect34\n'
           '- else:\n'
@@ -150,7 +150,7 @@ PATCHES = {
           r"// TODO\(mech-item\)\n// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect106\n"
           r"\+ \[[^\n]*?-> sect189\n",
           '// TODO(mech-item)\n'
-          '// P1: Hunt+1 + Savant+3 <=5->106 else->189\n'
+          '// P1: Hunt+1 + Savant+3 <=5->106 else->189 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Hunting):\n'
           '    ~ roll = roll + 1\n'
@@ -158,7 +158,7 @@ PATCHES = {
           '{ rank_savant_plus() == 1:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 5:\n'
           '    -> sect106\n'
           '- else:\n'
@@ -213,7 +213,7 @@ PATCHES = {
           '-> combat("Kwaraz", 19, 30, 0, 0, 0) ->')],
     118: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect89\n\+ \[[^\n]*?-> sect21\n",
-          '// P1: Hunt+2 + Warmarn+1 <=3->89 else->21\n'
+          '// P1: Hunt+2 + Warmarn+1 <=3->89 else->21 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Hunting):\n'
           '    ~ roll = roll + 2\n'
@@ -221,7 +221,7 @@ PATCHES = {
           '{ rank_warmarn_plus() == 1:\n'
           '    ~ roll = roll + 1\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 3:\n'
           '    -> sect89\n'
           '- else:\n'
@@ -240,12 +240,12 @@ PATCHES = {
           '-> combat("Sharnazim Underlord", 18, 28, 1, 0, 0) ->')],
     125: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect50\n\+ \[[^\n]*?-> sect191\n",
-          '// P1: Hunt+2 <=3->50 else->191\n'
+          '// P1: Hunt+2 <=3->50 else->191 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Hunting):\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 3:\n'
           '    -> sect50\n'
           '- else:\n'
@@ -289,18 +289,19 @@ PATCHES = {
           '// TODO(evade-deferred)',
           '// P1: evade-deferred verified (Animal->134 fight->12 evade->95, no combat() here)')],
     146: [("str",
-          '~ temp roll = roll_rnt()\n**You pick {roll}.**\n{roll <= 2:',
-          '// P1: +Camo/Hunt-2 <=2->44 else->190\n'
+          # Silent-boring RNT (Dec 4): anchor on roll code only, preserve
+          # following silent/You-pick line (no prose re-add, idempotent).
+          # Boring 146 stays silent (draft emits // silent RNT...).
+          '~ temp roll = roll_rnt()\n',
+          '// P1: +Camo/Hunt-2 <=2->44 else->190 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Camouflage) or has_disc(Hunting):\n'
           '    ~ roll = roll - 2\n'
-          '}\n'
-          '**You pick {roll}.**\n'
-          '{roll <= 2:')],
+          '}\n')],
     152: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect5\n\+ \[[^\n]*?-> sect38\n"
           r"\+ \[[^\n]*?-> sect87\n",
-          '// P1: Hunt+2 + Savant+2 <=2->5 <=8->38 else->87\n'
+          '// P1: Hunt+2 + Savant+2 <=2->5 <=8->38 else->87 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Hunting):\n'
           '    ~ roll = roll + 2\n'
@@ -308,7 +309,7 @@ PATCHES = {
           '{ rank_savant_plus() == 1:\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{\n'
           '- roll <= 2:\n'
           '    -> sect5\n'
@@ -418,13 +419,13 @@ PATCHES = {
           r"\+ \[[^\n]*?-> sect287\n\+ \[[^\n]*?-> sect240\n"
           r"\+ \[[^\n]*?-> sect370\n\+ \[[^\n]*?-> sect257\n",
           '+ {has_disc(AnimalKinship)} [The Kai Discipline of Animal Kinship.] **The Kai Discipline of Animal Kinship.** -> sect308\n'
-          '// P1: Animal->308 Onyx->319 + RNT Aspirant+2 8-11->287 4-7->240 1-3->370 0->257\n'
+          '// P1: Animal->308 Onyx->319 + RNT Aspirant+2 8-11->287 4-7->240 1-3->370 0->257 (boring silent)\n'
           '+ {has_onyx_medallion() == 1} [An Onyx Medallion.] **An Onyx Medallion.** -> sect319\n'
           '~ temp roll = roll_rnt()\n'
           '{ rank_aspirant_plus() == 1:\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{\n'
           '- roll <= 0:\n'
           '    -> sect257\n'
@@ -450,7 +451,7 @@ PATCHES = {
           r"// TODO\(hand-rnt\)\n\+ \[A Tincture of Graveweed\.\] "
           r"\*\*A Tincture of Graveweed\.\*\* -> sect260\n"
           r"\+ \[[^\n]*?-> sect324\n\+ \[[^\n]*?-> sect303\n",
-          '// P1: Tincture->260 + RNT AND(Hunt/Track/Camo)+2 + Guardian+3 <=4->324 else->303\n'
+          '// P1: Tincture->260 + RNT AND(Hunt/Track/Camo)+2 + Guardian+3 <=4->324 else->303 (boring silent)\n'
           '+ {has_graveweed_tincture() == 1} [A Tincture of Graveweed.] **A Tincture of Graveweed.** -> sect260\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Hunting) and has_disc(Tracking) and has_disc(Camouflage):\n'
@@ -459,7 +460,7 @@ PATCHES = {
           '{ rank_guardian_plus() == 1:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 4:\n'
           '    -> sect324\n'
           '- else:\n'
@@ -471,7 +472,7 @@ PATCHES = {
           '-> combat_double("Itikar", 17, 30, 0, 0, 0) ->')],
     242: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect262\n\+ \[[^\n]*?-> sect378\n",
-          '// P1: Camo+2 + MS+3 stack <=6->262 else->378\n'
+          '// P1: Camo+2 + MS+3 stack <=6->262 else->378 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Camouflage):\n'
           '    ~ roll = roll + 2\n'
@@ -479,7 +480,7 @@ PATCHES = {
           '{ has_disc(Mindshield):\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 6:\n'
           '    -> sect262\n'
           '- else:\n'
@@ -534,7 +535,7 @@ PATCHES = {
           r"\[The Kai Discipline of Mind Over Matter\.\] "
           r"\*\*The Kai Discipline of Mind Over Matter\.\*\* -> sect295\n"
           r"\+ \[[^\n]*?-> sect357\n\+ \[[^\n]*?-> sect389\n\+ \[[^\n]*?-> sect236\n",
-          '// P1: MoM->295 + RNT Hunt/Camo OR+2 + Warmarn+3 <=4->357 <=9->389 else->236\n'
+          '// P1: MoM->295 + RNT Hunt/Camo OR+2 + Warmarn+3 <=4->357 <=9->389 else->236 (boring silent)\n'
           '+ {has_disc(MindOverMatter)} [The Kai Discipline of Mind Over Matter.] **The Kai Discipline of Mind Over Matter.** -> sect295\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Hunting) or has_disc(Camouflage):\n'
@@ -543,7 +544,7 @@ PATCHES = {
           '{ rank_warmarn_plus() == 1:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{\n'
           '- roll <= 4:\n'
           '    -> sect357\n'
@@ -563,17 +564,18 @@ PATCHES = {
           '    ~ lw_cs = lw_cs + 2\n'
           '}')],
     301: [("str",
-          '~ temp roll = roll_rnt()\n**You pick {roll}.**\n{roll <= 4:',
-          '// P1: Guardian-2 + Hunt-1 <=4->363 else->259\n'
+          # Silent-boring RNT (Dec 4): anchor on roll code only, preserve
+          # following silent/You-pick line (no prose re-add, idempotent).
+          # Boring 301 stays silent (draft emits // silent RNT...).
+          '~ temp roll = roll_rnt()\n',
+          '// P1: Guardian-2 + Hunt-1 <=4->363 else->259 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ rank_guardian_plus() == 1:\n'
           '    ~ roll = roll - 2\n'
           '}\n'
           '{ has_disc(Hunting):\n'
           '    ~ roll = roll - 1\n'
-          '}\n'
-          '**You pick {roll}.**\n'
-          '{roll <= 4:')],
+          '}\n')],
     312: [("str",
           '{has_disc(SixthSense):\n    -> sect210',
           '// P1: +Hunt OR (Hunt/SS->210 else RNT)\n'
@@ -591,12 +593,12 @@ PATCHES = {
           r"// TODO\(mech-item\)\n// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect384\n"
           r"\+ \[[^\n]*?-> sect398\n",
           '// TODO(mech-item)\n'
-          '// P1: WS+2 <=3->384 else->398\n'
+          '// P1: WS+2 <=3->384 else->398 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(Weaponskill):\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 3:\n'
           '    -> sect384\n'
           '- else:\n'
@@ -731,7 +733,7 @@ PATCHES = {
           r"\[The Kai Discipline of Mind Over Matter\.\] "
           r"\*\*The Kai Discipline of Mind Over Matter\.\*\* -> sect269\n"
           r"\+ \[[^\n]*?-> sect366\n\+ \[[^\n]*?-> sect277\n",
-          '// P1: pre-1 + MoM->269 + RNT Aspirant+2 <=3->366 else->277\n'
+          '// P1: pre-1 + MoM->269 + RNT Aspirant+2 <=3->366 else->277 (boring silent)\n'
           '~ lw_end = lw_end - 1\n'
           '~ check_death()\n'
           '{lw_dead:\n'
@@ -742,7 +744,7 @@ PATCHES = {
           '{ rank_aspirant_plus() == 1:\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 3:\n'
           '    -> sect366\n'
           '- else:\n'
@@ -779,7 +781,7 @@ PATCHES = {
           '-> combat("Sentry", 15, 23, 0, 0, 0) ->')],
     392: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect364\n\+ \[[^\n]*?-> sect218\n",
-          '// P1: END<15-2 END>25+2 Savant+3 <7->364 else->218\n'
+          '// P1: END<15-2 END>25+2 Savant+3 <7->364 else->218 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ lw_end < 15:\n'
           '    ~ roll = roll - 2\n'
@@ -790,7 +792,7 @@ PATCHES = {
           '{ rank_savant_plus() == 1:\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll < 7:\n'
           '    -> sect364\n'
           '- else:\n'

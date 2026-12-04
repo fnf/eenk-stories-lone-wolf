@@ -71,7 +71,7 @@ PATCHES = {
           '-> sect277\n')],
     43: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect262\n\+ \[[^\n]*?-> sect111\n",
-          '// P1: stack +1 MoM/WS +2 Hunt/SS, <=6->262 else->111\n'
+          '// P1: stack +1 MoM/WS +2 Hunt/SS, <=6->262 else->111 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ has_disc(MindOverMatter) or has_disc(Weaponskill):\n'
           '    ~ roll = roll + 1\n'
@@ -79,7 +79,7 @@ PATCHES = {
           '{ has_disc(Hunting) or has_disc(SixthSense):\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 6:\n'
           '    -> sect262\n'
           '- else:\n'
@@ -140,7 +140,7 @@ PATCHES = {
     67: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect292\n"
           r"\+ \[[^\n]*?-> sect242\n\+ \[[^\n]*?-> sect263\n\+ \[[^\n]*?-> sect278\n",
-          '// P1: pre-1 + Sword->292 else RNT+2 Hunt/MoM <=4->242 <=8->263 else->278\n'
+          '// P1: pre-1 + Sword->292 else RNT+2 Hunt/MoM <=4->242 <=8->263 else->278 (boring silent)\n'
           '~ lw_end = lw_end - 1\n'
           '~ check_death()\n'
           '{lw_dead:\n'
@@ -153,7 +153,7 @@ PATCHES = {
           '{ has_disc(Hunting) or has_disc(MindOverMatter):\n'
           '    ~ roll = roll + 2\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{\n'
           '- roll <= 4:\n'
           '    -> sect242\n'
@@ -186,7 +186,7 @@ PATCHES = {
            '// P1: evade-deferred verified (pre-combat choice 90/163, no combat() here)')],
     112: [("regex",
            r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect42\n\+ \[[^\n]*?-> sect303\n",
-           '// P1: END<10 -3 END>20 +3, <=4->42 else->303\n'
+           '// P1: END<10 -3 END>20 +3, <=4->42 else->303 (boring silent)\n'
            '~ temp roll = roll_rnt()\n'
            '{ lw_end < 10:\n'
            '    ~ roll = roll - 3\n'
@@ -194,7 +194,7 @@ PATCHES = {
            '{ lw_end > 20:\n'
            '    ~ roll = roll + 3\n'
            '}\n'
-           '**You pick {roll}.**\n'
+           '// silent RNT (boring turn-to, no stakes text)\n'
            '{roll <= 4:\n'
            '    -> sect42\n'
            '- else:\n'
@@ -203,7 +203,7 @@ PATCHES = {
     117: [("regex",
            r"// TODO\(mech-item\)\n// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect22\n"
            r"\+ \[[^\n]*?-> sect99\n\+ \[[^\n]*?-> sect256\n",
-           '// P1: Torch+Tinderbox OR Firesphere->22 else RNT+3 SS/Track <=6->99 else->256\n'
+           '// P1: Torch+Tinderbox OR Firesphere->22 else RNT+3 SS/Track <=6->99 else->256 (boring silent)\n'
            '{ pack ? Torch and pack ? Tinderbox:\n'
            '    -> sect22\n'
            '}\n'
@@ -214,7 +214,7 @@ PATCHES = {
            '{ has_disc(SixthSense) or has_disc(Tracking):\n'
            '    ~ roll = roll + 3\n'
            '}\n'
-           '**You pick {roll}.**\n'
+           '// silent RNT (boring turn-to, no stakes text)\n'
            '{roll <= 6:\n'
            '    -> sect99\n'
            '- else:\n'
@@ -276,7 +276,7 @@ PATCHES = {
     173: [("regex",
            r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect275\n"
            r"\+ \[[^\n]*?-> sect143\n\+ \[[^\n]*?-> sect179\n",
-           '// P1: Sword->275 else RNT+2 Pick/Shovel <=6->143 else->179\n'
+           '// P1: Sword->275 else RNT+2 Pick/Shovel <=6->143 else->179 (boring silent)\n'
            '{ has_sommerswerd() == 1:\n'
            '    -> sect275\n'
            '}\n'
@@ -284,7 +284,7 @@ PATCHES = {
            '{ has_pick_shovel() == 1:\n'
            '    ~ roll = roll + 2\n'
            '}\n'
-           '**You pick {roll}.**\n'
+           '// silent RNT (boring turn-to, no stakes text)\n'
            '{roll <= 6:\n'
            '    -> sect143\n'
            '- else:\n'
@@ -428,7 +428,7 @@ PATCHES = {
            '-> sect344\n')],
     343: [("regex",
            r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect194\n\+ \[[^\n]*?-> sect61\n",
-           '// P1: END>=20 +3 END<=12 -2, <=6->194 else->61\n'
+           '// P1: END>=20 +3 END<=12 -2, <=6->194 else->61 (boring silent)\n'
            '~ temp roll = roll_rnt()\n'
            '{ lw_end >= 20:\n'
            '    ~ roll = roll + 3\n'
@@ -436,7 +436,7 @@ PATCHES = {
            '{ lw_end <= 12:\n'
            '    ~ roll = roll - 2\n'
            '}\n'
-           '**You pick {roll}.**\n'
+           '// silent RNT (boring turn-to, no stakes text)\n'
            '{roll <= 6:\n'
            '    -> sect194\n'
            '- else:\n'
@@ -455,9 +455,41 @@ def main():
     if res is None:
         return 1
     patched, skipped = res
+    # Phase B: RNT loud pre-cost feedback (Issue #3 follow-up, presentation-only).
+    # Draft+P1 leave 67 pre-1 and 75 pre-2 silent; insert generic bold after
+    # state change. Idempotent: skip if loud line present (bare/guarded).
+    # Bare ** intentional; fix_bold_cond guards before compile. No book text.
+    loud_done = []
+    for fname in CHUNKS:
+        p = FULL / fname
+        text = read_text(p)
+        head, spans = split_knots(text)
+        knots = {sid: text[s:e] for sid, s, e in spans}
+        dirty = False
+        for _sid, _amt in ((67, 1), (75, 2)):
+            if _sid not in knots:
+                continue
+            knot = knots[_sid]
+            # Match generic template only, not body prose (which says ENDURANCE).
+            if f"You lose {_amt} END. (END:" in knot:
+                continue
+            anchor = f"~ lw_end = lw_end - {_amt}\n"
+            if knot.count(anchor) != 1:
+                errors.append(f"sect{_sid} loud pre-cost anchor found Nx (want 1x)")
+                continue
+            loud = anchor + f"// P1: loud pre-cost -{_amt} feedback\n**You lose {_amt} END. (END: {{lw_end}})**\n"
+            knots[_sid] = knot.replace(anchor, loud, 1)
+            loud_done.append(_sid)
+            dirty = True
+        if dirty:
+            out = [head]
+            for sid, s, e in spans:
+                out.append(knots[sid])
+            write_text(p, "".join(out))
     seen = set(patched) | set(skipped)
     missing = report_missing(PATCHES, seen, errors)
     print(f"p1: patched={sorted(patched)} skipped={sorted(skipped)}")
+    print(f"p1: loud RNT pre-cost={sorted(loud_done)}")
     counts = todo_counts(FULL, CHUNKS)
     print(f"p1: TODO remaining: {dict(sorted(counts.items()))} total={sum(counts.values())}")
     if errors:

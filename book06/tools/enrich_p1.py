@@ -115,7 +115,7 @@ PATCHES = {
           '-> sect182')],
     69: [("str",
           '~ temp roll = roll_rnt() + 5',
-          '// P1: Invis+5 <=5->128 else->246\n'
+          '// P1: Invis+5 <=5->128 else->246 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b6_has_disc(Invisibility):\n'
           '    ~ roll = roll + 5\n'
@@ -133,7 +133,7 @@ PATCHES = {
           '-> combat_temp("Redbeard", 19, 28, 1, 0, 0, delta71, 99) ->')],
     72: [("str",
           '~ temp roll = roll_rnt() + 2',
-          '// P1: Animal+2 <=1->36 <=7->166 else->274\n'
+          '// P1: Animal+2 <=1->36 <=7->166 else->274 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b6_has_disc(AnimalControl):\n'
           '    ~ roll = roll + 2\n'
@@ -161,7 +161,7 @@ PATCHES = {
           '**Won {got91} Gold Crowns. Pouch: {gold}.**')],
     95: [("str",
           '~ temp roll = roll_rnt() + 3',
-          '// P1: Bow+3 <=3->155 else->12\n'
+          '// P1: Bow+3 <=3->155 else->12 (boring silent)\n'
           '~ b6_use_arrow()\n'
           '**Fired 1 Arrow. Arrows: {b6_arrows}.\n'
           '~ temp roll = roll_rnt()\n'
@@ -172,14 +172,12 @@ PATCHES = {
     101: [("regex",
           r"// TODO\(mech-item\)\n// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect348\n\+ \[[^\n]*?-> sect207\n",
           '// TODO(mech-item)\n'
-          'If your total is now 0–4.\n'
-          'If it is 5 or higher.\n'
-          '// P1: Hunt+3 <=4->348 else->207 (P8: ranges restored)\n'
+          '// P1: Hunt+3 <=4->348 else->207 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b6_has_disc(Huntmastery):\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 4:\n'
           '    -> sect348\n'
           '- else:\n'
@@ -199,17 +197,18 @@ PATCHES = {
           '// P1: verified no-evade (win->34)\n'
           '-> combat("Varetta City Watch", 18, 35, 0, 0, 0) ->')],
     142: [("str",
-          '~ temp roll = roll_rnt()\n**You pick {roll}.**\n{roll <= 4:',
-          '// P1: Nexus/Div-2 Shield-3 <=4->184 else->51\n'
+          # Silent-boring RNT (Dec 4): anchor on roll code only, preserve
+          # following silent/You-pick line (no prose re-add, idempotent).
+          # Boring 142 stays silent (draft emits // silent RNT...).
+          '~ temp roll = roll_rnt()\n',
+          '// P1: Nexus/Div-2 Shield-3 <=4->184 else->51 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b6_has_disc(Nexus) or b6_has_disc(Divination):\n'
           '    ~ roll = roll - 2\n'
           '}\n'
           '{ special ? Shield:\n'
           '    ~ roll = roll - 3\n'
-          '}\n'
-          '**You pick {roll}.**\n'
-          '{roll <= 4:')],
+          '}\n')],
     155: [("str",
           '// TODO(temp-mods)\n-> combat("Yawshath", 22, 38, 1, 0, 0) ->',
           '// P1: bare -4 R1 + ev-after-4 (ev->305 win->112; P8: 0 if unarmed else -4, no double; P10: cancel WM/Sword/Bronin R1; P11: Bronin live Sword-aware)\n'
@@ -249,14 +248,12 @@ PATCHES = {
           '-> combat("Varettian Mercenaries", 26, 35, 0, 0, 0) ->')],
     163: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect197\n\+ \[[^\n]*?-> sect229\n",
-          'If your total score is now 3 or less.\n'
-          'If it is 4 or higher.\n'
-          '// P1: Invis+4 <=3->197 else->229 (P8: ranges restored)\n'
+          '// P1: Invis+4 <=3->197 else->229 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b6_has_disc(Invisibility):\n'
           '    ~ roll = roll + 4\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 3:\n'
           '    -> sect197\n'
           '- else:\n'
@@ -272,9 +269,7 @@ PATCHES = {
           '-> combat_temp("Armoured Assassin", 24, 26, 0, 0, 0, delta164, 99) ->')],
     170: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect23\n\+ \[[^\n]*?-> sect265\n",
-          'If your total is now 5 or lower.\n'
-          'If it is now 6 or higher.\n'
-          '// P1: Bow+3 Hunt+1 <=5->23 else->265 (P8: ranges restored)\n'
+          '// P1: Bow+3 Hunt+1 <=5->23 else->265 (boring silent)\n'
           '~ b6_use_arrow()\n'
           '**Fired 1 Arrow. Arrows: {b6_arrows}.\n'
           '~ temp roll = roll_rnt()\n'
@@ -282,7 +277,7 @@ PATCHES = {
           '{ b6_has_disc(Huntmastery):\n'
           '    ~ roll = roll + 1\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 5:\n'
           '    -> sect23\n'
           '- else:\n'
@@ -290,14 +285,12 @@ PATCHES = {
           '}\n')],
     178: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect296\n\+ \[[^\n]*?-> sect303\n",
-          'If your total score is now 7 or below.\n'
-          'If your total score is now 8 or above.\n'
-          '// P1: Bow+3 <=7->296 else->303 (P8: ranges restored)\n'
+          '// P1: Bow+3 <=7->296 else->303 (boring silent)\n'
           '~ b6_use_arrow()\n'
           '**Fired 1 Arrow. Arrows: {b6_arrows}.\n'
           '~ temp roll = roll_rnt()\n'
           '~ roll = roll + b6_bow_bonus()\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 7:\n'
           '    -> sect296\n'
           '- else:\n'
@@ -342,7 +335,7 @@ PATCHES = {
           '-> combat("Armoured Assassin", 24, 26, 0, 0, 0) ->')],
     243: [("str",
           '~ temp roll = roll_rnt() + 3',
-          '// P1: Bow+3 <=3->155 <=8->292 else->264\n'
+          '// P1: Bow+3 <=3->155 <=8->292 else->264 (boring silent)\n'
           '~ b6_use_arrow()\n'
           '**Fired 1 Arrow. Arrows: {b6_arrows}.\n'
           '~ temp roll = roll_rnt()\n'
@@ -368,15 +361,12 @@ PATCHES = {
           '-> combat_temp("Pirates", 18, 27, 0, 0, 0, delta254, 1) ->')],
     261: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect99\n\+ \[[^\n]*?-> sect187\n\+ \[[^\n]*?-> sect22\n",
-          'If your total is now 0–2.\n'
-          'If it is 3–6.\n'
-          'If it is 7 or higher.\n'
-          '// P1: Animal+3 <=2->99 <=6->187 else->22 (P8: ranges restored)\n'
+          '// P1: Animal+3 <=2->99 <=6->187 else->22 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b6_has_disc(AnimalControl):\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{\n'
           '- roll <= 2:\n'
           '    -> sect99\n'
@@ -387,7 +377,7 @@ PATCHES = {
           '}\n')],
     268: [("str",
           '~ temp roll = roll_rnt() + 3',
-          '// P1: Bow+3 <=5->155 <=8->236 else->75\n'
+          '// P1: Bow+3 <=5->155 <=8->236 else->75 (boring silent)\n'
           '~ b6_use_arrow()\n'
           '**Fired 1 Arrow. Arrows: {b6_arrows}.\n'
           '~ temp roll = roll_rnt()\n'
@@ -410,14 +400,12 @@ PATCHES = {
           '-> combat_temp("Undead Summonation", 18, 35, 0, 0, 1, delta270, 2) ->')],
     271: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect52\n\+ \[[^\n]*?-> sect81\n",
-          'If your total is now 5 or below.\n'
-          'If your total is now 6 or higher.\n'
-          '// P1: Animal/Hunt OR+3 <=5->52 else->81 (P8: ranges restored)\n'
+          '// P1: Animal/Hunt OR+3 <=5->52 else->81 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b6_has_disc(AnimalControl) or b6_has_disc(Huntmastery):\n'
           '    ~ roll = roll + 3\n'
           '}\n'
-          '**You pick {roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 5:\n'
           '    -> sect52\n'
           '- else:\n'
@@ -487,14 +475,15 @@ PATCHES = {
           '**You pick {roll}.**\n'
           '-> sect340')],
     317: [("str",
-          '~ temp roll = roll_rnt()\n**You pick {roll}.**\n{roll <= 6:',
-          '// P1: Div/Hunt-5 <=6->85 else->153\n'
+          # Silent-boring RNT (Dec 4): anchor on roll code only, preserve
+          # following silent/You-pick line (no prose re-add, idempotent).
+          # Boring 317 stays silent (draft emits // silent RNT...).
+          '~ temp roll = roll_rnt()\n',
+          '// P1: Div/Hunt-5 <=6->85 else->153 (boring silent)\n'
           '~ temp roll = roll_rnt()\n'
           '{ b6_has_disc(Divination) or b6_has_disc(Huntmastery):\n'
           '    ~ roll = roll - 5\n'
-          '}\n'
-          '**You pick {roll}.**\n'
-          '{roll <= 6:')],
+          '}\n')],
     337: [("str",
           '-> combat("Grave Robbers", 17, 32, 1, 0, 0) ->',
           '// P1: evade-R1-only via max=1 (ev->191 win->40)\n'
@@ -502,9 +491,7 @@ PATCHES = {
           '-> combat("Grave Robbers", 17, 32, 1, 0, 0) ->')],
     340: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect103\n\+ \[[^\n]*?-> sect26\n",
-          'If your total score is now 7 or less.\n'
-          'If your total score is now 8 or higher.\n'
-          '// P1: 3-dice sum Bow+3 <=7->103 else->26 (P8: ranges restored)\n'
+          '// P1: 3-dice sum Bow+3 <=7->103 else->26 (boring silent)\n'
           '~ b6_use_arrow()\n'
           '~ b6_use_arrow()\n'
           '~ b6_use_arrow()\n'
@@ -513,7 +500,7 @@ PATCHES = {
           '~ temp roll3 = roll_rnt()\n'
           '~ temp roll = roll1 + roll2 + roll3\n'
           '~ roll = roll + b6_bow_bonus()\n'
-          '**You pick {roll1}+{roll2}+{roll3}={roll}.**\n'
+          '// silent RNT (boring turn-to, no stakes text)\n'
           '{roll <= 7:\n'
           '    -> sect103\n'
           '- else:\n'
@@ -547,9 +534,44 @@ def main():
     if res is None:
         return 1
     patched, skipped = res
+    # Phase B: 56 loud RNT END-loss feedback (Issue #3 follow-up, presentation-only).
+    # P1 0=10 bespoke leaves -roll silent; insert generic bold after state change.
+    # Idempotent: skip if loud line present (bare or guarded form).
+    # Bare ** intentional; fix_bold_cond guards before compile.
+    loud56_done = []
+    for fname in CHUNKS:
+        fp = FULL / fname
+        ftext = read_text(fp)
+        if "=== sect56 ===" not in ftext:
+            continue
+        fhead, fspans = split_knots(ftext)
+        fknots = {sid: ftext[s:e] for sid, s, e in fspans}
+        if 56 not in fknots:
+            continue
+        knot56 = fknots[56]
+        # Match generic template only, not body prose (which says ENDURANCE).
+        if "You lose {roll} END" in knot56:
+            pass
+        else:
+            anchor56 = "~ lw_end = lw_end - roll\n"
+            if knot56.count(anchor56) != 1:
+                errors.append("sect56 loud RNT anchor found Nx (want 1x)")
+            else:
+                loud56 = anchor56 + "// P1: loud RNT END-loss feedback\n**You lose {roll} END. (END: {lw_end})**\n"
+                knot56 = knot56.replace(anchor56, loud56, 1)
+                fknots[56] = knot56
+                out56 = [fhead]
+                for sid, s, e in fspans:
+                    out56.append(fknots[sid])
+                write_text(fp, "".join(out56))
+                loud56_done.append(56)
+                if 56 not in patched and 56 not in skipped:
+                    patched.append(56)
+        break
     seen = set(patched) | set(skipped)
     missing = report_missing(PATCHES, seen, errors)
     print(f"p1: patched={sorted(patched)} skipped={sorted(skipped)}")
+    print(f"p1: loud56={sorted(loud56_done)}")
     counts = todo_counts(FULL, CHUNKS)
     print(f"p1: TODO remaining: {dict(sorted(counts.items()))} total={sum(counts.values())}")
     if errors:

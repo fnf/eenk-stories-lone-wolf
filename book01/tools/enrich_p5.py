@@ -371,11 +371,55 @@ def main():
             for sid, _s, _e in spans:
                 out.append(knots[sid])
             write_text(p, "".join(out))
+    # Phase D: RNT loud strip/pack-loss feedback (Issue #3 follow-up, presentation-only).
+    # Draft+P4 leave 188 pack-loss and 205/294 pre-RNT strips silent; insert generic
+    # bold after state changes. Idempotent: skip if loud line present (bare/guarded).
+    # Bare ** intentional; fix_bold_cond guards before compile. No book text.
+    loud_done = []
+    for fname in CHUNKS:
+        p = FULL / fname
+        text = read_text(p)
+        head, spans = split_knots(text)
+        knots = {sid: text[s:e] for sid, s, e in spans}
+        dirty = False
+        # 188 pack-loss branch (indented 4 spaces inside roll conditional).
+        if 188 in knots:
+            knot = knots[188]
+            if "Backpack lost. Pack:" not in knot:
+                anchor = "    // P5: verified (P8 P4)\n"
+                if knot.count(anchor) != 1:
+                    errors.append("sect188 loud pack-loss anchor found Nx (want 1x)")
+                else:
+                    loud = anchor + "    // P5: loud pack-loss feedback\n    **Backpack lost. Pack: {pack}, Meals: {meals}.**\n"
+                    knots[188] = knot.replace(anchor, loud, 1)
+                    loud_done.append(188)
+                    dirty = True
+        # 205/294 full strips before RNT roll (column 0).
+        for _sid in (205, 294):
+            if _sid not in knots:
+                continue
+            knot = knots[_sid]
+            if "Gear lost. Pack:" in knot:
+                continue
+            anchor2 = "~ potion_active = 0\n"
+            if knot.count(anchor2) != 1:
+                errors.append(f"sect{_sid} loud strip anchor found Nx (want 1x)")
+                continue
+            loud2 = anchor2 + "// P5: loud strip feedback\n**Gear lost. Pack: {pack}, Weapons: {weapons}, Meals: {meals}.**\n"
+            knots[_sid] = knot.replace(anchor2, loud2, 1)
+            loud_done.append(_sid)
+            dirty = True
+        if dirty:
+            out = [head]
+            for sid, _s, _e in spans:
+                out.append(knots[sid])
+            write_text(p, "".join(out))
     seen = set(patched) | set(skipped)
     missing = report_missing(PATCHES, seen, errors)
     # 283 handled in Phase B, not in PATCHES keys
     print(f"p5: explicit patched={sorted(patched)} skipped={sorted(skipped)}")
     print(f"p5: generic potion knots={sorted(gen_patched)}")
+    print(f"p5: loud RNT strips={sorted(loud_done)}")
     counts = todo_counts(FULL, CHUNKS)
     print(f"p5: TODO remaining: {dict(sorted(counts.items()))} total={sum(counts.values())}")
     if errors:

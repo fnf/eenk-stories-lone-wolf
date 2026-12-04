@@ -43,6 +43,7 @@
     "enrich_p8",
     "enrich_p9",
     "enrich_p10",
+    "enrich_p11",
     "fix_bold_cond",
     "compile",
     "qa"

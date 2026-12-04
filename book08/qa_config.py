@@ -19,6 +19,7 @@ P11 (Dec 02): Sword4/Lodestone/Pass gates + 305/242 choices + 269 toolkit + 287/
 P12 (Dec 02): single-potion 331/349/178/156 + Bow-kept/Mace/Bow-loss + multi-Sack/Map/labels/top-up; expects unchanged (gated49->51 INFO-only).
 P13 (Dec 02): Alether-pre/214/Ring/Vet/269/labels/dup; expects unchanged (gated51->52 INFO-only).
 P14 (Dec 02): 13-cap6/258-gate/316-afford/269-comments; expects unchanged (gated52 INFO-only).
+P15 (Dec 04): RNT presentation verify 16/16 + loud sweep 18/86 (0 patched, P1/P9 intact); expects unchanged (gated52).
 """
 
 QA = {

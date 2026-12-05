@@ -1,0 +1,305 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "code": "09tcof",
+  "cover_epub": "09tcof.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "Cauldronoffear.jpg",
+  "id": "09",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "09 - The Cauldron of Fear",
+  "number": 9,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p5",
+    "enrich_p6",
+    "enrich_p9",
+    "enrich_p10",
+    "enrich_p11",
+    "enrich_p12",
+    "enrich_p13",
+    "enrich_p14",
+    "enrich_p15",
+    "enrich_p16",
+    "enrich_p17",
+    "enrich_p18",
+    "enrich_p19",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 350,
+  "signal_method_note": "Locked P6: B08 27-signal set verified on B9 raws (death17 real no-title-FP, rnt20 exact=built20, shield9 incl 182 item-rule + lore/verb, gamble4 115/204 stakes-real + lore, horse49/bow36wb/ship24 theme-real, laumspur0 sects kit-only, lorestone14/sword12; triage-only, enrich source-verified)",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "weaponmastery"
+      ],
+      "name": "dis_weaponmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal control"
+      ],
+      "name": "dis_animal_control",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "curing"
+      ],
+      "name": "dis_curing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "invisibility"
+      ],
+      "name": "dis_invisibility",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "huntmastery"
+      ],
+      "name": "dis_huntmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "pathsmanship"
+      ],
+      "name": "dis_pathsmanship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-surge"
+      ],
+      "name": "dis_psi_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-screen"
+      ],
+      "name": "dis_psi_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "nexus"
+      ],
+      "name": "dis_nexus",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "divination"
+      ],
+      "name": "dis_divination",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "ship",
+        "ships",
+        "passage",
+        "passages",
+        "boat",
+        "boats",
+        "sail",
+        "sails",
+        "sailing",
+        "captain",
+        "captains"
+      ],
+      "name": "ship",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "cartwheel",
+        "cartwheels",
+        "gamble",
+        "gambles",
+        "gambling",
+        "bet",
+        "bets",
+        "betting",
+        "wager",
+        "wagers"
+      ],
+      "name": "gamble",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shop",
+        "buy",
+        "sell",
+        "pay",
+        "price",
+        "cost"
+      ],
+      "name": "shop",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "torch",
+        "torches",
+        "tinderbox",
+        "firesphere",
+        "lantern",
+        "lanterns"
+      ],
+      "name": "torch",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "horse",
+        "horses"
+      ],
+      "name": "horse",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "bow",
+        "bows",
+        "arrow",
+        "arrows",
+        "quiver"
+      ],
+      "name": "bow",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "lorestone"
+      ],
+      "name": "lorestone",
+      "word_boundary": false
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/09tcof",
+  "summary_title": "Book 9",
+  "title": "Lone Wolf 9: The Cauldron of Fear"
+}

@@ -1,10 +1,10 @@
 # Lone Wolf toolchain (pinned, reproducible)
 
-One-command build per book: `python tools/build.py --book 01|02|03|04|05|06|07|08`
-(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`, `book04/build.sh`, `book05/build.sh`, `book06/build.sh`, `book07/build.sh`, `book08/build.sh`)
+One-command build per book: `python tools/build.py --book 01|02|03|04|05|06|07|08|09`
+(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`, `book04/build.sh`, `book05/build.sh`, `book06/build.sh`, `book07/build.sh`, `book08/build.sh`, `book09/build.sh`)
 (run in Git Bash on Windows, or any POSIX shell). Exact steps come from
 `bookNN/book.json` (`gen_crt` → `ingest` → `draft` → `enrich_p*` →
-`fix_bold_cond` (B1–B8) / `prune_checkpoints` (B1, obsolete post-autocheckpoint) → `compile` →
+`fix_bold_cond` (B1–B9) / `prune_checkpoints` (B1, obsolete post-autocheckpoint) → `compile` →
 QA). Use `--skip-compile` / `--skip-qa` for partial runs.
 The 128B `.bin` title header is stamped automatically after every
 `inkcpp_cl` compile. Append `--with-media` for the `.media` sidecar,

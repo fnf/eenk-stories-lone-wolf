@@ -59,7 +59,7 @@ import zipfile
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09")
 
 # eenky imagePacker.js processImage() defaults.
 REGULAR_MAX_W, REGULAR_MAX_H = 440, 760
@@ -420,7 +420,7 @@ def package_book(book, cover=None, thumbnail=None, with_eenk=False,
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Build .media + .bin header (+ .eenk).")
     ap.add_argument("--book", action="append", default=[],
-                    help="book number 01|02|03|04|05|06|07|08 (repeatable)")
+                    help="book number 01|02|03|04|05|06|07|08|09 (repeatable)")
     ap.add_argument("--all", action="store_true", help="all books")
     ap.add_argument("--cover", default=None,
                     help="optional cover image override (JPG/PNG)")
@@ -441,7 +441,7 @@ def main(argv=None):
         ap.error("need --book NN and/or --all")
     for b in books:
         if b not in BOOKS:
-            print("ERROR: unknown --book '%s' (want 01|02|03|04|05|06|07|08)" % b,
+            print("ERROR: unknown --book '%s' (want 01|02|03|04|05|06|07|08|09)" % b,
                   file=sys.stderr)
             return 1
     for b in books:

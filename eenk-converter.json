@@ -169,6 +169,24 @@
           "extractTo": "08 - The Jungle of Horrors/xhtml"
         }
       ]
+    },
+    {
+      "id": "09",
+      "title": "Book 9: The Cauldron of Fear",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book09/build/full/book09_full.ink",
+      "outputName": "lonewolf09",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/09tcof.epub",
+          "dest": "09 - The Cauldron of Fear/09tcof.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/09tcof/09tcof.zip",
+          "dest": "09 - The Cauldron of Fear/09tcof.xhtml.zip",
+          "extractTo": "09 - The Cauldron of Fear/xhtml"
+        }
+      ]
     }
   ]
 }

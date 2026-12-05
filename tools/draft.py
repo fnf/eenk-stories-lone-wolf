@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full-book auto-draft for Lone Wolf Books 1-8 to Ink (structural, stdlib only) -- shared Wave 2B.
+"""Full-book auto-draft for Lone Wolf Books 1-9 to Ink (structural, stdlib only) -- shared Wave 2B.
 
 Parses div.maintext only. Emits Ink draft with prose passthrough at
 runtime. This script contains only code, regexes and templates.
@@ -14,7 +14,7 @@ bookXX/book.json (data only). INCLUDE strings stay config constants so a
 later engine/ move is a one-line config change.
 
 Usage:
-    python tools/draft.py --book 01|02|03|04|05|06|07|08 [--force]   (from Lone Wolf/)
+    python tools/draft.py --book 01|02|03|04|05|06|07|08|09 [--force]   (from Lone Wolf/)
     python tools/draft.py --all [--force]
 """
 import argparse
@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09")
 
 # Per-book config (set by configure(); module globals so the shared emit
 # engine below stays identical to the legacy per-book scripts).
@@ -870,6 +870,19 @@ def build_sections():
                     continue
                 has_rnd = "random.htm" in inner.lower()
                 bodies.append({"text": txt, "has_rnd": has_rnd, "raw": inner})
+        # Book9 P1: prompt-in-choice (sect314): p.choice with random.htm but
+        # 0 sect links is an RNT prompt paragraph, not a divert choice.
+        # Promote to bodies (preserves prose + graph); only mixed case.
+        # B01-B08 safe: only B09 314 has zero+has_rnd (B03 61/94 zeros are
+        # has_rnd False, B01/B05/B06 random choices are linked).
+        _linked_n = sum(1 for c in choices if c["target"] is not None)
+        _prompt_z = [c for c in choices if c["target"] is None and c.get("has_rnd")]
+        if _linked_n and _prompt_z:
+            for _pz in _prompt_z:
+                _ptxt = (_pz.get("full") or "").strip()
+                if _ptxt:
+                    bodies.append({"text": _ptxt, "has_rnd": True, "raw": ""})
+            choices = [c for c in choices if not (c["target"] is None and c.get("has_rnd"))]
         has_prompt = any(b["has_rnd"] for b in bodies)
         # P10: signposts in order, 0 sect-links (link graph unchanged).
         signposts = []
@@ -1155,7 +1168,7 @@ def emit_knot(sid, sec, fl):
     L.append(f"=== sect{sid} ===")
     # All books auto: upstream @autocheckpoint firmware owns the unnamed slot;
     # emit no manual CHECKPOINT. Future books opt in explicitly.
-    if BOOK_ID not in ("01", "02", "03", "04", "05", "06", "07", "08"):
+    if BOOK_ID not in ("01", "02", "03", "04", "05", "06", "07", "08", "09"):
         L.append("# CHECKPOINT")
     has_combat = fl["has_combat"]
     # P7: combat knots skip entry healing(0); only post healing(1) after
@@ -2122,7 +2135,7 @@ def run_book(book, force):
         # All books auto: opt into upstream firmware auto-checkpoint (FW StoryMetadata
         # FLAG_AUTO_CHECKPOINT bit1; package_media bakes flags from this tag).
         # Future books opt in explicitly.
-        if BOOK_ID in ("01", "02", "03", "04", "05", "06", "07", "08"):
+        if BOOK_ID in ("01", "02", "03", "04", "05", "06", "07", "08", "09"):
             f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n  @autocheckpoint\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
         else:
             f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
@@ -2158,7 +2171,7 @@ def run_book(book, force):
 
 
 def main(argv=None):
-    """CLI: --book 01|02|03|04|05|06|07|08 (repeatable) or --all, with --force."""
+    """CLI: --book 01|02|03|04|05|06|07|08|09 (repeatable) or --all, with --force."""
     ap = argparse.ArgumentParser(description="Full-book auto-draft (shared).")
     ap.add_argument("--book", action="append", choices=list(BOOKS), default=[],
                     help="book number (repeatable)")

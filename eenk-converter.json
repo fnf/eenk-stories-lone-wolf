@@ -187,6 +187,24 @@
           "extractTo": "09 - The Cauldron of Fear/xhtml"
         }
       ]
+    },
+    {
+      "id": "10",
+      "title": "Book 10: The Dungeons of Torgar",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book10/build/full/book10_full.ink",
+      "outputName": "lonewolf10",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/10tdot.epub",
+          "dest": "10 - The Dungeons of Torgar/10tdot.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/10tdot/10tdot.zip",
+          "dest": "10 - The Dungeons of Torgar/10tdot.xhtml.zip",
+          "extractTo": "10 - The Dungeons of Torgar/xhtml"
+        }
+      ]
     }
   ]
 }

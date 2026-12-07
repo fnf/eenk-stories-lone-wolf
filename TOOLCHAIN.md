@@ -1,10 +1,10 @@
 # Lone Wolf toolchain (pinned, reproducible)
 
-One-command build per book: `python tools/build.py --book 01|02|03|04|05|06|07|08|09`
-(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`, `book04/build.sh`, `book05/build.sh`, `book06/build.sh`, `book07/build.sh`, `book08/build.sh`, `book09/build.sh`)
+One-command build per book: `python tools/build.py --book 01|02|03|04|05|06|07|08|09|10`
+(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`, `book04/build.sh`, `book05/build.sh`, `book06/build.sh`, `book07/build.sh`, `book08/build.sh`, `book09/build.sh`, `book10/build.sh`)
 (run in Git Bash on Windows, or any POSIX shell). Exact steps come from
 `bookNN/book.json` (`gen_crt` → `ingest` → `draft` → `enrich_p*` →
-`fix_bold_cond` (B1–B9) / `prune_checkpoints` (B1, obsolete post-autocheckpoint) → `compile` →
+`fix_bold_cond` (B1–B10) / `prune_checkpoints` (B1, obsolete post-autocheckpoint) → `compile` →
 QA). Use `--skip-compile` / `--skip-qa` for partial runs.
 The 128B `.bin` title header is stamped automatically after every
 `inkcpp_cl` compile. Append `--with-media` for the `.media` sidecar,
@@ -62,7 +62,7 @@ custom cover image for this build (implies `--with-media`).
 - eenk FW: https://github.com/t0mg/eenk.git (upstream, v0.2.2+ supports
   `@autocheckpoint` metadata flag bit 1 = automatic pre-choice checkpoints) /
   https://github.com/fnf/eenk.git (fork with undo + save-prudence).
-  B1–B8 use upstream `@autocheckpoint` (0 manual `# CHECKPOINT`, flags=3;
+  B1–B10 use upstream `@autocheckpoint` (0 manual `# CHECKPOINT`, flags=3;
   B1 P11 prune obsolete), so Rewind in upstream eenk v0.2.2+ returns to the
   previous player choice — including from linear/death knots — without
   overwriting the checkpoint slot on dead-ends.
@@ -105,7 +105,7 @@ Note: `--with-media` still needs the compiled `.bin` (header stamp); without `in
   gate so a re-flattened 266 fails QA before it reaches inkcpp.
 - Checkpoint-rule: eenk keeps ONE unnamed checkpoint. Keep `# CHECKPOINT` only
   where rewind is useful (player `+` choice, `roll_rnt()` retry, `combat()` retry).
-  Enforced by upstream `@autocheckpoint` (B1–B8, 0 manual; `prune_checkpoints.py` B1-only obsolete).
+  Enforced by upstream `@autocheckpoint` (B1–B10, 0 manual; `prune_checkpoints.py` B1-only obsolete).
 
 ## QA
 

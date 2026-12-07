@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single build orchestrator for Lone Wolf Books 1-10 -- Wave 2B.
+"""Single build orchestrator for Lone Wolf Books 1-11 -- Wave 2B.
 
 Replaces bookXX/build.sh (now thin wrappers exec'ing this script).
 Steps come from bookXX/book.json ``pipeline`` in order; QA honours the
@@ -36,9 +36,9 @@ Compiler resolution:
                .eenk comes from the eenky GUI); a failing run is ERROR.
 
 book.json schema (JSON has no comments -- this docstring is the note):
-    id               "01"|"02"|"03"|"04"|"05"|"06"|"07"|"08"|"09"|"10"
+    id               "01"|"02"|"03"|"04"|"05"|"06"|"07"|"08"|"09"|"10"|"11"
     code             Project Aon code, e.g. "01fftd"
-    number           1..10 (human book number; summary titles, hints)
+    number           1..11 (human book number; summary titles, hints)
     title            header @title, e.g. "Lone Wolf 1: Flight from the Dark"
     author           header @author ("Joe Dever")
     materials_dir    dir under $LONEWOLF_MATERIALS, e.g. "01 - Flight from the Dark"
@@ -46,8 +46,8 @@ book.json schema (JSON has no comments -- this docstring is the note):
     cover_src        fallback cover JPG basename in materials_dir
     cover_epub       EPUB basename holding 600x800 cover.jpg (preferred)
     cover_name       build output name ("cover.jpg")
-    section_count    350 (B1-4,B6,B7,B8,B9,B10) / 400 (B5)
-    chunks           [[1,120],...] (B1-4,B6,B7,B8,B9,B10 3-chunk / B5 4-chunk, filenames derived)
+    section_count    350 (B1-4,B6,B7,B8,B9,B10,B11) / 400 (B5)
+    chunks           [[1,120],...] (B1-4,B6,B7,B8,B9,B10,B11 3-chunk / B5 4-chunk, filenames derived)
     includes         INCLUDE lines for the main .ink, e.g.
                      ["../../../engine/crt.ink", "../../../engine/toolkit.ink",
                       "../../rules.ink"] (Wave 3 shared engine + per-book rules)
@@ -72,7 +72,7 @@ import sys
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11")
 INKLECATE_FALLBACK = (LW_ROOT / "book01" / "tools" / "bin"
                       / "inklecate_win" / "inklecate.exe")
 
@@ -329,7 +329,7 @@ def build_book(book, skip_qa=False, skip_compile=False, skip_bin=False,
 def main(argv=None):
     ap = Parser(description="Lone Wolf single build orchestrator.")
     ap.add_argument("--book", action="append", default=[],
-                    help="book number 01|02|03|04|05|06|07|08|09|10 (repeatable)")
+                    help="book number 01|02|03|04|05|06|07|08|09|10|11 (repeatable)")
     ap.add_argument("--all", action="store_true", help="all books")
     ap.add_argument("--skip-qa", action="store_true", help="skip QA scripts")
     ap.add_argument("--skip-compile", action="store_true",
@@ -351,7 +351,7 @@ def main(argv=None):
     for b in books:
         if b not in BOOKS:
             print("ERROR: unknown --book '" + str(b)
-                  + "' (want 01|02|03|04|05|06|07|08|09|10)", file=sys.stderr)
+                  + "' (want 01|02|03|04|05|06|07|08|09|10|11)", file=sys.stderr)
             return 1
     for b in books:
         rc = build_book(b, skip_qa=args.skip_qa,

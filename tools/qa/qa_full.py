@@ -101,8 +101,9 @@ def main():
 
     orphans = sorted([s for s in knots if incoming.get(s, 0) == 0])
     print(f"ORPHANS raw count={len(orphans)} list={orphans}")
-    orphans_excl = [s for s in orphans if s not in (1,) + tuple(terminals)]
-    print(f"ORPHANS excl start/death/terminal: {orphans_excl}")
+    orphan_allow = set(cfg.get("orphan_allow", []))
+    orphans_excl = [s for s in orphans if s not in (1,) + tuple(terminals) and s not in orphan_allow]
+    print(f"ORPHANS excl start/death/terminal+allow{sorted(orphan_allow)}: {orphans_excl}")
     print(f"GATE orphans {fail_tag('orphans', bool(orphans_excl))}")
 
     main_p = full / ("book%s_full.ink" % book)

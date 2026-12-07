@@ -2,7 +2,7 @@
 
 Playable Lone Wolf gamebook ports for the eenk firmware on Xteink X4 readers, built on the Ink scripting system.
 
-Books 1-5 are done and playable, with illustrations (B1-B3 20, B4 21, B5 24 interior images + cover per book). The same pipeline reuses for Books 6-29. Gameplay is full-auto: combat, inventory, and choice filtering are handled for you.
+Books 1-11 are done and playable, with illustrations (20+ interior images + smalls + cover per book; per-book READMEs authoritative). The same pipeline reuses for Books 12-29. Gameplay is full-auto: combat, inventory, and choice filtering are handled for you.
 
 This repo contains only the porting pipeline and game engine. Book text and images are not included — the build downloads them locally from Project Aon and converts them on your machine.
 
@@ -21,7 +21,7 @@ Prerequisites:
 1. Download the book raws (gitignored, stays on your machine):
 
 ```bash
-./download_books.sh 1 5
+./download_books.sh 1 11
 ```
 
 2. Point the build at the compilers (or put them on `PATH`):

@@ -205,6 +205,24 @@
           "extractTo": "10 - The Dungeons of Torgar/xhtml"
         }
       ]
+    },
+    {
+      "id": "11",
+      "title": "Book 11: The Prisoners of Time",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book11/build/full/book11_full.ink",
+      "outputName": "lonewolf11",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/11tpot.epub",
+          "dest": "11 - The Prisoners of Time/11tpot.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/11tpot/11tpot.zip",
+          "dest": "11 - The Prisoners of Time/11tpot.xhtml.zip",
+          "extractTo": "11 - The Prisoners of Time/xhtml"
+        }
+      ]
     }
   ]
 }

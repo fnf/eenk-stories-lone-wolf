@@ -241,6 +241,24 @@
           "extractTo": "12 - The Masters of Darkness/xhtml"
         }
       ]
+    },
+    {
+      "id": "13",
+      "title": "Book 13: The Plague Lords of Ruel",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book13/build/full/book13_full.ink",
+      "outputName": "lonewolf13",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/13tplor.epub",
+          "dest": "13 - The Plague Lords of Ruel/13tplor.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/13tplor/13tplor.zip",
+          "dest": "13 - The Plague Lords of Ruel/13tplor.xhtml.zip",
+          "extractTo": "13 - The Plague Lords of Ruel/xhtml"
+        }
+      ]
     }
   ]
 }

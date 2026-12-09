@@ -223,6 +223,24 @@
           "extractTo": "11 - The Prisoners of Time/xhtml"
         }
       ]
+    },
+    {
+      "id": "12",
+      "title": "Book 12: The Masters of Darkness",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book12/build/full/book12_full.ink",
+      "outputName": "lonewolf12",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/12tmod.epub",
+          "dest": "12 - The Masters of Darkness/12tmod.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/12tmod/12tmod.zip",
+          "dest": "12 - The Masters of Darkness/12tmod.xhtml.zip",
+          "extractTo": "12 - The Masters of Darkness/xhtml"
+        }
+      ]
     }
   ]
 }

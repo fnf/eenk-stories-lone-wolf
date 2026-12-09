@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Single build orchestrator for Lone Wolf Books 1-11 -- Wave 2B.
+"""Single build orchestrator for Lone Wolf Books 1-12 -- Wave 2B.
 
 Replaces bookXX/build.sh (now thin wrappers exec'ing this script).
 Steps come from bookXX/book.json ``pipeline`` in order; QA honours the
@@ -72,7 +72,7 @@ import sys
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12")
 INKLECATE_FALLBACK = (LW_ROOT / "book01" / "tools" / "bin"
                       / "inklecate_win" / "inklecate.exe")
 
@@ -329,7 +329,7 @@ def build_book(book, skip_qa=False, skip_compile=False, skip_bin=False,
 def main(argv=None):
     ap = Parser(description="Lone Wolf single build orchestrator.")
     ap.add_argument("--book", action="append", default=[],
-                    help="book number 01|02|03|04|05|06|07|08|09|10|11 (repeatable)")
+                    help="book number 01|02|03|04|05|06|07|08|09|10|11|12 (repeatable)")
     ap.add_argument("--all", action="store_true", help="all books")
     ap.add_argument("--skip-qa", action="store_true", help="skip QA scripts")
     ap.add_argument("--skip-compile", action="store_true",
@@ -351,7 +351,7 @@ def main(argv=None):
     for b in books:
         if b not in BOOKS:
             print("ERROR: unknown --book '" + str(b)
-                  + "' (want 01|02|03|04|05|06|07|08|09|10|11)", file=sys.stderr)
+                  + "' (want 01|02|03|04|05|06|07|08|09|10|11|12)", file=sys.stderr)
             return 1
     for b in books:
         rc = build_book(b, skip_qa=args.skip_qa,

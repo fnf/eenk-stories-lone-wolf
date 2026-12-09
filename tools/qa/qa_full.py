@@ -111,13 +111,60 @@ def main():
         main_txt = main_p.read_text(encoding="utf-8")
     except FileNotFoundError:
         main_txt = ""
+    _seg = (main_txt.split("=== book_intro ===", 1)[1].split("===", 1)[0]
+            if "=== book_intro ===" in main_txt else "")
+    _first = next((ln.strip() for ln in _seg.splitlines() if ln.strip()), "")
+    title_ok = _first.startswith(chr(123) + chr(34) * 2 + chr(125) + "**")
+    _tseg = (main_txt.split("=== story_so_far ===", 1)[1].split("===", 1)[0]
+            if "=== story_so_far ===" in main_txt else "")
+    _tfirst = next((ln.strip() for ln in _tseg.splitlines() if ln.strip()), "")
+    tssf_head_ok = _tfirst.startswith(chr(123) + chr(34) * 2 + chr(125) + chr(42) * 2 + "The Story So Far" + chr(42) * 2)
+    # Story So Far is entered by a straight divert from book_intro, never a
+    # `+ [The Story So Far.]` choice the reader must press to see it.
+    tssf_ok = ("=== story_so_far ===" in main_txt and "-> story_so_far" in _seg
+               and "+ [The Story So Far.]" not in main_txt and "**The Story So Far**" in main_txt and tssf_head_ok)
     intro_ok = ("=== book_intro ===" in main_txt and "-> book_intro" in main_txt
                 and "-> new_character ->" in main_txt and "-> sect1" in main_txt
                 and "Begin your journey." in main_txt
                 and "@autocheckpoint" in main_txt
+                and tssf_ok and title_ok
                 and "# CHECKPOINT" not in main_txt)
-    print(f"INTRO book_intro in {main_p.name} (want True): {intro_ok}")
+    print(f"INTRO book_intro in {main_p.name} (want True): {intro_ok} tssf={tssf_ok} title_bold={title_ok}")
     print(f"GATE intro {fail_tag('intro', not intro_ok)}")
+    _GUARD = chr(123) + chr(34) * 2 + chr(125)
+    _SECT_HEAD_RE = re.compile("^(" + re.escape(_GUARD) + ")?" + re.escape(chr(42) * 2) + r"Section (\d+)" + re.escape(chr(42) * 2) + "$")
+    _DISP_RE = re.compile(r": COMBAT SKILL \d+ ENDURANCE \d+")
+    _head_bad = []
+    _disp_bad = []
+    _sign_bad = []
+    for _sid, _lines in knots.items():
+        _found = []
+        for _ln in _lines:
+            _s = _strip(_ln).strip()
+            _hm = _SECT_HEAD_RE.match(_s)
+            if _hm:
+                _found.append(int(_hm.group(2)))
+            if _DISP_RE.search(_s) and not (_s.startswith(_GUARD + chr(42) * 2) or _s.startswith(chr(42) * 2)):
+                _disp_bad.append(_sid)
+            if _s.startswith("Signpost:"):
+                _sign_bad.append(_sid)
+        if _found:  # printed "Section N" heading: section numbers are internal addressing, NEVER printed
+            _head_bad.append(_sid)
+    print(f"HEADINGS sect_printed={sorted(set(_head_bad))} combat_disp_plain={sorted(set(_disp_bad))} signpost_plain={sorted(set(_sign_bad))} (want [] [] [])")
+    print(f"GATE headings {fail_tag('headings', bool(_head_bad or _disp_bad or _sign_bad))}")
+    _CONT_PAGE_RE = re.compile(r"^\+ \[Continue\.] \*\*Continue\.\*\*(<br>)? -> (?:cont\d+|story_so_far_\d+)$")
+    _cont_bad = []
+    for _sid, _lines in knots.items():
+        for _ln in _lines:
+            _cm = _CONT_PAGE_RE.match(_strip(_ln).strip())
+            if _cm and not _cm.group(1):
+                _cont_bad.append(_sid)
+    for _ln in main_txt.splitlines():
+        _cm = _CONT_PAGE_RE.match(_strip(_ln).strip())
+        if _cm and not _cm.group(1):
+            _cont_bad.append("main")
+    print(f"CONTINUE paging_no_br={sorted(set(_cont_bad), key=str)} (want [])")
+    print(f"GATE continue_newline {fail_tag('continue_newline', bool(_cont_bad))}")
 
     fan_distinct = collections.Counter()
     fan_total = collections.Counter()

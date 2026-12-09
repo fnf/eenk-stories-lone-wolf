@@ -320,7 +320,7 @@ def main():
                 else:
                     # Insert Continue choice + stitch after second prose (P2).
                     insert = ("// P9: split long victory (46.4 wrapped -> 23.8+22.6, preserves END)\n"
-                              "+ [Continue.] **Continue.** -> cont350\n"
+                              "+ [Continue.] **Continue.**<br> -> cont350\n"
                               "- (cont350)\n")
                     lines.insert(prose_idxs[1]+1, insert)
                     new_knot = "".join(lines)

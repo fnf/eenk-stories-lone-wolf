@@ -259,6 +259,24 @@
           "extractTo": "13 - The Plague Lords of Ruel/xhtml"
         }
       ]
+    },
+    {
+      "id": "14",
+      "title": "Book 14: The Captives of Kaag",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book14/build/full/book14_full.ink",
+      "outputName": "lonewolf14",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/14tcok.epub",
+          "dest": "14 - The Captives of Kaag/14tcok.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/14tcok/14tcok.zip",
+          "dest": "14 - The Captives of Kaag/14tcok.xhtml.zip",
+          "extractTo": "14 - The Captives of Kaag/xhtml"
+        }
+      ]
     }
   ]
 }

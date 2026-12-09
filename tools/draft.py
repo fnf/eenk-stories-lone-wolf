@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full-book auto-draft for Lone Wolf Books 1-13 to Ink (structural, stdlib only) -- shared Wave 2B.
+"""Full-book auto-draft for Lone Wolf Books 1-14 to Ink (structural, stdlib only) -- shared Wave 2B.
 
 Parses div.maintext only. Emits Ink draft with prose passthrough at
 runtime. This script contains only code, regexes and templates.
@@ -14,7 +14,7 @@ bookXX/book.json (data only). INCLUDE strings stay config constants so a
 later engine/ move is a one-line config change.
 
 Usage:
-    python tools/draft.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13 [--force]   (from Lone Wolf/)
+    python tools/draft.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14 [--force]   (from Lone Wolf/)
     python tools/draft.py --all [--force]
 """
 import argparse
@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14")
 
 # Per-book config (set by configure(); module globals so the shared emit
 # engine below stays identical to the legacy per-book scripts).
@@ -1168,7 +1168,7 @@ def emit_knot(sid, sec, fl):
     L.append(f"=== sect{sid} ===")
     # All books auto: upstream @autocheckpoint firmware owns the unnamed slot;
     # emit no manual CHECKPOINT. Future books opt in explicitly.
-    if BOOK_ID not in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"):
+    if BOOK_ID not in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"):
         L.append("# CHECKPOINT")
     has_combat = fl["has_combat"]
     # P7: combat knots skip entry healing(0); only post healing(1) after
@@ -1176,6 +1176,8 @@ def emit_knot(sid, sec, fl):
     # for Book 1 (321 heal0 + 29 heal1, no overlap); guard is semantic.
     if not has_combat:
         L.append("~ end_section_healing(0)")
+    # Section numbers are internal graph addressing only: NEVER print
+    # them (no "Section N" heading) — readers must not see them.
     # Silent-boring RNT: compute early so prompt bodies can be stripped.
     # Boring = all plain RNT branches pure range + turn-to. single_cost
     # never silent (cost in bodies, always interesting).
@@ -1225,11 +1227,11 @@ def emit_knot(sid, sec, fl):
     for s in sec.get("signposts", []):
         t = ink_escape_body(s)
         if t:
-            L.append(f"Signpost: {t}")
+            L.append(chr(42)*2 + "Signpost: " + t + chr(42)*2)
     for c in sec["combats"]:
         t = ink_escape_body(c["disp"])
         if t:
-            L.append(t)
+            L.append(chr(42)*2 + t + chr(42)*2)
     for d in sec["dead"]:
         t = ink_escape_body(d)
         if t:
@@ -2019,6 +2021,64 @@ def extract_title_intro():
     return (h1, h2, blurb)
 
 
+def extract_story_so_far():
+    """Parse tssf.htm 'The Story So Far' recap (shared, stdlib only).
+
+    Returns the maintext paras (prose only, no headings) or None when
+    tssf.htm is missing/unparsed/empty. Project Aon tssf files are linear
+    prose: 0 figures, 0 signposts, 0 section links in books 1-14, so no
+    choice/divert handling is needed; figure paras, if ever present, are
+    skipped with a WARN (never silently dropped). No book text embedded.
+    """
+    t_p = SRC / "tssf.htm"
+    if not t_p.exists():
+        print(f"WARN: missing {t_p}, skipping story-so-far", file=sys.stderr)
+        return None
+    try:
+        raw = t_p.read_text(encoding="utf-8", errors="replace")
+        parser = MaintextParser()
+        parser.feed(raw)
+    except Exception as e:
+        print(f"WARN: tssf.htm read failed: {e}, skipping story-so-far", file=sys.stderr)
+        return None
+    texts = []
+    n_ill = 0
+    for _cls, _html in parser.paras:
+        if _cls == "__ill__":
+            n_ill += 1
+            continue
+        t = to_text(_html)
+        if t:
+            texts.append(t)
+    if n_ill:
+        print(f"WARN: tssf.htm {n_ill} figure(s) skipped in {t_p}", file=sys.stderr)
+    if not texts:
+        print(f"WARN: empty story-so-far in {t_p}, skipping", file=sys.stderr)
+        return None
+    return texts
+
+
+def tssf_pages(paras, limit=1600):
+    """Group recap paras into pages (<=limit chars/page, split between
+    paras only) so long recaps (B9-B13 ~1400-2300 words) paginate with
+    [Continue.] instead of one over-long knot. ~1600 chars stays well
+    under the 40-wrapped-line readability ceiling (2400 chars)."""
+    pages = []
+    cur = []
+    cur_len = 0
+    for pa in paras:
+        n = len(pa) + 1
+        if cur and cur_len + n > limit:
+            pages.append(cur)
+            cur = []
+            cur_len = 0
+        cur.append(pa)
+        cur_len += n
+    if cur:
+        pages.append(cur)
+    return pages
+
+
 def run_book(book, force):
     configure(book)
     if not SRC.exists():
@@ -2130,12 +2190,13 @@ def run_book(book, force):
     # Title-page intro (shared): h1/h2 + blurb paras before author bio.
     # Linear, no CHECKPOINT, prose plain, choice **bold** per bold-rule.
     intro = extract_title_intro()
+    tssf = extract_story_so_far() if intro is not None else None
     main_p = OUT / MAIN_NAME
     with main_p.open("w", encoding="utf-8", newline="\n") as f:
         # All books auto: opt into upstream firmware auto-checkpoint (FW StoryMetadata
         # FLAG_AUTO_CHECKPOINT bit1; package_media bakes flags from this tag).
         # Future books opt in explicitly.
-        if BOOK_ID in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13"):
+        if BOOK_ID in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14"):
             f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n  @autocheckpoint\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
         else:
             f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
@@ -2154,14 +2215,40 @@ def run_book(book, force):
             f.write("\n-> book_intro\n\n")
             f.write("=== book_intro ===\n")
             if _h1:
-                f.write(ink_escape_body(_h1) + "\n")
+                # Design rule: first-page book title is bold so it stands
+                # out (headings are not prose; bold rule exempts them).
+                # Line-start ** needs the {""} guard (fix_bold_cond only
+                # scans chunks/toolkit, not this main file).
+                f.write(chr(123) + chr(34) * 2 + chr(125) + "**" + ink_escape_body(_h1) + "**\n")
             if _h2:
                 f.write(ink_escape_body(_h2) + "\n")
             if _h1 or _h2:
                 f.write("\n")
             for _pa in _paras:
                 f.write(ink_escape_body(_pa) + "\n\n")
-            f.write("+ [Begin your journey.] **Begin your journey.** -> start\n\n")
+            # Design rule: The Story So Far sits after the intro blurb and
+            # before character creation (start -> wizard -> sect1).
+            _pages = tssf_pages(tssf) if tssf else []
+            if _pages:
+                # Not a choice to press: divert straight in (intro +
+                # TSSF page 1 stays <40 wrapped lines); the only choices
+                # here are [Continue.] page-turns and [Begin your journey.].
+                f.write("-> story_so_far\n\n")
+                for _i, _page in enumerate(_pages):
+                    _name = "story_so_far" if _i == 0 else "story_so_far_%d" % (_i + 1)
+                    f.write("=== %s ===\n" % _name)
+                    if _i == 0:
+                        f.write(chr(123) + chr(34) * 2 + chr(125) + "**The Story So Far**\n\n")
+                    for _pa in _page:
+                        f.write(ink_escape_body(_pa) + "\n\n")
+                    if _i + 1 < len(_pages):
+                        # <br> = newline in eenk: without it the choice
+                        # output glues onto the next page's first paragraph.
+                        f.write("+ [Continue.] **Continue.**<br> -> story_so_far_%d\n\n" % (_i + 2))
+                    else:
+                        f.write("+ [Begin your journey.] **Begin your journey.** -> start\n\n")
+            else:
+                f.write("+ [Begin your journey.] **Begin your journey.** -> start\n\n")
             f.write("=== start ===\n")
             f.write("-> new_character ->\n")
             f.write("-> sect1\n")
@@ -2171,7 +2258,7 @@ def run_book(book, force):
 
 
 def main(argv=None):
-    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13 (repeatable) or --all, with --force."""
+    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14 (repeatable) or --all, with --force."""
     ap = argparse.ArgumentParser(description="Full-book auto-draft (shared).")
     ap.add_argument("--book", action="append", choices=list(BOOKS), default=[],
                     help="book number (repeatable)")

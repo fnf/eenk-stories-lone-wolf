@@ -306,7 +306,7 @@ def main():
                     else:
                         insert = (
                             "// P9: split long victory (preserves END)\n"
-                            "+ [Continue.] **Continue.** -> cont350\n"
+                            "+ [Continue.] **Continue.**<br> -> cont350\n"
                             "- (cont350)\n"
                         )
                         klines.insert(prose_idxs[1]+1, insert)

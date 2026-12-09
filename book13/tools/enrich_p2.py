@@ -593,7 +593,7 @@ def split_pass(errors):
             for n, cut in enumerate(sorted(cuts, reverse=True)):
                 cont = f"cont{sid}{n}"
                 insert = (f"{SPLIT_MARKER} (Continue paging, 0 sect diverts)\n"
-                          f"+ [Continue.] **Continue.** -> {cont}\n"
+                          f"+ [Continue.] **Continue.**<br> -> {cont}\n"
                           f"- ({cont})\n")
                 lines.insert(prose_idxs[cut - 1] + 1, insert)
             new_knot = "".join(lines)

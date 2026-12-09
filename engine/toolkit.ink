@@ -36,6 +36,7 @@ LIST PackGear = Rope, Potion, Key, Flask, Scroll, Gem, Amulet, Herbs, Tinderbox,
 VAR pack = ()
 VAR meals = 1
 VAR has_backpack = 1
+VAR pack_cap = 8 // Book13 P0: per-book backpack cap (default 8 = Books 1-12; Book 13 rules sets 10 at start)
 VAR laumspur = 0
 VAR potion_active = 0
 // Book03 P4: Alether one-combat flag + meal-skip flag (just_ate set at 295/309, consumed at 132; P13 comment fix was hunger)
@@ -331,7 +332,7 @@ VAR v10_black = 0
 { has_backpack == 0:
     ~ return 0
 }
-{ pack_used() + n > 8:
+{ pack_used() + n > pack_cap:
     ~ return 0
 }
 ~ meals = meals + n
@@ -346,7 +347,7 @@ VAR v10_black = 0
 { has_backpack == 0:
     ~ return 0
 }
-~ temp space = 8 - pack_used()
+~ temp space = pack_cap - pack_used()
 { space <= 0:
     ~ return 0
 }
@@ -369,7 +370,7 @@ VAR v10_black = 0
     ~ laumspur = laumspur + n
     ~ return n
 }
-{ pack_used() >= 8:
+{ pack_used() >= pack_cap:
     ~ return 0
 }
 ~ pack += Herbs
@@ -388,7 +389,7 @@ VAR v10_black = 0
     ~ healing_potion = healing_potion + n
     ~ return n
 }
-{ pack_used() >= 8:
+{ pack_used() >= pack_cap:
     ~ return 0
 }
 ~ pack += HealingPotion
@@ -406,7 +407,7 @@ VAR v10_black = 0
     ~ laumspur_potion = laumspur_potion + n
     ~ return n
 }
-{ pack_used() >= 8:
+{ pack_used() >= pack_cap:
     ~ return 0
 }
 ~ pack += LaumspurPotion
@@ -877,147 +878,147 @@ VAR v10_black = 0
 { pack ? item:
     ->->
 }
-+ { pack_used() < 8 } [Take {item}] **Take {item}** ->
++ { pack_used() < pack_cap } [Take {item}] **Take {item}** ->
     ~ add_pack(item)
     {""}**Took {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Rope } [Swap Rope] **Swap Rope** ->
++ { pack_used() >= pack_cap and pack ? Rope } [Swap Rope] **Swap Rope** ->
     ~ pack -= Rope
     ~ add_pack(item)
     {""}**Swapped Rope for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Potion } [Swap Potion] **Swap Potion** ->
++ { pack_used() >= pack_cap and pack ? Potion } [Swap Potion] **Swap Potion** ->
     ~ pack -= Potion
     ~ add_pack(item)
     {""}**Swapped Potion for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Key } [Swap Key] **Swap Key** ->
++ { pack_used() >= pack_cap and pack ? Key } [Swap Key] **Swap Key** ->
     ~ pack -= Key
     ~ add_pack(item)
     {""}**Swapped Key for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Flask } [Swap Flask] **Swap Flask** ->
++ { pack_used() >= pack_cap and pack ? Flask } [Swap Flask] **Swap Flask** ->
     ~ pack -= Flask
     ~ add_pack(item)
     {""}**Swapped Flask for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
++ { pack_used() >= pack_cap and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
     ~ pack -= Scroll
     ~ add_pack(item)
     {""}**Swapped Scroll for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Gem } [Swap Gem] **Swap Gem** ->
++ { pack_used() >= pack_cap and pack ? Gem } [Swap Gem] **Swap Gem** ->
     ~ pack -= Gem
     ~ add_pack(item)
     {""}**Swapped Gem for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
++ { pack_used() >= pack_cap and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
     ~ pack -= Amulet
     ~ add_pack(item)
     {""}**Swapped Amulet for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
++ { pack_used() >= pack_cap and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
     ~ pack -= Herbs
     ~ laumspur = 0
     ~ add_pack(item)
     {""}**Swapped Herbs for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
++ { pack_used() >= pack_cap and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
     ~ pack -= HealingPotion
     ~ healing_potion = 0
     ~ add_pack(item)
     {""}**Swapped HealingPotion for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
++ { pack_used() >= pack_cap and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
     ~ pack -= LaumspurPotion
     ~ laumspur_potion = 0
     ~ add_pack(item)
     {""}**Swapped LaumspurPotion for {item}. Pack: {pack}.**
     ->->
 // Book03 P10: Red swap (concentrated)
-+ { pack_used() >= 8 and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
++ { pack_used() >= pack_cap and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
     ~ pack -= RedLaumspur
     ~ red_laumspur = 0
     ~ add_pack(item)
     {""}**Swapped RedLaumspur for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
++ { pack_used() >= pack_cap and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
     ~ pack -= OrangePotion
     ~ add_pack(item)
     {""}**Swapped OrangePotion for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
++ { pack_used() >= pack_cap and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
     ~ pack -= Tinderbox
     ~ add_pack(item)
     {""}**Swapped Tinderbox for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
++ { pack_used() >= pack_cap and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
     ~ pack -= Ticket
     ~ add_pack(item)
     {""}**Swapped Ticket for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
++ { pack_used() >= pack_cap and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
     ~ pack -= CrystalStar
     ~ add_pack(item)
     {""}**Swapped CrystalStar for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
++ { pack_used() >= pack_cap and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
     ~ pack -= Firesphere
     ~ add_pack(item)
     {""}**Swapped Firesphere for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Torch } [Swap Torch] **Swap Torch** ->
++ { pack_used() >= pack_cap and pack ? Torch } [Swap Torch] **Swap Torch** ->
     ~ pack -= Torch
     ~ add_pack(item)
     {""}**Swapped Torch for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
++ { pack_used() >= pack_cap and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
     ~ pack -= GoldenKey
     ~ add_pack(item)
     {""}**Swapped GoldenKey for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
++ { pack_used() >= pack_cap and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
     ~ pack -= SilverKey
     ~ add_pack(item)
     {""}**Swapped SilverKey for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? VordakGem } [Swap Vordak Gem] **Swap Vordak Gem** ->
++ { pack_used() >= pack_cap and pack ? VordakGem } [Swap Vordak Gem] **Swap Vordak Gem** ->
     ~ pack -= VordakGem
     ~ add_pack(item)
     {""}**Swapped Vordak Gem for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? VordakGem2 } [Swap Vordak Gem] **Swap Vordak Gem** ->
++ { pack_used() >= pack_cap and pack ? VordakGem2 } [Swap Vordak Gem] **Swap Vordak Gem** ->
     ~ pack -= VordakGem2
     ~ add_pack(item)
     {""}**Swapped Vordak Gem for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and meals > 0 } [Swap Meal] **Swap Meal** ->
++ { pack_used() >= pack_cap and meals > 0 } [Swap Meal] **Swap Meal** ->
     ~ meals = meals - 1
     ~ add_pack(item)
     {""}**Swapped Meal for {item}. Pack: {pack}.**
     ->->
 // Book03 P5: new-item swaps (Furs2/Tent3/Alether/Graveweed/Gallowbrush)
-+ { pack_used() >= 8 and pack ? Furs } [Swap Furs] **Swap Furs** ->
++ { pack_used() >= pack_cap and pack ? Furs } [Swap Furs] **Swap Furs** ->
     ~ pack -= Furs
     ~ add_pack(item)
     {""}**Swapped Furs for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Tent } [Swap Tent] **Swap Tent** ->
++ { pack_used() >= pack_cap and pack ? Tent } [Swap Tent] **Swap Tent** ->
     ~ pack -= Tent
     ~ add_pack(item)
     {""}**Swapped Tent for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
++ { pack_used() >= pack_cap and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
     ~ pack -= AletherPotion
     ~ add_pack(item)
     {""}**Swapped AletherPotion for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
++ { pack_used() >= pack_cap and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
     ~ pack -= GraveweedPotion
     ~ add_pack(item)
     {""}**Swapped GraveweedPotion for {item}. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
++ { pack_used() >= pack_cap and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
     ~ pack -= GallowbrushPotion
     ~ add_pack(item)
     {""}**Swapped GallowbrushPotion for {item}. Pack: {pack}.**
@@ -1026,7 +1027,7 @@ VAR v10_black = 0
     ->->
 
 // Book03 P5: multi-slot offer (Rope2/Furs2/Tent3, Take-if-fits + Leave, no swaps v1)
-// Book03 P10: slot-aware swaps (freed+used+incoming<=8, dose clears)
+// Book03 P10: slot-aware swaps (freed+used+incoming<=pack_cap, dose clears)
 === offer_laumspur_pickup(doses) ===
 // Book02 P9: dead guard (parity with offer_potion)
 { lw_dead == 1:
@@ -1039,97 +1040,97 @@ VAR v10_black = 0
 { doses <= 0:
     ->->
 }
-+ { pack ? Herbs or pack_used() < 8 } [Take {doses} Herbs] **Take {doses} Herbs** ->
++ { pack ? Herbs or pack_used() < pack_cap } [Take {doses} Herbs] **Take {doses} Herbs** ->
     ~ add_laumspur(doses)
     {""}**Took {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Rope } [Swap Rope] **Swap Rope** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Rope } [Swap Rope] **Swap Rope** ->
     ~ pack -= Rope
     ~ add_laumspur(doses)
     {""}**Swapped Rope for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Potion } [Swap Potion] **Swap Potion** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Potion } [Swap Potion] **Swap Potion** ->
     ~ pack -= Potion
     ~ add_laumspur(doses)
     {""}**Swapped Potion for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Key } [Swap Key] **Swap Key** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Key } [Swap Key] **Swap Key** ->
     ~ pack -= Key
     ~ add_laumspur(doses)
     {""}**Swapped Key for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Flask } [Swap Flask] **Swap Flask** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Flask } [Swap Flask] **Swap Flask** ->
     ~ pack -= Flask
     ~ add_laumspur(doses)
     {""}**Swapped Flask for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
     ~ pack -= Scroll
     ~ add_laumspur(doses)
     {""}**Swapped Scroll for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Gem } [Swap Gem] **Swap Gem** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Gem } [Swap Gem] **Swap Gem** ->
     ~ pack -= Gem
     ~ add_laumspur(doses)
     {""}**Swapped Gem for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
     ~ pack -= Amulet
     ~ add_laumspur(doses)
     {""}**Swapped Amulet for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
     ~ pack -= Tinderbox
     ~ add_laumspur(doses)
     {""}**Swapped Tinderbox for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
     ~ pack -= Ticket
     ~ add_laumspur(doses)
     {""}**Swapped Ticket for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
     ~ pack -= CrystalStar
     ~ add_laumspur(doses)
     {""}**Swapped CrystalStar for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
     ~ pack -= Firesphere
     ~ add_laumspur(doses)
     {""}**Swapped Firesphere for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Torch } [Swap Torch] **Swap Torch** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Torch } [Swap Torch] **Swap Torch** ->
     ~ pack -= Torch
     ~ add_laumspur(doses)
     {""}**Swapped Torch for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
     ~ pack -= GoldenKey
     ~ add_laumspur(doses)
     {""}**Swapped GoldenKey for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
     ~ pack -= SilverKey
     ~ add_laumspur(doses)
     {""}**Swapped SilverKey for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? VordakGem } [Swap Vordak Gem] **Swap Vordak Gem** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? VordakGem } [Swap Vordak Gem] **Swap Vordak Gem** ->
     ~ pack -= VordakGem
     ~ add_laumspur(doses)
     {""}**Swapped Vordak Gem for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? VordakGem2 } [Swap Vordak Gem] **Swap Vordak Gem** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? VordakGem2 } [Swap Vordak Gem] **Swap Vordak Gem** ->
     ~ pack -= VordakGem2
     ~ add_laumspur(doses)
     {""}**Swapped Vordak Gem for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
     ~ pack -= HealingPotion
     ~ healing_potion = 0
     ~ add_laumspur(doses)
     {""}**Swapped HealingPotion for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
     ~ pack -= LaumspurPotion
     ~ laumspur_potion = 0
     ~ add_laumspur(doses)
@@ -1137,44 +1138,44 @@ VAR v10_black = 0
     ->->
 // Book03 P10: Red swap (concentrated)
 // Book03 P12: dedup (P10 inserted twice, 2nd branch showed duplicate UI)
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
     ~ pack -= RedLaumspur
     ~ red_laumspur = 0
     ~ add_laumspur(doses)
     {""}**Swapped RedLaumspur for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
     ~ pack -= OrangePotion
     ~ add_laumspur(doses)
     {""}**Swapped OrangePotion for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and meals > 0 } [Swap Meal] **Swap Meal** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and meals > 0 } [Swap Meal] **Swap Meal** ->
     ~ meals = meals - 1
     ~ add_laumspur(doses)
     {""}**Swapped Meal for {doses} Herbs ({laumspur} doses).**
     ->->
 // Book03 P5: new-item swaps (Furs2/Tent3/Alether/Graveweed/Gallowbrush)
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Furs } [Swap Furs] **Swap Furs** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Furs } [Swap Furs] **Swap Furs** ->
     ~ pack -= Furs
     ~ add_laumspur(doses)
     {""}**Swapped Furs for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? Tent } [Swap Tent] **Swap Tent** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? Tent } [Swap Tent] **Swap Tent** ->
     ~ pack -= Tent
     ~ add_laumspur(doses)
     {""}**Swapped Tent for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
     ~ pack -= AletherPotion
     ~ add_laumspur(doses)
     {""}**Swapped AletherPotion for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
     ~ pack -= GraveweedPotion
     ~ add_laumspur(doses)
     {""}**Swapped GraveweedPotion for {doses} Herbs ({laumspur} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? Herbs) and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
++ { pack_used() >= pack_cap and not (pack ? Herbs) and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
     ~ pack -= GallowbrushPotion
     ~ add_laumspur(doses)
     {""}**Swapped GallowbrushPotion for {doses} Herbs ({laumspur} doses).**
@@ -1195,92 +1196,92 @@ VAR v10_black = 0
 { doses <= 0:
     ->->
 }
-+ { pack ? HealingPotion or pack_used() < 8 } [Take {doses} HealingPotion] **Take {doses} HealingPotion** ->
++ { pack ? HealingPotion or pack_used() < pack_cap } [Take {doses} HealingPotion] **Take {doses} HealingPotion** ->
     ~ add_healing_potion(doses)
     {""}**Took {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Rope } [Swap Rope] **Swap Rope** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Rope } [Swap Rope] **Swap Rope** ->
     ~ pack -= Rope
     ~ add_healing_potion(doses)
     {""}**Swapped Rope for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Potion } [Swap Potion] **Swap Potion** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Potion } [Swap Potion] **Swap Potion** ->
     ~ pack -= Potion
     ~ add_healing_potion(doses)
     {""}**Swapped Potion for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Key } [Swap Key] **Swap Key** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Key } [Swap Key] **Swap Key** ->
     ~ pack -= Key
     ~ add_healing_potion(doses)
     {""}**Swapped Key for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Flask } [Swap Flask] **Swap Flask** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Flask } [Swap Flask] **Swap Flask** ->
     ~ pack -= Flask
     ~ add_healing_potion(doses)
     {""}**Swapped Flask for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
     ~ pack -= Scroll
     ~ add_healing_potion(doses)
     {""}**Swapped Scroll for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Gem } [Swap Gem] **Swap Gem** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Gem } [Swap Gem] **Swap Gem** ->
     ~ pack -= Gem
     ~ add_healing_potion(doses)
     {""}**Swapped Gem for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
     ~ pack -= Amulet
     ~ add_healing_potion(doses)
     {""}**Swapped Amulet for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
     ~ pack -= Herbs
     ~ laumspur = 0
     ~ add_healing_potion(doses)
     {""}**Swapped Herbs for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
     ~ pack -= Tinderbox
     ~ add_healing_potion(doses)
     {""}**Swapped Tinderbox for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
     ~ pack -= CrystalStar
     ~ add_healing_potion(doses)
     {""}**Swapped CrystalStar for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
     ~ pack -= Firesphere
     ~ add_healing_potion(doses)
     {""}**Swapped Firesphere for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Torch } [Swap Torch] **Swap Torch** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Torch } [Swap Torch] **Swap Torch** ->
     ~ pack -= Torch
     ~ add_healing_potion(doses)
     {""}**Swapped Torch for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
     ~ pack -= GoldenKey
     ~ add_healing_potion(doses)
     {""}**Swapped GoldenKey for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
     ~ pack -= SilverKey
     ~ add_healing_potion(doses)
     {""}**Swapped SilverKey for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? VordakGem } [Swap Vordak Gem] **Swap Vordak Gem** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? VordakGem } [Swap Vordak Gem] **Swap Vordak Gem** ->
     ~ pack -= VordakGem
     ~ add_healing_potion(doses)
     {""}**Swapped Vordak Gem for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? VordakGem2 } [Swap Vordak Gem] **Swap Vordak Gem** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? VordakGem2 } [Swap Vordak Gem] **Swap Vordak Gem** ->
     ~ pack -= VordakGem2
     ~ add_healing_potion(doses)
     {""}**Swapped Vordak Gem for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
     ~ pack -= LaumspurPotion
     ~ laumspur_potion = 0
     ~ add_healing_potion(doses)
@@ -1288,44 +1289,44 @@ VAR v10_black = 0
     ->->
 // Book03 P10: Red swap (concentrated)
 // Book03 P12: dedup (P10 inserted twice, 2nd branch showed duplicate UI)
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
     ~ pack -= RedLaumspur
     ~ red_laumspur = 0
     ~ add_healing_potion(doses)
     {""}**Swapped RedLaumspur for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
     ~ pack -= OrangePotion
     ~ add_healing_potion(doses)
     {""}**Swapped OrangePotion for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and meals > 0 } [Swap Meal] **Swap Meal** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and meals > 0 } [Swap Meal] **Swap Meal** ->
     ~ meals = meals - 1
     ~ add_healing_potion(doses)
     {""}**Swapped Meal for {doses} HealingPotion ({healing_potion} doses).**
     ->->
 // Book03 P5: new-item swaps (Furs2/Tent3/Alether/Graveweed/Gallowbrush)
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Furs } [Swap Furs] **Swap Furs** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Furs } [Swap Furs] **Swap Furs** ->
     ~ pack -= Furs
     ~ add_healing_potion(doses)
     {""}**Swapped Furs for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? Tent } [Swap Tent] **Swap Tent** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? Tent } [Swap Tent] **Swap Tent** ->
     ~ pack -= Tent
     ~ add_healing_potion(doses)
     {""}**Swapped Tent for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
     ~ pack -= AletherPotion
     ~ add_healing_potion(doses)
     {""}**Swapped AletherPotion for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
     ~ pack -= GraveweedPotion
     ~ add_healing_potion(doses)
     {""}**Swapped GraveweedPotion for {doses} HealingPotion ({healing_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? HealingPotion) and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
++ { pack_used() >= pack_cap and not (pack ? HealingPotion) and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
     ~ pack -= GallowbrushPotion
     ~ add_healing_potion(doses)
     {""}**Swapped GallowbrushPotion for {doses} HealingPotion ({healing_potion} doses).**
@@ -1346,136 +1347,136 @@ VAR v10_black = 0
 { doses <= 0:
     ->->
 }
-+ { pack ? LaumspurPotion or pack_used() < 8 } [Take {doses} LaumspurPotion] **Take {doses} LaumspurPotion** ->
++ { pack ? LaumspurPotion or pack_used() < pack_cap } [Take {doses} LaumspurPotion] **Take {doses} LaumspurPotion** ->
     ~ add_laumspur_potion(doses)
     {""}**Took {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Rope } [Swap Rope] **Swap Rope** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Rope } [Swap Rope] **Swap Rope** ->
     ~ pack -= Rope
     ~ add_laumspur_potion(doses)
     {""}**Swapped Rope for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Potion } [Swap Potion] **Swap Potion** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Potion } [Swap Potion] **Swap Potion** ->
     ~ pack -= Potion
     ~ add_laumspur_potion(doses)
     {""}**Swapped Potion for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Key } [Swap Key] **Swap Key** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Key } [Swap Key] **Swap Key** ->
     ~ pack -= Key
     ~ add_laumspur_potion(doses)
     {""}**Swapped Key for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Flask } [Swap Flask] **Swap Flask** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Flask } [Swap Flask] **Swap Flask** ->
     ~ pack -= Flask
     ~ add_laumspur_potion(doses)
     {""}**Swapped Flask for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
     ~ pack -= Scroll
     ~ add_laumspur_potion(doses)
     {""}**Swapped Scroll for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Gem } [Swap Gem] **Swap Gem** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Gem } [Swap Gem] **Swap Gem** ->
     ~ pack -= Gem
     ~ add_laumspur_potion(doses)
     {""}**Swapped Gem for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
     ~ pack -= Amulet
     ~ add_laumspur_potion(doses)
     {""}**Swapped Amulet for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
     ~ pack -= Herbs
     ~ laumspur = 0
     ~ add_laumspur_potion(doses)
     {""}**Swapped Herbs for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
     ~ pack -= Tinderbox
     ~ add_laumspur_potion(doses)
     {""}**Swapped Tinderbox for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
     ~ pack -= CrystalStar
     ~ add_laumspur_potion(doses)
     {""}**Swapped CrystalStar for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
     ~ pack -= Firesphere
     ~ add_laumspur_potion(doses)
     {""}**Swapped Firesphere for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Torch } [Swap Torch] **Swap Torch** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Torch } [Swap Torch] **Swap Torch** ->
     ~ pack -= Torch
     ~ add_laumspur_potion(doses)
     {""}**Swapped Torch for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
     ~ pack -= GoldenKey
     ~ add_laumspur_potion(doses)
     {""}**Swapped GoldenKey for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
     ~ pack -= SilverKey
     ~ add_laumspur_potion(doses)
     {""}**Swapped SilverKey for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? VordakGem } [Swap Vordak Gem] **Swap Vordak Gem** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? VordakGem } [Swap Vordak Gem] **Swap Vordak Gem** ->
     ~ pack -= VordakGem
     ~ add_laumspur_potion(doses)
     {""}**Swapped Vordak Gem for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? VordakGem2 } [Swap Vordak Gem] **Swap Vordak Gem** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? VordakGem2 } [Swap Vordak Gem] **Swap Vordak Gem** ->
     ~ pack -= VordakGem2
     ~ add_laumspur_potion(doses)
     {""}**Swapped Vordak Gem for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
     ~ pack -= HealingPotion
     ~ healing_potion = 0
     ~ add_laumspur_potion(doses)
     {""}**Swapped HealingPotion for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
     ~ pack -= OrangePotion
     ~ add_laumspur_potion(doses)
     {""}**Swapped OrangePotion for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
 // Book03 P10: Red swap (concentrated)
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
     ~ pack -= RedLaumspur
     ~ red_laumspur = 0
     ~ add_laumspur_potion(doses)
     {""}**Swapped RedLaumspur for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and meals > 0 } [Swap Meal] **Swap Meal** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and meals > 0 } [Swap Meal] **Swap Meal** ->
     ~ meals = meals - 1
     ~ add_laumspur_potion(doses)
     {""}**Swapped Meal for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
 // Book03 P5: new-item swaps (Furs2/Tent3/Alether/Graveweed/Gallowbrush)
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Furs } [Swap Furs] **Swap Furs** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Furs } [Swap Furs] **Swap Furs** ->
     ~ pack -= Furs
     ~ add_laumspur_potion(doses)
     {""}**Swapped Furs for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? Tent } [Swap Tent] **Swap Tent** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? Tent } [Swap Tent] **Swap Tent** ->
     ~ pack -= Tent
     ~ add_laumspur_potion(doses)
     {""}**Swapped Tent for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
     ~ pack -= AletherPotion
     ~ add_laumspur_potion(doses)
     {""}**Swapped AletherPotion for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
     ~ pack -= GraveweedPotion
     ~ add_laumspur_potion(doses)
     {""}**Swapped GraveweedPotion for {doses} LaumspurPotion ({laumspur_potion} doses).**
     ->->
-+ { pack_used() >= 8 and not (pack ? LaumspurPotion) and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
++ { pack_used() >= pack_cap and not (pack ? LaumspurPotion) and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
     ~ pack -= GallowbrushPotion
     ~ add_laumspur_potion(doses)
     {""}**Swapped GallowbrushPotion for {doses} LaumspurPotion ({laumspur_potion} doses).**
@@ -1495,137 +1496,137 @@ VAR v10_black = 0
 { pack ? VordakGem and pack ? VordakGem2:
     ->->
 }
-+ { pack_used() < 8 } [Take Vordak Gem] **Take Vordak Gem** ->
++ { pack_used() < pack_cap } [Take Vordak Gem] **Take Vordak Gem** ->
     ~ add_vordak_gem()
     {""}**Took Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Rope } [Swap Rope] **Swap Rope** ->
++ { pack_used() >= pack_cap and pack ? Rope } [Swap Rope] **Swap Rope** ->
     ~ pack -= Rope
     ~ add_vordak_gem()
     {""}**Swapped Rope for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Potion } [Swap Potion] **Swap Potion** ->
++ { pack_used() >= pack_cap and pack ? Potion } [Swap Potion] **Swap Potion** ->
     ~ pack -= Potion
     ~ add_vordak_gem()
     {""}**Swapped Potion for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Key } [Swap Key] **Swap Key** ->
++ { pack_used() >= pack_cap and pack ? Key } [Swap Key] **Swap Key** ->
     ~ pack -= Key
     ~ add_vordak_gem()
     {""}**Swapped Key for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Flask } [Swap Flask] **Swap Flask** ->
++ { pack_used() >= pack_cap and pack ? Flask } [Swap Flask] **Swap Flask** ->
     ~ pack -= Flask
     ~ add_vordak_gem()
     {""}**Swapped Flask for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
++ { pack_used() >= pack_cap and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
     ~ pack -= Scroll
     ~ add_vordak_gem()
     {""}**Swapped Scroll for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Gem } [Swap Gem] **Swap Gem** ->
++ { pack_used() >= pack_cap and pack ? Gem } [Swap Gem] **Swap Gem** ->
     ~ pack -= Gem
     ~ add_vordak_gem()
     {""}**Swapped Gem for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
++ { pack_used() >= pack_cap and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
     ~ pack -= Amulet
     ~ add_vordak_gem()
     {""}**Swapped Amulet for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
++ { pack_used() >= pack_cap and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
     ~ pack -= Herbs
     ~ laumspur = 0
     ~ add_vordak_gem()
     {""}**Swapped Herbs for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
++ { pack_used() >= pack_cap and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
     ~ pack -= HealingPotion
     ~ healing_potion = 0
     ~ add_vordak_gem()
     {""}**Swapped HealingPotion for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
++ { pack_used() >= pack_cap and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
     ~ pack -= LaumspurPotion
     ~ laumspur_potion = 0
     ~ add_vordak_gem()
     {""}**Swapped LaumspurPotion for Vordak Gem. Pack: {pack}.**
     ->->
 // Book03 P12: Red swap (vordak parity, full pack with Red couldn't swap)
-+ { pack_used() >= 8 and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
++ { pack_used() >= pack_cap and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
     ~ pack -= RedLaumspur
     ~ red_laumspur = 0
     ~ add_vordak_gem()
     {""}**Swapped RedLaumspur for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
++ { pack_used() >= pack_cap and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
     ~ pack -= OrangePotion
     ~ add_vordak_gem()
     {""}**Swapped OrangePotion for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
++ { pack_used() >= pack_cap and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
     ~ pack -= Tinderbox
     ~ add_vordak_gem()
     {""}**Swapped Tinderbox for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
++ { pack_used() >= pack_cap and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
     ~ pack -= Ticket
     ~ add_vordak_gem()
     {""}**Swapped Ticket for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
++ { pack_used() >= pack_cap and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
     ~ pack -= CrystalStar
     ~ add_vordak_gem()
     {""}**Swapped CrystalStar for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
++ { pack_used() >= pack_cap and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
     ~ pack -= Firesphere
     ~ add_vordak_gem()
     {""}**Swapped Firesphere for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Torch } [Swap Torch] **Swap Torch** ->
++ { pack_used() >= pack_cap and pack ? Torch } [Swap Torch] **Swap Torch** ->
     ~ pack -= Torch
     ~ add_vordak_gem()
     {""}**Swapped Torch for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
++ { pack_used() >= pack_cap and pack ? GoldenKey } [Swap GoldenKey] **Swap GoldenKey** ->
     ~ pack -= GoldenKey
     ~ add_vordak_gem()
     {""}**Swapped GoldenKey for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
++ { pack_used() >= pack_cap and pack ? SilverKey } [Swap SilverKey] **Swap SilverKey** ->
     ~ pack -= SilverKey
     ~ add_vordak_gem()
     {""}**Swapped SilverKey for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and meals > 0 } [Swap Meal] **Swap Meal** ->
++ { pack_used() >= pack_cap and meals > 0 } [Swap Meal] **Swap Meal** ->
     ~ meals = meals - 1
     ~ add_vordak_gem()
     {""}**Swapped Meal for Vordak Gem. Pack: {pack}.**
     ->->
 // Book03 P5: new-item swaps (Furs2/Tent3/Alether/Graveweed/Gallowbrush)
-+ { pack_used() >= 8 and pack ? Furs } [Swap Furs] **Swap Furs** ->
++ { pack_used() >= pack_cap and pack ? Furs } [Swap Furs] **Swap Furs** ->
     ~ pack -= Furs
     ~ add_vordak_gem()
     {""}**Swapped Furs for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? Tent } [Swap Tent] **Swap Tent** ->
++ { pack_used() >= pack_cap and pack ? Tent } [Swap Tent] **Swap Tent** ->
     ~ pack -= Tent
     ~ add_vordak_gem()
     {""}**Swapped Tent for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
++ { pack_used() >= pack_cap and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
     ~ pack -= AletherPotion
     ~ add_vordak_gem()
     {""}**Swapped AletherPotion for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
++ { pack_used() >= pack_cap and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
     ~ pack -= GraveweedPotion
     ~ add_vordak_gem()
     {""}**Swapped GraveweedPotion for Vordak Gem. Pack: {pack}.**
     ->->
-+ { pack_used() >= 8 and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
++ { pack_used() >= pack_cap and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
     ~ pack -= GallowbrushPotion
     ~ add_vordak_gem()
     {""}**Swapped GallowbrushPotion for Vordak Gem. Pack: {pack}.**
@@ -1645,20 +1646,20 @@ VAR v10_black = 0
 { n <= 0:
     ->->
 }
-{ pack_used() >= 8 and LIST_COUNT(pack) == 0:
+{ pack_used() >= pack_cap and LIST_COUNT(pack) == 0:
     ->->
 }
 ~ temp got_swap = 0 // P12: swap-count temp (knot scope, assigned per branch)
 // Meal grammar: singular Take 1 Meal / Took 1/1 Meal (Issue #3 follow-up).
-+ { pack_used() < 8 and n == 1 } [Take 1 Meal] **Take 1 Meal** ->
++ { pack_used() < pack_cap and n == 1 } [Take 1 Meal] **Take 1 Meal** ->
     ~ temp got_meals1 = add_meals_partial(n)
     {""}**Took {got_meals1}/{n} Meal.**
     ->->
-+ { pack_used() < 8 and n != 1 } [Take {n} Meals] **Take {n} Meals** ->
++ { pack_used() < pack_cap and n != 1 } [Take {n} Meals] **Take {n} Meals** ->
     ~ temp got_mealsN = add_meals_partial(n)
     {""}**Took {got_mealsN}/{n} Meals.**
     ->->
-+ { pack_used() >= 8 and pack ? Rope } [Swap Rope] **Swap Rope** ->
++ { pack_used() >= pack_cap and pack ? Rope } [Swap Rope] **Swap Rope** ->
     ~ pack -= Rope
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1667,7 +1668,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Potion } [Swap Potion] **Swap Potion** ->
++ { pack_used() >= pack_cap and pack ? Potion } [Swap Potion] **Swap Potion** ->
     ~ pack -= Potion
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1676,7 +1677,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Key } [Swap Key] **Swap Key** ->
++ { pack_used() >= pack_cap and pack ? Key } [Swap Key] **Swap Key** ->
     ~ pack -= Key
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1685,7 +1686,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Flask } [Swap Flask] **Swap Flask** ->
++ { pack_used() >= pack_cap and pack ? Flask } [Swap Flask] **Swap Flask** ->
     ~ pack -= Flask
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1694,7 +1695,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
++ { pack_used() >= pack_cap and pack ? Scroll } [Swap Scroll] **Swap Scroll** ->
     ~ pack -= Scroll
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1703,7 +1704,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Gem } [Swap Gem] **Swap Gem** ->
++ { pack_used() >= pack_cap and pack ? Gem } [Swap Gem] **Swap Gem** ->
     ~ pack -= Gem
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1712,7 +1713,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
++ { pack_used() >= pack_cap and pack ? Amulet } [Swap Amulet] **Swap Amulet** ->
     ~ pack -= Amulet
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1721,7 +1722,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
++ { pack_used() >= pack_cap and pack ? Herbs } [Swap Herbs ({laumspur})] **Swap Herbs ({laumspur})** ->
     ~ pack -= Herbs
     ~ laumspur = 0
     ~ got_swap = add_meals_partial(n)
@@ -1731,7 +1732,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
++ { pack_used() >= pack_cap and pack ? Tinderbox } [Swap Tinderbox] **Swap Tinderbox** ->
     ~ pack -= Tinderbox
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1740,7 +1741,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
++ { pack_used() >= pack_cap and pack ? Ticket } [Swap Ticket] **Swap Ticket** ->
     ~ pack -= Ticket
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1749,7 +1750,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
++ { pack_used() >= pack_cap and pack ? CrystalStar } [Swap CrystalStar] **Swap CrystalStar** ->
     ~ pack -= CrystalStar
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1758,7 +1759,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
++ { pack_used() >= pack_cap and pack ? Firesphere } [Swap Firesphere] **Swap Firesphere** ->
     ~ pack -= Firesphere
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1767,7 +1768,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Torch } [Swap Torch] **Swap Torch** ->
++ { pack_used() >= pack_cap and pack ? Torch } [Swap Torch] **Swap Torch** ->
     ~ pack -= Torch
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1776,7 +1777,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
++ { pack_used() >= pack_cap and pack ? HealingPotion } [Swap HealingPotion] **Swap HealingPotion** ->
     ~ pack -= HealingPotion
     ~ healing_potion = 0
     ~ got_swap = add_meals_partial(n)
@@ -1786,7 +1787,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
++ { pack_used() >= pack_cap and pack ? LaumspurPotion } [Swap LaumspurPotion] **Swap LaumspurPotion** ->
     ~ pack -= LaumspurPotion
     ~ laumspur_potion = 0
     ~ got_swap = add_meals_partial(n)
@@ -1797,7 +1798,7 @@ VAR v10_black = 0
     }
     ->->
 // Book03 P12: Red swap (meals parity, full pack with Red couldn't swap)
-+ { pack_used() >= 8 and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
++ { pack_used() >= pack_cap and pack ? RedLaumspur } [Swap RedLaumspur] **Swap RedLaumspur** ->
     ~ pack -= RedLaumspur
     ~ red_laumspur = 0
     ~ got_swap = add_meals_partial(n)
@@ -1807,7 +1808,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
++ { pack_used() >= pack_cap and pack ? OrangePotion } [Swap OrangePotion] **Swap OrangePotion** ->
     ~ pack -= OrangePotion
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1817,7 +1818,7 @@ VAR v10_black = 0
     }
     ->->
 // Book03 P5: new-item swaps (Furs2/Tent3/Alether/Graveweed/Gallowbrush)
-+ { pack_used() >= 8 and pack ? Furs } [Swap Furs] **Swap Furs** ->
++ { pack_used() >= pack_cap and pack ? Furs } [Swap Furs] **Swap Furs** ->
     ~ pack -= Furs
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1826,7 +1827,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? Tent } [Swap Tent] **Swap Tent** ->
++ { pack_used() >= pack_cap and pack ? Tent } [Swap Tent] **Swap Tent** ->
     ~ pack -= Tent
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1835,7 +1836,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
++ { pack_used() >= pack_cap and pack ? AletherPotion } [Swap AletherPotion] **Swap AletherPotion** ->
     ~ pack -= AletherPotion
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1844,7 +1845,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
++ { pack_used() >= pack_cap and pack ? GraveweedPotion } [Swap GraveweedPotion] **Swap GraveweedPotion** ->
     ~ pack -= GraveweedPotion
     ~ got_swap = add_meals_partial(n)
     { n == 1:
@@ -1853,7 +1854,7 @@ VAR v10_black = 0
         {""}**Took {got_swap}/{n} Meals (swapped).**
     }
     ->->
-+ { pack_used() >= 8 and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
++ { pack_used() >= pack_cap and pack ? GallowbrushPotion } [Swap GallowbrushPotion] **Swap GallowbrushPotion** ->
     ~ pack -= GallowbrushPotion
     ~ got_swap = add_meals_partial(n)
     { n == 1:

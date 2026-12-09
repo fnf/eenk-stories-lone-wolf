@@ -117,6 +117,17 @@ def main():
                  "kalkoth1_end": 35, "kalkoth2_end": 32, "kalkoth3_end": 30}
     chunks = _common.chunk_paths(book_dir)
     sects = {}
+    # QA-GATE B13 opt-in: double condition lives in rules.ink combat fns
+    # (double_eloss==1 and has_sommerswerd()==1), not in the knot text the
+    # parser scans, so knot-only detection misclassifies it "uncond".
+    # Books with mc_dbl_rules_cond=true only; default off = legacy behaviour.
+    dbl_rules_cond = False
+    if cfg.get("mc_dbl_rules_cond"):
+        try:
+            rules_txt = (book_dir / "rules.ink").read_text(encoding="utf-8")
+            dbl_rules_cond = "double_eloss == 1 and has_sommerswerd() == 1" in rules_txt
+        except Exception:
+            dbl_rules_cond = False
     for p in chunks:
         cur, buf = None, []
 
@@ -282,7 +293,7 @@ def main():
             if fights:
                 dbl = "double_eloss = 1" in t
                 sects[cur] = dict(fights=fights,
-                    dbl=("cond" if "{ special ? Sommerswerd" in t or "has_sommerswerd()" in t else "uncond") if dbl else None,
+                    dbl=("cond" if "{ special ? Sommerswerd" in t or "has_sommerswerd()" in t or dbl_rules_cond else "uncond") if dbl else None,
                     r1=("r1_cs" in t and cur != 158), r1b=("r1_cs" in t and cur != 158),
                     bare="lw_cs = lw_cs - 4" in t,
                     # P10: Mace suppress (253 b5_mace_bonus) is not spear; exclude to avoid +2 artifact.

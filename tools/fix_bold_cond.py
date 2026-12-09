@@ -8,7 +8,7 @@
 # Fixes engine/toolkit.ink + book rules.ink + sections chunks.
 # Run after any draft/enrich regen, before inklecate.
 # No book text embedded. Match is indent + bold prefix only.
-# Usage: python tools/fix_bold_cond.py --book 01|02|03|04|05|06|07|08|09|10|11|12 (from Lone Wolf/).
+# Usage: python tools/fix_bold_cond.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13 (from Lone Wolf/).
 import argparse
 import re
 import sys
@@ -127,9 +127,9 @@ def run_book(book):
     print(f'bold-cond done: toolkit_fixed={t_fixed} toolkit_total(shared engine + book rules)={t_total} sections_fixed={total_fixed} sections_total={s_total} marked={sorted(new_marked)} markers={s_mark}')
     return 0
 def main(argv=None):
-    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12 (repeatable)."""
+    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13 (repeatable)."""
     ap = argparse.ArgumentParser(description='Bold-cond fix for books.')
-    ap.add_argument('--book', action='append', choices=['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'], default=[],
+    ap.add_argument('--book', action='append', choices=['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13'], default=[],
                     help='book number (repeatable)')
     args = ap.parse_args(argv)
     if not args.book:

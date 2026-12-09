@@ -579,6 +579,157 @@ def main():
         print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (proves 106/173/175 reachable)")
         return ok
 
+    def directed_b13():
+        # QA-GATE: static conditional reachability over sect graph (no initial-state
+        # injection exists in this harness; b01/b03/b05 precedent = coded directed
+        # checks in qa_fuzz). Edge traversable iff its choice condition holds under
+        # the preset: GM set (b13_has_gm), possession toggles (b13_has_* =
+        # baylon_fungi/map_mogaruith/gold_key/cener_robe/cener_mask/worn_robe/
+        # worn_mask/copper_key),
+        # retained Divination always 1, Somm/bow/quiver/arrows toggles. All other
+        # diverts (RNT/combat outcomes) traversable existential, as in fuzz walk.
+        # Preset per discipline (deterministic): exhaustive C(11,3) fillers in
+        # LIST order; first 4-set containing the discipline maximising
+        # (distinct gated targets visited, gated legs hit). Toggles off.
+        import itertools
+        GM13 = ["GrandWeaponmastery", "AnimalMastery", "Deliverance", "Assimilance",
+                "GrandHuntmastery", "GrandPathsmanship", "KaiSurge", "KaiScreen",
+                "GrandNexus", "Telegnosis", "MagiMagic", "KaiAlchemy"]
+        EXP_OCC = {"GrandWeaponmastery": 0, "AnimalMastery": 8, "Deliverance": 1,
+                   "Assimilance": 4, "GrandHuntmastery": 2, "GrandPathsmanship": 5,
+                   "KaiSurge": 3, "KaiScreen": 8, "GrandNexus": 7, "Telegnosis": 5,
+                   "MagiMagic": 5, "KaiAlchemy": 9}  # P10 census; AND leg counts x2
+        CHOICE_GATED_RE = re.compile(r"\+\s*\{([^}]*)\}\s*\[.*?->\s*sect(\d+)")
+        edges, gated = {}, []
+        for sid in knots:
+            edges[sid] = []
+            for ln in knots[sid]:
+                line = _strip(ln)
+                m = CHOICE_GATED_RE.search(line)
+                if m:
+                    edges[sid].append((int(m.group(2)), m.group(1)))
+                    gated.append((sid, m.group(1), int(m.group(2))))
+                else:
+                    for dm in DIVERT_RE.finditer(line):
+                        edges[sid].append((int(dm.group(1)), None))
+
+        def ev(cond, gmset, tog):
+            if cond is None:
+                return True
+            s = re.sub(r"b13_has_gm\((\w+)\)",
+                       lambda m: "True" if m.group(1) in gmset else "False", cond)
+            s = re.sub(r"b13_has_retained\(RetDivination\)", "True", s)
+            s = re.sub(r"has_sommerswerd\(\)",
+                       "True" if tog.get("somm") else "False", s)
+            s = re.sub(r"b13_bow_held\(\)",
+                       "True" if tog.get("bow") else "False", s)
+            s = re.sub(r"b13_has_quiver",
+                       "True" if tog.get("quiver") else "False", s)
+            s = re.sub(r"b13_arrows\s*>=\s*(\d+)",
+                       lambda m: "True" if tog.get("arrows", 0) >= int(m.group(1)) else "False", s)
+            s = re.sub(r"b13_has_(\w+)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (1 if tog.get(m.group(1)) else 0, m.group(2)), s)
+            if re.search(r"b13_|has_sommerswerd|bow_held", s):
+                raise ValueError("unmodelled cond atom: " + cond)
+            return bool(eval(s, {"__builtins__": {}}, {"True": True, "False": False}))
+
+        def walk(gmset, tog=None):
+            tog = tog or {}
+            seen, stack = {1}, [1]
+            while stack:
+                cur = stack.pop()
+                for tgt, cond in edges.get(cur, []):
+                    if tgt not in seen and ev(cond, gmset, tog):
+                        seen.add(tgt)
+                        stack.append(tgt)
+            return seen
+
+        def legs_of(disc):
+            return [(s, t) for s, c, t in gated if ("b13_has_gm(%s)" % disc) in c]
+
+        def score(disc, seen):
+            legs = legs_of(disc)
+            return (len({t for _, t in legs} & seen),
+                    sum(1 for s, t in legs if s in seen and t in seen), legs)
+
+        checks = []
+        occ = {g: len(legs_of(g)) for g in GM13}
+        gm_legs = [(s, c, t) for s, c, t in gated if "b13_has_gm" in c]
+        census_ok = (len(gm_legs) == 56 and occ == EXP_OCC and len(gated) == 78)
+        checks.append(("census gm56/gated78/occ", census_ok))
+        print(f"DIRECTED Book13 GM-gate static reachability (censusOK={census_ok} gmLegs={len(gm_legs)} gatedLegs={len(gated)}):")
+        optimal = {}
+        for disc in GM13:
+            best = None
+            for fill in itertools.combinations([g for g in GM13 if g != disc], 3):
+                gmset = {disc} | set(fill)
+                seen = walk(gmset)
+                sc = score(disc, seen)[:2]
+                if best is None or sc > best[0]:
+                    best = (sc, gmset, seen)
+            optimal[disc] = best[1]
+            sc, gmset, seen = best
+            legs = legs_of(disc)
+            ntgt = len({t for _, t in legs})
+            ok = (sc[0] == ntgt and 350 in seen and len(gmset) == 4)
+            if disc == "Telegnosis":
+                # sole toggles-off miss is the fungi-combo leg 79->67 (79<-277 fungi)
+                ok = ok and (sc == (2, 4) and
+                             [(s, t) for s, t in legs if not (s in seen and t in seen)] == [(79, 67)])
+            checks.append((f"{disc} preset all targets", ok))
+            print(f"  preset {disc} gm={[g for g in GM13 if g in gmset]} visited={len(seen)} targets={sc[0]}/{ntgt} legs={sc[1]}/{len(legs)} 350={'OK' if 350 in seen else 'FAIL'} {'OK' if ok else 'FAIL'}")
+        null_seen = walk(set())
+        gm_tgts = {t for _, _, t in gm_legs}
+        checks.append(("null 350 reachable, gm targets 0", 350 in null_seen and not (gm_tgts & null_seen)))
+        print(f"  preset NULL gm=[] visited={len(null_seen)} 350={'OK' if 350 in null_seen else 'FAIL'} gmTargetsHit={len(gm_tgts & null_seen)}/{len(gm_tgts)} 55={55 in null_seen} 277={277 in null_seen} 79={79 in null_seen}")
+        fungi_seen = walk(set(), {"baylon_fungi": 1})
+        checks.append(("fungi null 277+79 iff", 277 in fungi_seen and 79 in fungi_seen and 277 not in null_seen and 79 not in null_seen))
+        print(f"  preset FUNGI gm=[] tog=baylon_fungi visited={len(fungi_seen)} 277={'OK' if 277 in fungi_seen else 'FAIL'} 79={'OK' if 79 in fungi_seen else 'FAIL'}")
+        teleg_seen = walk(optimal["Telegnosis"], {"baylon_fungi": 1})
+        teleg = score("Telegnosis", teleg_seen)
+        checks.append(("telegnosis+fungi legs 5/5", teleg[0] == 2 and teleg[1] == 5))
+        print(f"  preset Telegnosis+fungi visited={len(teleg_seen)} targets={teleg[0]}/2 legs={teleg[1]}/5")
+        worn_seen = walk(set(), {"worn_robe": 1, "worn_mask": 1})
+        # 158/126 also have ungated continuation inbounds (77/340, 304); 292's sole
+        # inbound is the gated 160 leg, so worn-only traversability proves via 292.
+        checks.append(("worn-only robe legs 119/280/160 hit; 292 absent in null",
+                       all(s in worn_seen and t in worn_seen
+                           for s, t in ((119, 158), (280, 126), (160, 292)))
+                       and 292 not in null_seen))
+        # R3: node reachability alone cannot discriminate the 119/280 legs
+        # (158/126 have ungated continuation inbounds 77/340+304), so evaluate
+        # each leg condition directly: true under worn-only toggles, and
+        # false under no toggles (a carried-only regression would fail here).
+        worn_legs_ok = True
+        for _s, _t in ((119, 158), (280, 126), (160, 292)):
+            _conds = [c for s2, c, t2 in gated if s2 == _s and t2 == _t]
+            worn_legs_ok = (worn_legs_ok and len(_conds) == 1
+                            and ev(_conds[0], set(), {"worn_robe": 1, "worn_mask": 1})
+                            and not ev(_conds[0], set(), {}))
+        checks.append(("worn legs cond-ev 119/280/160 true-worn false-null (R3)",
+                       worn_legs_ok))
+        print(f"  preset WORN gm=[] tog=worn_robe+mask visited={len(worn_seen)} 158/126/292={'OK' if all(x in worn_seen for x in (158, 126, 292)) else 'FAIL'}")
+        and_gm = {"GrandWeaponmastery", "GrandHuntmastery", "GrandPathsmanship", "GrandNexus"}
+        and_seen = walk(and_gm)
+        checks.append(("AND-pair 110->55", 110 in and_seen and 55 in and_seen))
+        print(f"  preset AND110 gm={[g for g in GM13 if g in and_gm]} visited={len(and_seen)} 110={'OK' if 110 in and_seen else 'FAIL'} 55={'OK' if 55 in and_seen else 'FAIL'}")
+        path_only = walk(and_gm - {"GrandNexus"} | {"AnimalMastery"})
+        checks.append(("path-only 110->174 not 55", 110 in path_only and 55 not in path_only and 174 in path_only))
+        print(f"  preset PATH-ONLY(noNexus) visited={len(path_only)} 110={'OK' if 110 in path_only else 'FAIL'} 55absent={'OK' if 55 not in path_only else 'FAIL'} 174={'OK' if 174 in path_only else 'FAIL'}")
+        all_seen = walk(set(GM13), {"somm": 1, "bow": 1, "quiver": 1, "arrows": 6,
+                                    "baylon_fungi": 1, "map_mogaruith": 1, "gold_key": 1,
+                                    "cener_robe": 1, "cener_mask": 1, "worn_robe": 1,
+                                    "worn_mask": 1, "copper_key": 1})
+        all_hit = all(s in all_seen and t in all_seen for s, _, t in gated)
+        checks.append(("all-on visited350 gated78 hit", len(all_seen) == 350 and all_hit))
+        print(f"  preset ALL-ON visited={len(all_seen)}/350 gatedHit={'OK' if all_hit else 'FAIL'}")
+        ok = all(v for _, v in checks)
+        for name, v in checks:
+            if not v:
+                print(f"  check {name}: FAIL")
+        print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (12 presets + null + fungi + worn + AND110 + all-on; 350 reachable in null)")
+        return ok
+
     rnt_pass, rnt_total = rnt_unit_test()
     directed_kind = cfg.get("directed_test", "none")
     if directed_kind == "b01_21_312":
@@ -590,6 +741,9 @@ def main():
     elif directed_kind == "b05_rare":
         directed_ok = directed_b05()
         print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK05={'OK' if directed_ok else 'FAIL'}")
+    elif directed_kind == "b13_gm":
+        directed_ok = directed_b13()
+        print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK13_GM={'OK' if directed_ok else 'FAIL'}")
     else:
         directed_ok = True
         print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_SKIPPED={'OK' if directed_ok else 'FAIL'}")

@@ -112,8 +112,8 @@ PATCHES = {
           "// TODO(mech-gold)\n",
           "// P2: gold FP (throne lore; Lorestone taken at 42/138 legs)\n")],
     27: [("str",
-          "Oudakon: COMBAT SKILL 20 ENDURANCE 29\n// P1: -3 R1-3 unless Hunt (Psi-screen->38 win->5)",
-          "Oudakon: COMBAT SKILL 20 ENDURANCE 29\n"
+          "**Oudakon: COMBAT SKILL 20 ENDURANCE 29**\n// P1: -3 R1-3 unless Hunt (Psi-screen->38 win->5)",
+          "**Oudakon: COMBAT SKILL 20 ENDURANCE 29**\n"
           "// P2: Psi-screen pre-combat gate (declinable; P1 post-combat choice removed below)\n"
           "+ { b7_has_disc(PsiScreen) } [Use Psi-screen.] **Use Psi-screen.** -> sect38\n"
           "// P1: -3 R1-3 unless Hunt (Psi-screen->38 win->5)"),
@@ -460,8 +460,8 @@ PATCHES = {
           "// TODO(nav-mech)\n",
           "")],
     178: [("str",
-          "Hactaraton Brood: COMBAT SKILL 15 ENDURANCE 28\n// P1: venom x2 unless Curing (Use-it->191 P2, win->346)",
-          "Hactaraton Brood: COMBAT SKILL 15 ENDURANCE 28\n"
+          "**Hactaraton Brood: COMBAT SKILL 15 ENDURANCE 28**\n// P1: venom x2 unless Curing (Use-it->191 P2, win->346)",
+          "**Hactaraton Brood: COMBAT SKILL 15 ENDURANCE 28**\n"
           "// P2: Fireseed pre-combat gate (declinable; consume at 191)\n"
           "+ { b7_fireseeds > 0 } [Use a Fireseed.] **Use a Fireseed.** -> sect191\n"
           "// P1: venom x2 unless Curing (Use-it->191 P2, win->346)"),
@@ -789,7 +789,7 @@ def split_pass(errors):
             for n, cut in enumerate(sorted(cuts, reverse=True)):
                 cont = f"cont{sid}{n}"
                 insert = (f"{SPLIT_MARKER} (Continue paging, 0 sect diverts)\n"
-                          f"+ [Continue.] **Continue.** -> {cont}\n"
+                          f"+ [Continue.] **Continue.**<br> -> {cont}\n"
                           f"- ({cont})\n")
                 lines.insert(prose_idxs[cut - 1] + 1, insert)
             new_knot = "".join(lines)

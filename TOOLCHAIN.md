@@ -95,6 +95,29 @@ Note: `--with-media` still needs the compiled `.bin` (header stamp); without `in
   fix guards all. Gated by `qa_full` `bold_phantom` (fails on bare).
   Note: `fix_bold_cond` normalises the shared `engine/toolkit.ink` too
   (cross-book file; re-runs are content-no-ops and skip writes when clean).
+- Title-rule: the first-page book title (h1 in `book_intro`) prints as a
+  bold-guarded heading `{""}`**Title**` so it stands out; headings are exempt
+  from prose-never-bold. `draft.py` emits the `{""}` guard itself (the main
+  file is not scanned by `fix_bold_cond`). Gated by `qa_full` intro (`title_bold`).
+- Story-so-far rule: `draft.py` emits `tssf.htm` (The Story So Far) as
+  `story_so_far[_N]` knots between `book_intro` and `start` (character
+  creation): `book_intro` diverts straight to `story_so_far` (never a
+  `+ [The Story So Far.]` choice the reader must press to see it), paginated
+  with `[Continue.]` every <=1600 chars (split between paras only), last page
+  `[Begin your journey.]` -> `start`. Missing/empty `tssf.htm` falls back to
+  the direct `[Begin your journey.]` choice. Gated by `qa_full` intro (`tssf`).
+- Heading-rule: sections titled prominently in print print as bold-guarded
+  headings (eenk story text has no heading-size markup; bold is the heading
+  style): first-page book title, The Story So Far heading (its body stays
+  plain prose), combat stat headers
+  (`Enemy: COMBAT SKILL .. ENDURANCE ..`) and signposts. Section numbers
+  are internal graph addressing and are NEVER printed (no `Section N`
+  heading; choice labels stay number-free). Paging `[Continue.]` choices
+  (Story So Far + enrich splits) end their output `**Continue.**<br>` —
+  `<br>` is the newline in eenk, without it the choice output glues onto
+  the next page's first paragraph (`Continue.<next text>`). Gated by
+  `qa_full` intro (`tssf` heading line) + `headings` (`sect_printed` [])
+  + `continue_newline`.
 - Loop-rule: max ~8 choices per looping gather (inkcpp exponential: 8-loop 3KB /
   12-loop 34KB / 18-loop 2.1MB minimal; B2 sect266 18-loop → 12MB bin).
   Split shops to stepper/paged Top/Buy/Sell (≤4-7/gather). Non-looping gathers

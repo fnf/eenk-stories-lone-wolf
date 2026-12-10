@@ -367,6 +367,24 @@
           "extractTo": "19 - Wolfs Bane/xhtml"
         }
       ]
+    },
+    {
+      "id": "20",
+      "title": "Book 20: The Curse of Naar",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book20/build/full/book20_full.ink",
+      "outputName": "lonewolf20",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/20tcon.epub",
+          "dest": "20 - The Curse of Naar/20tcon.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/20tcon/20tcon.zip",
+          "dest": "20 - The Curse of Naar/20tcon.xhtml.zip",
+          "extractTo": "20 - The Curse of Naar/xhtml"
+        }
+      ]
     }
   ]
 }

@@ -127,9 +127,9 @@ def run_book(book):
     print(f'bold-cond done: toolkit_fixed={t_fixed} toolkit_total(shared engine + book rules)={t_total} sections_fixed={total_fixed} sections_total={s_total} marked={sorted(new_marked)} markers={s_mark}')
     return 0
 def main(argv=None):
-    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19 (repeatable)."""
+    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20 (repeatable)."""
     ap = argparse.ArgumentParser(description='Bold-cond fix for books.')
-    ap.add_argument('--book', action='append', choices=['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19'], default=[],
+    ap.add_argument('--book', action='append', choices=['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'], default=[],
                     help='book number (repeatable)')
     args = ap.parse_args(argv)
     if not args.book:

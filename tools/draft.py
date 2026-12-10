@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20")
 
 # Per-book config (set by configure(); module globals so the shared emit
 # engine below stays identical to the legacy per-book scripts).
@@ -1168,7 +1168,7 @@ def emit_knot(sid, sec, fl):
     L.append(f"=== sect{sid} ===")
     # All books auto: upstream @autocheckpoint firmware owns the unnamed slot;
     # emit no manual CHECKPOINT. Future books opt in explicitly.
-    if BOOK_ID not in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"):
+    if BOOK_ID not in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"):
         L.append("# CHECKPOINT")
     has_combat = fl["has_combat"]
     # P7: combat knots skip entry healing(0); only post healing(1) after
@@ -2192,7 +2192,7 @@ def run_book(book, force):
         # All books auto: opt into upstream firmware auto-checkpoint (FW StoryMetadata
         # FLAG_AUTO_CHECKPOINT bit1; package_media bakes flags from this tag).
         # Future books opt in explicitly.
-        if BOOK_ID in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19"):
+        if BOOK_ID in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"):
             f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n  @autocheckpoint\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
         else:
             f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
@@ -2254,7 +2254,7 @@ def run_book(book, force):
 
 
 def main(argv=None):
-    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19 (repeatable) or --all, with --force."""
+    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20 (repeatable) or --all, with --force."""
     ap = argparse.ArgumentParser(description="Full-book auto-draft (shared).")
     ap.add_argument("--book", action="append", choices=list(BOOKS), default=[],
                     help="book number (repeatable)")

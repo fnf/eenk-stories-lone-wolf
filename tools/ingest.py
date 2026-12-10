@@ -30,7 +30,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20")
 
 SECT_RE = re.compile(r"sect(\d+)\.htm$", re.IGNORECASE)
 ILLUST_RE = re.compile(r"^(ill|small)\d+\.png$", re.IGNORECASE)

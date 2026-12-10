@@ -112,7 +112,7 @@ def main():
     # 2evade 5-arg (always-evade); surprise VAR free -> free=0 + surpriseVar.
     # P10: win_branch 5-arg (fight-to-win, no timeout) + win_branch_parry (R1 blank).
     # B6 P5: +threshold 7-arg (early-stop win) +win_branch_evade 7-arg (fight-to-win+evade). B1-5 safe (no such calls).
-    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped_carry|_capped_parry|_capped_2evade|_capped|_ally|_javek|_kalkoth|_temp|_breath|_oneround|_double|_rnt_trap|_win_branch_parry|_win_branch_evade|_win_branch|_threshold)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*([\w-]+))?(?:,\s*(-?\d+))?\)')
+    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped_carry|_capped_parry|_capped_2evade|_capped|_ally|_javek|_kalkoth|_temp|_breath|_oneround|_double|_rnt_trap|_win_branch_parry|_win_branch_evade|_win_branch|_threshold)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*([\w-]+))?(?:,\s*(-?\d+))?(?:,\s*(-?\d+))?\)')  # B20 P6: optional 9th numeric arg (combat_threshold 9-arg form; additive, None pre-B20)
     kalk_full = {"k1_end": 35, "k2_end": 32, "k3_end": 30,
                  "kalkoth1_end": 35, "kalkoth2_end": 32, "kalkoth3_end": 30}
     chunks = _common.chunk_paths(book_dir)
@@ -137,7 +137,7 @@ def main():
             t = "\n".join(buf)
             fights = []
             for m in call_re.finditer(t):
-                kind, _, a, b, c, d, e, f7, g8 = m.groups()
+                kind, _, a, b, c, d, e, f7, g8, h9 = m.groups()  # B20 P6: h9 = optional 9th arg (threshold form only)
                 dblU, parry, trap, cap2ev, surpriseVar, surprise, winbranch, thresh = 0, 0, None, 0, 0, 0, 0, 0
                 if kind == "combat_javek":
                     ecs, eend, allow, ev0, immune = int(a), int(b), 0, 0, 1
@@ -231,8 +231,10 @@ def main():
                         x = 0
                     elif kind == "combat_threshold":
                         # B6 P5: early-stop win when foe<=threshold; model as reduced END. B1-5 safe (no such calls).
+                        # B20 P6: 9-arg form (cs_delta,temp_rounds,threshold): thresh = 9th arg h9;
+                        # temp delta deliberately unmodelled here (tn stays 0, conservative), as in B6 form.
                         try:
-                            thresh = int(f7) if f7 is not None and str(f7).lstrip("-").isdigit() else 0
+                            thresh = int(h9) if h9 is not None else (int(f7) if f7 is not None and str(f7).lstrip("-").isdigit() else 0)
                         except ValueError:
                             thresh = 0
                         if isinstance(eend, int):

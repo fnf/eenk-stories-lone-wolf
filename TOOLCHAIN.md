@@ -1,10 +1,10 @@
 # Lone Wolf toolchain (pinned, reproducible)
 
-One-command build per book: `python tools/build.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19`
-(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`, `book04/build.sh`, `book05/build.sh`, `book06/build.sh`, `book07/build.sh`, `book08/build.sh`, `book09/build.sh`, `book10/build.sh`, `book11/build.sh`, `book12/build.sh`, `book13/build.sh`, `book14/build.sh`, `book15/build.sh`, `book16/build.sh`, `book17/build.sh`, `book18/build.sh`, `book19/build.sh`)
+One-command build per book: `python tools/build.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20`
+(or thin wrappers `book01/build.sh`, `book02/build.sh`, `book03/build.sh`, `book04/build.sh`, `book05/build.sh`, `book06/build.sh`, `book07/build.sh`, `book08/build.sh`, `book09/build.sh`, `book10/build.sh`, `book11/build.sh`, `book12/build.sh`, `book13/build.sh`, `book14/build.sh`, `book15/build.sh`, `book16/build.sh`, `book17/build.sh`, `book18/build.sh`, `book19/build.sh`, `book20/build.sh`)
 (run in Git Bash on Windows, or any POSIX shell). Exact steps come from
 `bookNN/book.json` (`gen_crt` → `ingest` → `draft` → `enrich_p*` →
-`fix_bold_cond` (B1–B19) / `prune_checkpoints` (B1, obsolete post-autocheckpoint) → `compile` →
+`fix_bold_cond` (B1–B20) / `prune_checkpoints` (B1, obsolete post-autocheckpoint) → `compile` →
 QA). Use `--skip-compile` / `--skip-qa` for partial runs.
 The 128B `.bin` title header is stamped automatically after every
 `inkcpp_cl` compile. Append `--with-media` for the `.media` sidecar,
@@ -62,7 +62,7 @@ custom cover image for this build (implies `--with-media`).
 - eenk FW: https://github.com/t0mg/eenk.git (upstream, v0.2.2+ supports
   `@autocheckpoint` metadata flag bit 1 = automatic pre-choice checkpoints) /
   https://github.com/fnf/eenk.git (fork with undo + save-prudence).
-  B1–B19 use upstream `@autocheckpoint` (0 manual `# CHECKPOINT`, flags=3;
+  B1–B20 use upstream `@autocheckpoint` (0 manual `# CHECKPOINT`, flags=3;
   B1 P11 prune obsolete), so Rewind in upstream eenk v0.2.2+ returns to the
   previous player choice — including from linear/death knots — without
   overwriting the checkpoint slot on dead-ends.
@@ -128,7 +128,7 @@ Note: `--with-media` still needs the compiled `.bin` (header stamp); without `in
   gate so a re-flattened 266 fails QA before it reaches inkcpp.
 - Checkpoint-rule: eenk keeps ONE unnamed checkpoint. Keep `# CHECKPOINT` only
   where rewind is useful (player `+` choice, `roll_rnt()` retry, `combat()` retry).
-  Enforced by upstream `@autocheckpoint` (B1–B19, 0 manual; `prune_checkpoints.py` B1-only obsolete).
+  Enforced by upstream `@autocheckpoint` (B1–B20, 0 manual; `prune_checkpoints.py` B1-only obsolete).
 
 ## QA
 
@@ -138,7 +138,7 @@ Shared suite `tools/qa/` (stdlib-only, no prose output); per-book data in
 
 - `qa_full.py` — main gate (knots/diverts/orphans/choice/heal/evade/RNT/mech/danger/notice/readability/expects/json/bold/intro/todo).
 - `qa_fuzz.py` — random-walk reachability + RNT coverage (FAILS on softlocks/RNT_UNIT/directed).
-- `qa_montecarlo.py` — combat Monte Carlo (B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19; B1 uses `qa_p8.py` instead; FAILS on parse/ALLOW/advantage/timeout/evdead).
+- `qa_montecarlo.py` — combat Monte Carlo (B2/B3/B4/B5/B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B16/B17/B18/B19/B20; B1 uses `qa_p8.py` instead; FAILS on parse/ALLOW/advantage/timeout/evdead).
 - B1 extras: `qa_p8.py` (P8 regression gate) + diagnostics `qa_bfs_crt.py`,
   `qa_gaps.py`, `qa_detail.py`, `qa_signals.py`, `qa_unvisited.py`
   (invoke with `--book 01`).

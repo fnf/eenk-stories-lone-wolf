@@ -313,6 +313,24 @@
           "extractTo": "16 - The Legacy of Vashna/xhtml"
         }
       ]
+    },
+    {
+      "id": "17",
+      "title": "Book 17: The Deathlord of Ixia",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book17/build/full/book17_full.ink",
+      "outputName": "lonewolf17",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/17tdoi.epub",
+          "dest": "17 - The Deathlord of Ixia/17tdoi.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/17tdoi/17tdoi.zip",
+          "dest": "17 - The Deathlord of Ixia/17tdoi.xhtml.zip",
+          "extractTo": "17 - The Deathlord of Ixia/xhtml"
+        }
+      ]
     }
   ]
 }

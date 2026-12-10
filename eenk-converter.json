@@ -331,6 +331,24 @@
           "extractTo": "17 - The Deathlord of Ixia/xhtml"
         }
       ]
+    },
+    {
+      "id": "18",
+      "title": "Book 18: Dawn of the Dragons",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book18/build/full/book18_full.ink",
+      "outputName": "lonewolf18",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/18dotd.epub",
+          "dest": "18 - Dawn of the Dragons/18dotd.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/18dotd/18dotd.zip",
+          "dest": "18 - Dawn of the Dragons/18dotd.xhtml.zip",
+          "extractTo": "18 - Dawn of the Dragons/xhtml"
+        }
+      ]
     }
   ]
 }

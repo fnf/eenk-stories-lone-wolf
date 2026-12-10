@@ -1,0 +1,276 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "code": "18dotd",
+  "cover_epub": "18dotd.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "cover.jpg",
+  "id": "18",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "18 - Dawn of the Dragons",
+  "number": 18,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p4",
+    "enrich_p5",
+    "enrich_p6",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 350,
+  "signal_method_note": "P0: 28-signal GM set cloned from B17 (all 12 GM discipline signal names re-verified present in B18 sect files, counts >0 ea; dis_invisibility 0 retained at parity -- 'invisible' word-boundary in 4 sects is not the discipline-name keyword); ingest.py is full-text only (no maintext scoping): full-text counts computed Dec 10 on all 350 sects via tools/ingest.py --book 18 (combat120/rnt33/meal22/gold28/evade14/death17wb) -- rnt/meal/gold match maintext census exactly (33/22/28 token-gated; gold broad-union 35 per investigation), combat120 vs maintext p.combat34 delta = keyword mentions (endurance/fight/combat substring), not encounter census (locked at P1 numeric triage, not signals); evade14 vs maintext token12 delta = 'fleece' substring trap at sects92/190 (flee keyword); death signal token-gated (word_boundary true, verified NOT template-trapped in B18): substring death = 20 full-text sects (delta sects44/180 'deaths', 91 'deathly' only; deathlord token 0, no B17-style template), word-boundary death = 17 full-text == 17 maintext token-clean, lose-all-endurance 0; Lune word-boundary = 14 sects (not a signal -- no wallet, 4:1 GC conversion ruled for later phases, see decisions.log), Kika 0; divination1/laumspur1 in sect files; QA expectations locked at P1 numeric triage (34/34/33, qa_config.py), not signals [R3 hygiene]",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand weaponmastery",
+        "weaponmastery"
+      ],
+      "name": "dis_grand_weaponmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal mastery"
+      ],
+      "name": "dis_animal_mastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "deliverance"
+      ],
+      "name": "dis_deliverance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "assimilance"
+      ],
+      "name": "dis_assimilance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand huntmastery",
+        "huntmastery"
+      ],
+      "name": "dis_grand_huntmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand pathsmanship",
+        "pathsmanship"
+      ],
+      "name": "dis_grand_pathsmanship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-surge"
+      ],
+      "name": "dis_kai_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-screen"
+      ],
+      "name": "dis_kai_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "nexus"
+      ],
+      "name": "dis_grand_nexus",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "telegnosis"
+      ],
+      "name": "dis_telegnosis",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "magi-magic"
+      ],
+      "name": "dis_magi_magic",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-alchemy",
+        "alchemy"
+      ],
+      "name": "dis_kai_alchemy",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "curing"
+      ],
+      "name": "dis_curing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "invisibility"
+      ],
+      "name": "dis_invisibility",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-surge"
+      ],
+      "name": "dis_psi_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-screen"
+      ],
+      "name": "dis_psi_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "divination"
+      ],
+      "name": "dis_divination",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "bow",
+        "bows",
+        "arrow",
+        "arrows",
+        "quiver"
+      ],
+      "name": "bow",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/18dotd",
+  "summary_title": "Book 18",
+  "title": "Lone Wolf 18: Dawn of the Dragons"
+}

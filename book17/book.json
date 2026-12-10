@@ -1,0 +1,276 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "code": "17tdoi",
+  "cover_epub": "17tdoi.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "cover.jpg",
+  "id": "17",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "17 - The Deathlord of Ixia",
+  "number": 17,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p4",
+    "enrich_p5",
+    "enrich_p6",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 350,
+  "signal_method_note": "P0: 28-signal GM set cloned from B16 (all 12 GM discipline names re-verified present in B17 sect files, signal counts >0 ea); ingest.py is full-text only (no maintext scoping): full-text counts on all 350 sects Dec 10 combat122/rnt32/meal5/gold2/evade32 -- rnt/meal/gold/evade match maintext census exactly (32/5/2/32), combat122 vs maintext p.combat52 delta = keyword mentions (endurance/fight/combat substring), not encounter census (locked at P1 numeric triage, not signals); death signal token-gated (word_boundary true, NOT cloned blindly from B16): substring death matches Deathlord in all 350 files full-text (template) and 68 maintext sects (51 deathlord-token sects), word-boundary death = 21 full-text / 20 maintext sects, lose-all-endurance 0; divination/laumspur 0 in sect files (frontmatter-only/inert, retained at parity); QA expects None TODO lock at P1 numeric triage, not signals",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand weaponmastery",
+        "weaponmastery"
+      ],
+      "name": "dis_grand_weaponmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal mastery"
+      ],
+      "name": "dis_animal_mastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "deliverance"
+      ],
+      "name": "dis_deliverance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "assimilance"
+      ],
+      "name": "dis_assimilance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand huntmastery",
+        "huntmastery"
+      ],
+      "name": "dis_grand_huntmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand pathsmanship",
+        "pathsmanship"
+      ],
+      "name": "dis_grand_pathsmanship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-surge"
+      ],
+      "name": "dis_kai_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-screen"
+      ],
+      "name": "dis_kai_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "nexus"
+      ],
+      "name": "dis_grand_nexus",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "telegnosis"
+      ],
+      "name": "dis_telegnosis",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "magi-magic"
+      ],
+      "name": "dis_magi_magic",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-alchemy",
+        "alchemy"
+      ],
+      "name": "dis_kai_alchemy",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "curing"
+      ],
+      "name": "dis_curing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "invisibility"
+      ],
+      "name": "dis_invisibility",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-surge"
+      ],
+      "name": "dis_psi_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-screen"
+      ],
+      "name": "dis_psi_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "divination"
+      ],
+      "name": "dis_divination",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "bow",
+        "bows",
+        "arrow",
+        "arrows",
+        "quiver"
+      ],
+      "name": "bow",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/17tdoi",
+  "summary_title": "Book 17",
+  "title": "Lone Wolf 17: The Deathlord of Ixia"
+}

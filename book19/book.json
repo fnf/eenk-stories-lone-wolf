@@ -1,0 +1,276 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "code": "19wb",
+  "cover_epub": "19wb.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "cover.jpg",
+  "id": "19",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "19 - Wolfs Bane",
+  "number": 19,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p4",
+    "enrich_p5",
+    "enrich_p6",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 350,
+  "signal_method_note": "P0: 28-signal GM set cloned from B18 (all 12 GM discipline signal names re-verified present in B19 sect files, full-text counts >0 ea; dis_invisibility 0 retained at parity); ingest.py is full-text only (no maintext scoping): full-text counts computed Dec 10 on all 350 sects via tools/ingest.py --book 19 (combat115/rnt46/meal12/gold14/evade22/death19wb) -- rnt46 == investigation maintext text-set 46 (incl. sect72 action-link, P1 ruling; RNT-link 45), meal12 == maintext meal-wb 12, death19wb == maintext death-wb 19; combat115 vs maintext p.combat32 delta = keyword mentions, not encounter census (locked at P1 numeric triage, not signals); evade22 (full-text substring) vs maintext token15/expanded19 delta locked at P1; gold14 signal sects are Grand Crown rank mentions only -- 0 currency transactions per investigation (gold signal retained for ingest parity, semantically empty; Lune 0, Kika 0, no Lune signal/wallet); sommerswerd9 whole-file == investigation 9 (maintext 6 + footnoted sects3/162/201); laumspur2 full-text; QA expects None TODO at P0 (locked at P1 numeric triage: combat32/RNT45+72/puzzle census, qa_config.py) [P0]",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand weaponmastery",
+        "weaponmastery"
+      ],
+      "name": "dis_grand_weaponmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal mastery"
+      ],
+      "name": "dis_animal_mastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "deliverance"
+      ],
+      "name": "dis_deliverance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "assimilance"
+      ],
+      "name": "dis_assimilance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand huntmastery",
+        "huntmastery"
+      ],
+      "name": "dis_grand_huntmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand pathsmanship",
+        "pathsmanship"
+      ],
+      "name": "dis_grand_pathsmanship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-surge"
+      ],
+      "name": "dis_kai_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-screen"
+      ],
+      "name": "dis_kai_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "nexus"
+      ],
+      "name": "dis_grand_nexus",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "telegnosis"
+      ],
+      "name": "dis_telegnosis",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "magi-magic"
+      ],
+      "name": "dis_magi_magic",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-alchemy",
+        "alchemy"
+      ],
+      "name": "dis_kai_alchemy",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "curing"
+      ],
+      "name": "dis_curing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "invisibility"
+      ],
+      "name": "dis_invisibility",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-surge"
+      ],
+      "name": "dis_psi_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-screen"
+      ],
+      "name": "dis_psi_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "divination"
+      ],
+      "name": "dis_divination",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "bow",
+        "bows",
+        "arrow",
+        "arrows",
+        "quiver"
+      ],
+      "name": "bow",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/19wb",
+  "summary_title": "Book 19",
+  "title": "Lone Wolf 19: Wolf's Bane"
+}

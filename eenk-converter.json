@@ -349,6 +349,24 @@
           "extractTo": "18 - Dawn of the Dragons/xhtml"
         }
       ]
+    },
+    {
+      "id": "19",
+      "title": "Book 19: Wolf's Bane",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book19/build/full/book19_full.ink",
+      "outputName": "lonewolf19",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/19wb.epub",
+          "dest": "19 - Wolfs Bane/19wb.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/19wb/19wb.zip",
+          "dest": "19 - Wolfs Bane/19wb.xhtml.zip",
+          "extractTo": "19 - Wolfs Bane/xhtml"
+        }
+      ]
     }
   ]
 }

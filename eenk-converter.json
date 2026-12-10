@@ -277,6 +277,24 @@
           "extractTo": "14 - The Captives of Kaag/xhtml"
         }
       ]
+    },
+    {
+      "id": "15",
+      "title": "Book 15: The Darke Crusade",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book15/build/full/book15_full.ink",
+      "outputName": "lonewolf15",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/15tdc.epub",
+          "dest": "15 - The Darke Crusade/15tdc.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/15tdc/15tdc.zip",
+          "dest": "15 - The Darke Crusade/15tdc.xhtml.zip",
+          "extractTo": "15 - The Darke Crusade/xhtml"
+        }
+      ]
     }
   ]
 }

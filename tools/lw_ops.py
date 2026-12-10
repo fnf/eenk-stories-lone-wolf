@@ -456,7 +456,7 @@ def upgrade_legacy_healing(knot, ungated=HEALING_UNGATED_1,
 # ---------------------------------------------------------------------------
 
 def sweep_offer_before_combat(knots, spans, offer_line,
-                             marker_comment, verbs):
+                             marker_comment, verbs, exclude=()):
     """Insert ``offer_line`` before every combat-call ``verb`` occurrence.
 
     Skips knots already carrying ``offer_line``. Adds ``marker_comment``
@@ -469,6 +469,8 @@ def sweep_offer_before_combat(knots, spans, offer_line,
     """
     patched = []
     for sid, _s, _e in spans:
+        if sid in exclude:
+            continue
         knot = knots[sid]
         if not any(("-> " + v) in knot for v in verbs):
             continue

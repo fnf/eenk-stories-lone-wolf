@@ -1074,6 +1074,490 @@ def main():
                 print(f"  check {name}: FAIL")
         print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (12 New + 5 Vet-guardian + null + possession + bow + somm-vet + AND228 + END + all-onx2; guardian-in-New evTrue={len(guard_bad)}/13)")
         return ok
+    def directed_b15():
+        # QA-GATE: static conditional reachability (directed_b14 pattern,
+        # B15-adapted; no initial-state injection exists in this harness).
+        # Edge traversable iff its choice condition holds under the preset:
+        # GM set (b15_has_gm), Guardian DERIVED len(gmset)>=5 and
+        # SunKnight DERIVED len(gmset)>=6 (never free flags: New size4
+        # structurally fail every Guardian/SunKnight==1 conjunct, Vet
+        # size6 satisfy both), possession toggles (b15_has_* / meals),
+        # Somm/bow/quiver/arrows toggles, lw_end preset value (default
+        # 25). All other diverts (RNT/combat outcomes, take-tunnel
+        # bodies) traversable existential, as in fuzz walk. Multi-line
+        # choice diverts attach when the sect divert follows within 3
+        # lines (B15 gated legs are same-line by P11 census; clone kept
+        # for harness parity). Presets: 12 optimal New 4-sets
+        # (exhaustive C(11,3) fillers x tog {off,bow}) scored
+        # (targets,legs,visited) over New-traversable legs (GM legs
+        # mentioning focus, minus Guardian-bearing and SunKnight==1
+        # legs; sect158 mid complement INCLUDED as New-traversable);
+        # 5 optimal Vet 6-sets (C(11,5) x tog {off25,bow+lw15}) scored
+        # over focus tier legs (Guardian==1 or SunKnight==1 conjuncts);
+        # NULL; POSSESSION (rope/green_key/signet/silver_rod/oede_sabito/meals);
+        # BOW; SOMM-VET search (Vet 6-set + Somm toggle, New grants no
+        # Somm); dual-OR GH/GP; sect158 complement; END 209 @lw15/16;
+        # ALL-ON x2 (12GM, non-legal coverage ceiling).
+        # LIST order for GrandMaster (rules.ink line 36 verified):
+        # 0 GrandWeaponmastery 1 AnimalMastery 2 Deliverance
+        # 3 Assimilance 4 GrandHuntmastery 5 GrandPathsmanship
+        # 6 KaiSurge 7 KaiScreen 8 GrandNexus 9 Telegnosis
+        # 10 MagiMagic 11 KaiAlchemy
+        import itertools
+        GM15 = ["GrandWeaponmastery", "AnimalMastery", "Deliverance", "Assimilance",
+                "GrandHuntmastery", "GrandPathsmanship", "KaiSurge", "KaiScreen",
+                "GrandNexus", "Telegnosis", "MagiMagic", "KaiAlchemy"]
+        EXP_OCC = {"GrandWeaponmastery": 0, "AnimalMastery": 6, "Deliverance": 0,
+                   "Assimilance": 2, "GrandHuntmastery": 5, "GrandPathsmanship": 10,
+                   "KaiSurge": 3, "KaiScreen": 0, "GrandNexus": 2,
+                   "Telegnosis": 0, "MagiMagic": 3, "KaiAlchemy": 16}
+        GM_BY_DISC = {
+            "AnimalMastery": [(78, 102), (107, 129), (173, 227), (217, 331),
+                              (262, 168), (320, 227)],
+            "Assimilance": [(100, 223), (159, 19)],
+            "GrandHuntmastery": [(15, 214), (40, 196), (191, 214), (304, 196),
+                                 (321, 214)],
+            "GrandNexus": [(239, 109), (274, 265)],
+            "GrandPathsmanship": [(11, 240), (15, 214), (80, 202), (175, 240),
+                                  (191, 214), (192, 55), (261, 48), (300, 173),
+                                  (321, 214), (333, 240)],
+            "KaiAlchemy": [(14, 308), (18, 256), (22, 332), (30, 340),
+                           (85, 136), (158, 17), (158, 86), (217, 152),
+                           (233, 340), (235, 104), (242, 339), (274, 338),
+                           (290, 207), (291, 167), (295, 232), (347, 256)],
+            "KaiSurge": [(22, 312), (217, 9), (279, 190)],
+            "MagiMagic": [(94, 110), (139, 110), (274, 143)],
+        }
+        GUARDIAN_LEGS = [(22, 312), (107, 129), (159, 19), (173, 227),
+                         (223, 127), (279, 190), (320, 227)]
+        SUNKNIGHT_LEGS = [(11, 240), (18, 256), (158, 17), (158, 86),
+                          (175, 240), (192, 55), (291, 167), (333, 240),
+                          (347, 256)]
+        BOW_LEGS = [(20, 76), (47, 180), (69, 278), (101, 241), (118, 270),
+                    (147, 241), (182, 241), (180, 38), (180, 228), (241, 321),
+                    (280, 170), (343, 180), (180, 111)]
+        POSS_LEGS = [(37, 211), (109, 304), (212, 304), (204, 169),
+                     (187, 68), (220, 27), (292, 212)]
+        POSS_COND = {
+            (37, 211): "b15_has_rope == 1",
+            (109, 304): "b15_has_green_key == 1",
+            (212, 304): "b15_has_green_key == 1",
+            (204, 169): "b15_has_signet_ring == 1",
+            (187, 68): "meals > 0",
+            (220, 27): "b15_has_silver_rod == 1",
+            (292, 212): "b15_has_oede_sabito == 1",
+        }
+        CHOICE_GATED_RE = re.compile(r"\+\s*\{([^}]*)\}\s*\[.*?->\s*sect(\d+)")
+        CHOICE_COND_RE = re.compile(r"\+\s*\{([^}]*)\}\s*\[")
+        edges, gated = {}, []
+        for sid in knots:
+            edges[sid] = []
+            pending = None
+            for ln in knots[sid]:
+                line = _strip(ln)
+                m = CHOICE_GATED_RE.search(line)
+                if m:
+                    edges[sid].append((int(m.group(2)), m.group(1)))
+                    gated.append((sid, m.group(1), int(m.group(2))))
+                    pending = None
+                    continue
+                cm = CHOICE_COND_RE.search(line)
+                if cm:
+                    pending = (cm.group(1), 0)
+                    continue
+                if pending is not None:
+                    pending = (pending[0], pending[1] + 1)
+                    dm = DIVERT_RE.search(line)
+                    if dm and pending[1] <= 3:
+                        edges[sid].append((int(dm.group(1)), pending[0]))
+                        gated.append((sid, pending[0], int(dm.group(1))))
+                        pending = None
+                        continue
+                    if pending[1] > 3:
+                        pending = None
+                    continue
+                for dm in DIVERT_RE.finditer(line):
+                    edges[sid].append((int(dm.group(1)), None))
+
+        _ev_cache = {}
+
+        def ev(cond, gmset, tog):
+            if cond is None:
+                return True
+            tog = tog or {}
+            key = (cond, tuple(sorted(gmset)), tuple(sorted(tog.items())))
+            if key in _ev_cache:
+                return _ev_cache[key]
+            guardian = len(gmset) >= 5
+            sun_knight = len(gmset) >= 6
+            s = re.sub(r"b15_is_guardian\(\)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (1 if guardian else 0, m.group(1)), cond)
+            s = re.sub(r"b15_is_sun_knight\(\)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (1 if sun_knight else 0, m.group(1)), s)
+            s = re.sub(r"b15_has_gm\((\w+)\)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (1 if m.group(1) in gmset else 0, m.group(2)), s)
+            s = re.sub(r"has_sommerswerd\(\)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (tog.get("somm", 0), m.group(1)), s)
+            s = re.sub(r"b15_bow_held\(\)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (tog.get("bow", 0), m.group(1)), s)
+            s = re.sub(r"b15_arrows\s*>=\s*(\d+)",
+                       lambda m: "True" if tog.get("arrows", 0) >= int(m.group(1)) else "False", s)
+            s = re.sub(r"lw_end\s*(<=|>=)\s*(\d+)",
+                       lambda m: "(%d %s %s)" % (tog.get("lw_end", 25), m.group(1), m.group(2)), s)
+            s = re.sub(r"meals\s*>\s*(\d+)",
+                       lambda m: "(%d > %s)" % (tog.get("meals", 0), m.group(1)), s)
+            s = re.sub(r"b15_(has_\w+)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (tog.get(m.group(1), 0), m.group(2)), s)
+            if re.search(r"b15_|has_sommerswerd|bow_held|lw_end|meals", s):
+                raise ValueError("unmodelled cond atom: " + cond)
+            r = bool(eval(s, {"__builtins__": {}}, {"True": True, "False": False}))
+            _ev_cache[key] = r
+            return r
+
+        def walk(gmset, tog=None):
+            tog = tog or {}
+            seen, stack = {1}, [1]
+            while stack:
+                cur = stack.pop()
+                for tgt, cond in edges.get(cur, []):
+                    if tgt not in seen and ev(cond, gmset, tog):
+                        seen.add(tgt)
+                        stack.append(tgt)
+            return seen
+
+        def hit(seen, legs):
+            return [(s, t) for s, t in legs if s in seen and t in seen]
+
+        def cond_of(s, t):
+            return [c for ss, c, tt in gated if ss == s and tt == t]
+
+        def gm_tokens(c):
+            return re.findall(r"b15_has_gm\((\w+)\)", c)
+
+        def new_trav_legs_of(disc):
+            out = []
+            for s, c, t in gated:
+                if disc not in gm_tokens(c):
+                    continue
+                if "b15_is_guardian()" in c:
+                    continue
+                if "b15_is_sun_knight() == 1" in c:
+                    continue
+                out.append((s, t))
+            return out
+
+        def tier_legs_of(disc):
+            out = []
+            for s, c, t in gated:
+                if disc not in gm_tokens(c):
+                    continue
+                if "b15_is_guardian() == 1" in c or "b15_is_sun_knight() == 1" in c:
+                    out.append((s, t))
+            return out
+
+        def score(seen, legs):
+            return (len({t for _, t in legs} & seen), len(hit(seen, legs)), len(seen))
+
+        checks = []
+        occ = {g: 0 for g in GM15}
+        by_disc = {}
+        for s, c, t in gated:
+            for tok in gm_tokens(c):
+                occ[tok] = occ.get(tok, 0) + 1
+                by_disc.setdefault(tok, []).append((s, t))
+        by_disc = {d: sorted(v) for d, v in by_disc.items()}
+        gm_legs = [(s, c, t) for s, c, t in gated if "b15_has_gm(" in c]
+        guardian_legs = [(s, c, t) for s, c, t in gated if "b15_is_guardian()" in c]
+        sun_legs = [(s, c, t) for s, c, t in gated if "b15_is_sun_knight()" in c]
+        sun1_legs = [(s, c, t) for s, c, t in gated if "b15_is_sun_knight() == 1" in c]
+        gated_st = [(s, t) for s, _, t in gated]
+        gm_st = {(s, t) for s, _, t in gm_legs}
+        bow_st = {(s, t) for s, c, t in gated if "b15_bow_held()" in c}
+        rank_st = {(s, t) for s, c, t in gated if c == "b15_is_guardian() == 1"}
+        somm_st = {(s, t) for s, c, t in gated if "has_sommerswerd()" in c}
+        end_st = {(s, t) for s, c, t in gated if "lw_end" in c}
+        poss_st = set(gated_st) - gm_st - bow_st - rank_st - somm_st - end_st
+        dual_cond = "(b15_has_gm(GrandHuntmastery) == 1 or b15_has_gm(GrandPathsmanship) == 1)"
+        census_ok = (len(gated) == 67 and len(gm_legs) == 44 and occ == EXP_OCC
+                     and by_disc == {d: sorted(v) for d, v in GM_BY_DISC.items()}
+                     and bow_st == set(BOW_LEGS) and rank_st == {(223, 127)}
+                     and somm_st == {(42, 271)} and end_st == {(209, 301)}
+                     and poss_st == set(POSS_LEGS)
+                     and all(cond_of(s, t) == [POSS_COND[(s, t)]] for s, t in POSS_LEGS)
+                     and sorted((s, t) for s, _, t in guardian_legs) == sorted(GUARDIAN_LEGS)
+                     and sorted((s, t) for s, _, t in sun_legs) == sorted(SUNKNIGHT_LEGS)
+                     and len(sun1_legs) == 8
+                     and cond_of(158, 86) == ["b15_has_gm(KaiAlchemy) == 1 and b15_is_sun_knight() == 0"]
+                     and cond_of(158, 17) == ["b15_has_gm(KaiAlchemy) == 1 and b15_is_sun_knight() == 1"]
+                     and all(cond_of(s, 214) == [dual_cond] for s in (15, 191, 321))
+                     and sorted(gm_st | bow_st | rank_st | somm_st | end_st | poss_st) == sorted(gated_st)
+                     and len(gm_st) + len(bow_st) + len(rank_st) + len(somm_st) + len(end_st) + len(poss_st) == len(gated_st))
+        checks.append(("census gm44/occ47/bow13/rank1/somm1/end1/poss7/guardian7/sun9", census_ok))
+        print(f"DIRECTED Book15 GM-gate static reachability (censusOK={census_ok} gmLegs={len(gm_legs)} gatedLegs={len(gated)} guardianLegs={len(guardian_legs)} sunKnightLegs={len(sun_legs)}):")
+        # --- 12 optimal New presets (size 4, Guardian/SunKnight False) ---
+        tog_new_menu = [{}, {"bow": 1, "has_quiver": 1, "arrows": 6}]
+        new_presets = []
+        union_new_hit = set()
+        for disc in GM15:
+            legs = new_trav_legs_of(disc)
+            best = None
+            for tog in tog_new_menu:
+                for fill in itertools.combinations([g for g in GM15 if g != disc], 3):
+                    gmset = {disc} | set(fill)
+                    seen = walk(gmset, tog)
+                    sc = score(seen, legs)
+                    if best is None or sc > best[0]:
+                        best = (sc, gmset, tog, seen)
+            sc, gmset, tog, seen = best
+            miss = [(s, t) for s, t in legs if (s, t) not in hit(seen, legs)]
+            tag = "bow" if tog.get("bow") else "off"
+            # GH sole miss 304->196: source 304 sole inbound are the
+            # green-key possession legs 109/212 (POSS class), absent from
+            # the New tog menu; leg condition itself is GH-satisfiable
+            # (ev proof below), node-hit in all-on/ceiling below.
+            ok = (len(gmset) == 4 and disc in gmset and 350 in seen
+                  and (miss == [] or (disc == "GrandHuntmastery" and miss == [(304, 196)])))
+            checks.append((f"{disc} New preset new-trav legs", ok))
+            new_presets.append((disc, gmset, tog, seen))
+            union_new_hit |= set(hit(seen, legs))
+            print(f"  preset NEW {disc} tog={tag} gm={[g for g in GM15 if g in gmset]} visited={len(seen)} targets={sc[0]}/{len({t for _, t in legs})} legs={sc[1]}/{len(legs)} miss={miss} 350={'OK' if 350 in seen else 'FAIL'} {'OK' if ok else 'FAIL'}")
+        gh_preset = [x for x in new_presets if x[0] == "GrandHuntmastery"][0]
+        gh304_ok = (len(cond_of(304, 196)) == 1
+                    and ev(cond_of(304, 196)[0], gh_preset[1], gh_preset[2]))
+        checks.append(("GH 304->196 ev-true under GH New preset", gh304_ok))
+        print(f"  GH304 evTrue GH-preset={'OK' if gh304_ok else 'FAIL'} (source-node miss only)")
+        # --- Tier legs: ev-false in every New preset + NULL ---
+        guard_bad = []
+        sun1_bad = []
+        sunmid_new = []
+        for s, c, t in guardian_legs:
+            for disc, gmset, tog, _seen in new_presets:
+                if ev(c, gmset, tog):
+                    guard_bad.append((s, t, "NEW-" + disc))
+            if ev(c, set(), {"lw_end": 15}):
+                guard_bad.append((s, t, "NULL"))
+        for s, c, t in sun1_legs:
+            for disc, gmset, tog, _seen in new_presets:
+                if ev(c, gmset, tog):
+                    sun1_bad.append((s, t, "NEW-" + disc))
+            if ev(c, set(), {"lw_end": 15}):
+                sun1_bad.append((s, t, "NULL"))
+        mid_conds = cond_of(158, 86)
+        for disc, gmset, tog, _seen in new_presets:
+            if len(mid_conds) == 1 and ev(mid_conds[0], gmset, tog):
+                sunmid_new.append(disc)
+        sunmid_expect = [d for d, g, _tg, _sn in new_presets if "KaiAlchemy" in g]
+        sunmid_ok = (sunmid_new == sunmid_expect and len(mid_conds) == 1
+                     and not ev(mid_conds[0], set(), {"lw_end": 15}))
+        checks.append(("guardian7+sun1 8 ev-false in 12 New + NULL; 158mid in New+KA only",
+                       not guard_bad and not sun1_bad and sunmid_ok
+                       and all(len(g) == 4 for _, g, _, _ in new_presets)))
+        print(f"  TIER-IN-NEW proof: guardianLegs={len(guardian_legs)} sun1Legs={len(sun1_legs)} presetsChecked={len(new_presets) + 1} guardEvTrue={guard_bad} sun1EvTrue={sun1_bad} sect158midNewPresets={sunmid_new}")
+        # --- 5 optimal Vet presets (size 6, Guardian+SunKnight True) ---
+        tog_vet_menu = [{}, {"bow": 1, "has_quiver": 1, "arrows": 6, "lw_end": 15}]
+        vet_presets = []
+        guard_union = set()
+        sun_union = set()
+        for disc in ["GrandPathsmanship", "KaiAlchemy", "AnimalMastery", "KaiSurge", "Assimilance"]:
+            legs = tier_legs_of(disc)
+            best = None
+            for tog in tog_vet_menu:
+                for fill in itertools.combinations([g for g in GM15 if g != disc], 5):
+                    gmset = {disc} | set(fill)
+                    seen = walk(gmset, tog)
+                    sc = score(seen, legs)
+                    if best is None or sc > best[0]:
+                        best = (sc, gmset, tog, seen)
+            sc, gmset, tog, seen = best
+            miss = [(s, t) for s, t in legs if (s, t) not in hit(seen, legs)]
+            tag = "bow+lw15" if tog.get("bow") else "off25"
+            ok = (len(gmset) == 6 and disc in gmset and miss == [])
+            checks.append((f"{disc} Vet tier preset legs", ok))
+            vet_presets.append((disc, gmset, tog, seen))
+            guard_union |= set(hit(seen, [(s, t) for s, _, t in guardian_legs]))
+            sun_union |= set(hit(seen, [(s, t) for s, _, t in sun_legs]))
+            print(f"  preset VET {disc} tog={tag} gm={[g for g in GM15 if g in gmset]} visited={len(seen)} targets={sc[0]}/{len({t for _, t in legs})} legs={sc[1]}/{len(legs)} miss={miss} {'OK' if ok else 'FAIL'}")
+        guard_legs_st = [(s, t) for s, _, t in guardian_legs]
+        sun_legs_st = [(s, t) for s, _, t in sun_legs]
+        checks.append(("guardian union Vet presets 7/7", guard_union == set(guard_legs_st)))
+        print(f"  GUARDIAN-VET union hit={len(guard_union & set(guard_legs_st))}/{len(guard_legs_st)}")
+        guard_ev_bad = [(s, t) for s, c, t in guardian_legs
+                        if not any(ev(c, g, tg) for _d, g, tg, _sn in vet_presets)]
+        checks.append(("guardian legs ev-true in Vet union", not guard_ev_bad))
+        print(f"  GUARDIAN-VET evTrueUnion misses={guard_ev_bad}")
+        sun_ev_bad = [(s, t) for s, c, t in sun_legs
+                      if not any(ev(c, g, tg) for _d, g, tg, _sn in vet_presets)]
+        sun_node_miss = sorted(set(sun_legs_st) - sun_union)
+        checks.append(("sun1 legs ev+node union Vet 8/8, 158mid miss only",
+                       sun_ev_bad == [(158, 86)] and sun_node_miss == [(158, 86)]))
+        print(f"  SUNKNIGHT-VET union nodeHit={len(sun_union)}/{len(sun_legs_st)} nodeMiss={sun_node_miss} evMiss={sun_ev_bad} (158mid complement ev-false at Vet size6)")
+        # --- NULL preset (gm empty, lw15 so END leg also ev-false) ---
+        null_seen = walk(set(), {"lw_end": 15})
+        gm_tgts = {t for _, _, t in gm_legs}
+        gm_ev_true_null = [(s, t) for s, c, t in gm_legs if ev(c, set(), {"lw_end": 15})]
+        gated_ev_true_null = [(s, t) for s, c, t in gated if ev(c, set(), {"lw_end": 15})]
+        checks.append(("null 350 + gated ev-false + gm targets 0",
+                       350 in null_seen and not gm_ev_true_null and not gated_ev_true_null and not (gm_tgts & null_seen)))
+        print(f"  preset NULL gm=[] tog=lw15 visited={len(null_seen)} 350={'OK' if 350 in null_seen else 'FAIL'} gmTargetsHit={len(gm_tgts & null_seen)}/{len(gm_tgts)} gatedEvTrue={gated_ev_true_null}")
+        # --- POSSESSION preset (gm empty + B15 possession toggles) ---
+        POSS_TOG = {"has_rope": 1, "has_green_key": 1, "has_signet_ring": 1,
+                    "has_silver_rod": 1, "has_oede_sabito": 1, "meals": 1}
+        poss_seen = walk(set(), POSS_TOG)
+        poss_miss = [(s, t) for s, t in POSS_LEGS if (s, t) not in hit(poss_seen, POSS_LEGS)]
+        poss_ev_ok = True
+        for s, t in POSS_LEGS:
+            cs = cond_of(s, t)
+            poss_ev_ok = (poss_ev_ok and len(cs) == 1 and ev(cs[0], set(), POSS_TOG)
+                          and not ev(cs[0], set(), {"lw_end": 15}))
+        # misses are source-node only (109 sole inbound 239 GN leg, 204
+        # sole inbound 223): both legs ev-discriminated here and
+        # node-hit in all-on/ceiling below.
+        checks.append(("possession legs ev poss-true/null-false + node miss lock",
+                       poss_ev_ok and poss_miss == [(109, 304), (204, 169)]))
+        print(f"  preset POSSESSION visited={len(poss_seen)} legsHit={len(POSS_LEGS) - len(poss_miss)}/{len(POSS_LEGS)} miss={poss_miss} evDiscrim={'OK' if poss_ev_ok else 'FAIL'}")
+        # --- BOW preset (gm empty + bow/quiver/arrows6) ---
+        BOW_TOG = {"bow": 1, "has_quiver": 1, "arrows": 6}
+        bow_seen = walk(set(), BOW_TOG)
+        bow_legs = [(s, t) for s, c, t in gated if "b15_bow_held()" in c]
+        bow_hit = hit(bow_seen, bow_legs)
+        bow_miss = [(s, t) for s, t in bow_legs if (s, t) not in hit(bow_seen, bow_legs)]
+        bow_ev_bad = [(s, t) for s, t in BOW_LEGS
+                      if len(cond_of(s, t)) != 1 or not ev(cond_of(s, t)[0], set(), BOW_TOG)]
+        bow_ev_null = all(not ev(c, set(), {"lw_end": 15}) for s, c, t in gated if "b15_bow_held()" in c)
+        # R1: BOW3 moved to inbound chain legs 47/343->180 (total-3 spend);
+        # sect180 aim legs are BOW1 post-entry-spend (true at arrows=1).
+        bow3_ok = (all(len(cond_of(s, t)) == 1
+                       and ev(cond_of(s, t)[0], set(), BOW_TOG)
+                       and not ev(cond_of(s, t)[0], set(), {"bow": 1, "has_quiver": 1, "arrows": 2})
+                       for s, t in ((47, 180), (343, 180)))
+                   and len(cond_of(180, 111)) == 1
+                   and ev(cond_of(180, 111)[0], set(), {"bow": 1, "has_quiver": 1, "arrows": 1}))
+        # misses are source-node lock-chain only (147/343 absent from
+        # the gm-empty bow walk): all 13 legs ev-true under BOW_TOG,
+        # both miss legs node-hit in all-on/ceiling below.
+        checks.append(("bow preset hit11 lock + ev-true13 + ev-false null + BOW3 discrim",
+                       sorted(bow_legs) == sorted(BOW_LEGS) and bow_miss == [(147, 241), (343, 180)]
+                       and not bow_ev_bad and bow_ev_null and bow3_ok))
+        print(f"  preset BOW visited={len(bow_seen)} legsHit={len(bow_hit)}/{len(bow_legs)} miss={bow_miss} evBad={bow_ev_bad} BOW3discrim={'OK' if bow3_ok else 'FAIL'}")
+        # --- SOMM-VET preset (Vet 6-set search + Somm toggle; New grants
+        # no Somm, Vet toggle grants it: somm tog discrimination) ---
+        somm_legs = [(s, t) for s, c, t in gated if "has_sommerswerd()" in c]
+        somm_tog = {"somm": 1, "bow": 1, "has_quiver": 1, "arrows": 6}
+        somm_best = None
+        for fill in itertools.combinations(GM15, 6):
+            gmset = set(fill)
+            seen = walk(gmset, somm_tog)
+            scn = (len(hit(seen, somm_legs)), len(seen))
+            if somm_best is None or scn > somm_best[0]:
+                somm_best = (scn, gmset, seen)
+        somm_n, somm_gm, somm_seen = somm_best[0][0], somm_best[1], somm_best[2]
+        somm_miss = [(s, t) for s, t in somm_legs if (s, t) not in hit(somm_seen, somm_legs)]
+        somm_ev_bad = []
+        for s, c, t in gated:
+            if "has_sommerswerd()" not in c:
+                continue
+            for disc, gmset, tog, _seen in new_presets:
+                if ev(c, gmset, tog):
+                    somm_ev_bad.append((s, t, "NEW-" + disc))
+            if ev(c, set(), {"lw_end": 15}):
+                somm_ev_bad.append((s, t, "NULL"))
+        somm_ev_ok = all(ev(c, somm_gm, somm_tog) for s, c, t in gated if "has_sommerswerd()" in c)
+        checks.append(("somm legs ev-false New+NULL, true Somm-Vet",
+                       not somm_ev_bad and somm_ev_ok and len(somm_gm) == 6 and somm_n == len(somm_legs)))
+        print(f"  preset SOMM-VET gm={[g for g in GM15 if g in somm_gm]} visited={len(somm_seen)} legsHit={somm_n}/{len(somm_legs)} miss={somm_miss} evDiscrim={'OK' if (not somm_ev_bad and somm_ev_ok) else 'FAIL'}")
+        # --- Dual-OR + sect158 complement discrimination ---
+        dual_ok = True
+        for s in (15, 191, 321):
+            cs = cond_of(s, 214)
+            dual_ok = (dual_ok and len(cs) == 1 and cs[0] == dual_cond
+                       and ev(cs[0], {"GrandHuntmastery"}, {})
+                       and ev(cs[0], {"GrandPathsmanship"}, {})
+                       and not ev(cs[0], set(), {"lw_end": 15})
+                       and not ev(cs[0], {"KaiAlchemy"}, {}))
+        checks.append(("dual-OR 15/191/321 GH-only/GP-only ev-true, neither ev-false", dual_ok))
+        ka_new = [x for x in new_presets if x[0] == "KaiAlchemy"][0]
+        ka_vet = [x for x in vet_presets if x[0] == "KaiAlchemy"][0]
+        mid_ok = (len(cond_of(158, 86)) == 1 and len(cond_of(158, 17)) == 1
+                  and ev(cond_of(158, 86)[0], ka_new[1], ka_new[2])
+                  and not ev(cond_of(158, 86)[0], ka_vet[1], ka_vet[2])
+                  and ev(cond_of(158, 17)[0], ka_vet[1], ka_vet[2])
+                  and not ev(cond_of(158, 17)[0], ka_new[1], ka_new[2]))
+        checks.append(("sect158 complement New-KA mid-true, Vet6-KA mid-false/main-true", mid_ok))
+        print(f"  preset DUALOR/158 dualOR={'OK' if dual_ok else 'FAIL'} sect158midNewKA={'OK' if mid_ok else 'FAIL'}")
+        # --- END preset / leg-ev discrimination (gated leg 209->301 only;
+        # danger leg 209->181 is ungated-coded) ---
+        end_low_seen = walk(set(), {"lw_end": 15})
+        end_high_seen = walk(set(), {"lw_end": 16})
+        def ev_end(s, t, endv):
+            cs = cond_of(s, t)
+            return len(cs) == 1 and ev(cs[0], set(), {"lw_end": endv})
+        danger_edge = [c for tgt, c in edges.get(209, []) if tgt == 181]
+        end_ok = (not ev_end(209, 301, 15) and ev_end(209, 301, 16)
+                  and danger_edge == [None]
+                  and 209 in end_low_seen and 181 in end_low_seen and 301 not in end_low_seen
+                  and 209 in end_high_seen and 181 in end_high_seen and 301 in end_high_seen)
+        checks.append(("END209 safe leg @15 false/@16 true, danger leg ungated", end_ok))
+        print(f"  preset END-LOW lw=15 visited={len(end_low_seen)} 209/181={'OK' if (209 in end_low_seen and 181 in end_low_seen) else 'FAIL'} 301={'absent' if 301 not in end_low_seen else 'FAIL'} END-HIGH lw=16 visited={len(end_high_seen)} 209/181/301={'OK' if (209 in end_high_seen and 181 in end_high_seen and 301 in end_high_seen) else 'FAIL'}")
+        # --- ALL-ON x2 (non-legal coverage ceiling, 12GM + all toggles) ---
+        ALL_TOG = dict(POSS_TOG)
+        ALL_TOG.update({"somm": 1, "bow": 1, "has_quiver": 1, "arrows": 6})
+        allon16_seen = walk(set(GM15), dict(ALL_TOG, lw_end=16))
+        allon15_seen = walk(set(GM15), dict(ALL_TOG, lw_end=15))
+        miss16 = sorted([(s, t) for s, t in gated_st if (s, t) not in hit(allon16_seen, gated_st)])
+        miss15 = sorted([(s, t) for s, t in gated_st if (s, t) not in hit(allon15_seen, gated_st)])
+        union_vis = allon16_seen | allon15_seen
+        union_hit = set(hit(allon16_seen, gated_st)) | set(hit(allon15_seen, gated_st))
+        # All-on alone cannot evidence the sect158 complement: 12GM
+        # makes SunKnight derived-True, and 158->86 is the sole inbound
+        # of 86 (29/287 sole inbound is 86). New-KA preset (size4,
+        # SunKnight False) covers that branch; 72/194 have no inbound
+        # at all (ungated-graph miss, by design).
+        checks.append(("all-on union visited345 miss[29,72,86,194,287] gatedNode miss mid only",
+                       union_vis == set(range(1, 351)) - {29, 72, 86, 194, 287}
+                       and miss16 == [(158, 86)] and miss15 == [(158, 86), (209, 301)]
+                       and union_hit == set(gated_st) - {(158, 86)}))
+        allon_ev_bad = [(s, t) for s, c, t in gated
+                        if not (ev(c, set(GM15), dict(ALL_TOG, lw_end=16))
+                                or ev(c, set(GM15), dict(ALL_TOG, lw_end=15)))]
+        checks.append(("all-on ev-true union miss == sect158mid only", allon_ev_bad == [(158, 86)]))
+        print(f"  ALL-ON evTrue union misses={allon_ev_bad}")
+        print(f"  preset ALL-ON16 visited={len(allon16_seen)} miss={miss16}")
+        print(f"  preset ALL-ON15 visited={len(allon15_seen)} miss={miss15}")
+        print(f"  ALL-ON union visited={len(union_vis)}/350 gatedHit={len(union_hit)}/{len(gated_st)}")
+        # Ceiling union (all-on x2 + 12 New presets): complement branch
+        # covered by New-KA, END leg by all-on16.
+        ceiling_seen = set(union_vis)
+        for _lab, _gm, _tg, _sn in new_presets:
+            ceiling_seen |= _sn
+        ceiling_hit = set()
+        for _lab, _gm, _tg, _sn in new_presets:
+            ceiling_hit |= set(hit(_sn, gated_st))
+        ceiling_hit |= union_hit
+        ceiling_ev_bad = [(s, t) for s, c, t in gated
+                          if not (ev(c, set(GM15), dict(ALL_TOG, lw_end=16))
+                                  or ev(c, set(GM15), dict(ALL_TOG, lw_end=15))
+                                  or any(ev(c, g, tg) for _d, g, tg, _sn in new_presets))]
+        checks.append(("ceiling all-on+New union visited348 miss[72,194] gated66 ev+node covered",
+                       ceiling_seen == set(range(1, 351)) - {72, 194}
+                       and ceiling_hit == set(gated_st) and not ceiling_ev_bad))
+        print(f"  CEILING union visited={len(ceiling_seen)}/350 gatedHit={len(ceiling_hit)}/{len(gated_st)} evMiss={ceiling_ev_bad}")
+        # --- legal-preset union (info) + somm/possession ceiling proof ---
+        legal_seen = set()
+        for _lab, gmset, tog, seen in new_presets + vet_presets:
+            legal_seen |= seen
+        for extra in (null_seen, poss_seen, bow_seen, somm_seen,
+                      end_low_seen, end_high_seen):
+            legal_seen |= extra
+        legal_hit = set(hit(legal_seen, gated_st))
+        checks.append(("somm+possession legs node-hit in ceiling union",
+                       set(somm_legs) <= ceiling_hit and set(POSS_LEGS) <= ceiling_hit))
+        print(f"  LEGAL-UNION visited={len(legal_seen)} gatedHit={len(legal_hit)}/{len(gated_st)} miss={sorted(set(gated_st) - legal_hit)}")
+        ok = all(v for _, v in checks)
+        for name, v in checks:
+            if not v:
+                print(f"  check {name}: FAIL")
+        print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (12 New + 5 Vet + null + possession + bow + somm-vet + dualOR/sect158/END + all-onx2; guardian-in-New evTrue={len(guard_bad)}/7 sun1-in-New evTrue={len(sun1_bad)}/8 sect158mid-in-New evTrue={len(sunmid_new)}/12)")
+        return ok
     rnt_pass, rnt_total = rnt_unit_test()
     directed_kind = cfg.get("directed_test", "none")
     if directed_kind == "b01_21_312":
@@ -1091,6 +1575,9 @@ def main():
     elif directed_kind == "b14_gm":
         directed_ok = directed_b14()
         print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK14_GM={'OK' if directed_ok else 'FAIL'}")
+    elif directed_kind == "b15_gm":
+        directed_ok = directed_b15()
+        print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK15_GM={'OK' if directed_ok else 'FAIL'}")
     else:
         directed_ok = True
         print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_SKIPPED={'OK' if directed_ok else 'FAIL'}")

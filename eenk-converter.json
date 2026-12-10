@@ -295,6 +295,24 @@
           "extractTo": "15 - The Darke Crusade/xhtml"
         }
       ]
+    },
+    {
+      "id": "16",
+      "title": "Book 16: The Legacy of Vashna",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book16/build/full/book16_full.ink",
+      "outputName": "lonewolf16",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/16tlov.epub",
+          "dest": "16 - The Legacy of Vashna/16tlov.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/16tlov/16tlov.zip",
+          "dest": "16 - The Legacy of Vashna/16tlov.xhtml.zip",
+          "extractTo": "16 - The Legacy of Vashna/xhtml"
+        }
+      ]
     }
   ]
 }

@@ -689,7 +689,7 @@ PATCHES = {
     120: [("str", T_ITEM
           + "+ [Examine the items stored on the shelves.] **Examine the items stored on the shelves.** -> sect166\n"
           + "+ [Leave this trading post.] **Leave this trading post.** -> sect58\n",
-          "// P2: sell tunnel coded below at source Lune prices (one-shot possession-gated sells: Tinderbox6/RiceWine8/IvoryComb10/JewelledKnife20/SilverSignet24; gains booked here; examine ->166 / leave ->58 kept)\n"
+          "// P2: sell tunnel coded below at source Lune prices (one-shot possession-gated sells: RiceWine8/IvoryComb10/JewelledKnife20/SilverSignet24; gains booked here; examine ->166 / leave ->58 kept)\n"
           + _sell120())],
     121: [("str", T_MEAL + T_LINK,
           _meal_comment(121, "; Curing narrative carries no END cost sentence; 1-link consumed by meal"))],
@@ -767,6 +767,13 @@ PATCHES = {
           "// P2: FP (draft -6 END already coded and kept -- survivor print below)\n")],
     154: [_hdr(154, "Grand Nexus gate coded below (possess leg ->66 gated; do-not-possess ->197 kept open)"),
           _gate(66, GN)],
+    153: [("str", "-> sect12\n",
+          "// P2: R3 Riverboat Ticket taken by the guard coded below (present-tickets sentence: guard takes them, no return narrated -- erased if held, so the sect212 Special pool cannot consume a surrendered ticket)\n"
+          "{ b23_has_ticket == 1:\n"
+          "    ~ b23_has_ticket = 0\n"
+          "    {\"\"}**Riverboat Ticket taken by the guard: erased (Special).**\n"
+          "}\n"
+          "-> sect12\n")],
     155: [("str", T_NAV,
           "// P2: bridge-toll possession gate coded below (40-Lune pay leg ->221 gated gold>=40; spend booked at dest sect221 pockets-your-money sentence; refuse ->254 kept open)\n"),
          _gate(221, "gold >= 40")],

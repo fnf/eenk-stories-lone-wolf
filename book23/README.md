@@ -1,6 +1,6 @@
 # Book 23 — Mydnight's Hero (23mh)
 
-Complete through P6 + QA-GATE + R1 + R2 reviews (see `decisions.log` p6-*/qa-*/r1-*/r2-*).
+Complete through P6 + QA-GATE + R1 + R2 + R3 reviews (see `decisions.log` p6-*/qa-*/r1-*/r2-*/r3-*).
 Variable veteran wizard per ruling A (New Senior 5 discs / 1-completion
 Superior 6 / 2-completion Sentinel 7, GWM quota 1/2/3 scaling, +1 disc/
 +1CS/+2END per completion; improved disciplines flags-only per ruling
@@ -32,15 +32,16 @@ Alether offers x17), formal gate audit +4 legs (sect17 Kai-alchemy,
 sect44/116 Seal, sect277 Golden Hunting Horn; TODO 19 -> 0).
 R1 review: sect60 routing + gaolers unarmed fixed, one-shot loot/exch37/farm32/confiscation-arrow fixes, label sweep x59, p6 locks 1027->1120 checks (see `decisions.log` r1-*).
 R2 review: confiscated arrows snapshot/restored (sect131 return + additive cell loot; R1 seize-zero overturned per source asterisk wording), sect60 record after surge costs, confiscated/forced bare-handed -4 uniformity + RetWM undo + Talisman seized guard, sect32 pay-what-you-can (no free crossing while Lune held), sect314 conditional Kai-screen print, dead Tinderbox sell leg dropped, wizard pouch reprint on Back-change, QA locks p6 1120->1199 checks (helper bodies, tunnel conds sects4/32/132/171/259/325, puzzle pairs, RNT guards x20 sects, bribe counter, item setters, directed victory equality), doc hygiene (see `decisions.log` r2-*).
-P6: final audit (`tools/enrich_p6.py`, 1199 fail-loud checks after R1+R2 locks:
+R3 review: sect212 Special-loss pool completed with the ten wizard-declarable Specials (declared-only veterans could evade the loss), Riverboat Ticket erased at sect153 presentation, wizard Back-chain fix (vet_pack_rope) + vet_pouch raw-sum reprint key, latent confiscated/psi-immune guard uniformity, QA locks p6 1199->1246 checks (pool-completeness censuses, sell120 clear pairing, tunnel conds sects74/185/288, farm32 give-legs, arrows order, sect60 assign order, graph acyclicity + confiscation-window locks), doc hygiene (see `decisions.log` r3-*).
+P6: final audit (`tools/enrich_p6.py`, 1246 fail-loud checks after R1+R2+R3 locks:
 structure 350 knots/524 diverts, terminals 8, combat17 tuples + all
 P5 setter families, RNT40 bands + roll-mods, END losses 43 sects/48
 occ + restores, meals x25, Lune pays occ18/10 sects + gains occ9/6
 sects, danger {}/notice {118} unmoved, gated81 cond dict exact
 (plain37/sentinel7/newdisc5/bow5/gold6/item12/combat-outcome9 +
 tunnel gates shop166/sell120/loot246/exch37/bribe), bow census, loud
-census, Senior+variable-Veteran wizard/VAR205 (205 declared VARs /
-203 b23_ / 101 b23_has_, declaration counts; +8 R1 one-shot/budget +1 R2 arrows_saved VARs) audits, capped Curing
+census, Senior+variable-Veteran wizard/VAR206 (206 declared VARs /
+204 b23_ / 101 b23_has_, declaration counts; +8 R1 one-shot/budget +1 R2 arrows_saved +1 R3 vet_pouch_raw VARs) audits, capped Curing
 x333, media56 (ill1-20 + small1-12, frontmatter PNGs unpacked) +
 cover 480x800, labels <=85/digit-free, qa_config finals asserted).
 AUDIT-ONLY at P6: no coded chunk change (PATCHES empty) — the source
@@ -77,11 +78,11 @@ expects 17/17/40 + lists, orphan_allow [], danger_choices {},
 notice_texts {118}, readability_focus 20 locked sects, mech
 allows []/[], rnt skips []/[]/[].
 
-Deterministic JSON 1076401B `b2c4e4de`, plain BIN 903360B
-`475ced7a` (SDE-pinned), snapshot BIN 903360B `7b089e88` (header
+Deterministic JSON 1081173B `4d3ad2ee`, plain BIN 906416B
+`d5091482` (SDE-pinned), snapshot BIN 906416B `7cf1ca96` (header
 stamp differs in media mode), .media 745808B `688e745a` unchanged, .eenk
-736490B `137c505a` — snapshot verified, then plain restored
-(sidecars deleted first). R1/R2-external numbers (gated81, media56,
+737075B `8481f574` — snapshot verified, then plain restored
+(sidecars deleted first). R1/R2/R3-external numbers (gated81, media56,
 combat17/RNT40, danger{}/notice{118}) unmoved. Build artefacts stay gitignored in
 `build/` (see `decisions.log` p6-baseline/p6-final).
 

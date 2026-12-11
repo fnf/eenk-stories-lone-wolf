@@ -51,6 +51,17 @@ python tools/build.py --book 01 --cover my-cover.jpg --with-eenk
 
 4. Alternative packaging in eenky: open `bookNN/build/full/bookNN_full.ink` in eenky. One click produces `.eenk` (= `.bin` + `.media` + fonts). This does the same media packing via the GUI.
 
+## Converter manifest (`eenk-converter.json`)
+
+Each item's `lastUpdateTime` is the committer time (UTC) of the last commit
+that changed that book's output-determining files (`bookNN/rules.ink`,
+`bookNN/tools/`, `bookNN/book.json`) — never a shared/cloned timestamp.
+Only change a book's `lastUpdateTime` when that book itself changed;
+doc-only edits and edits to the manifest itself do not count. After
+committing a book change, run `python tools/update_last_update_times.py`
+(needs a full-history clone), commit the converter-only follow-up, and
+`--check` will list any stale entries.
+
 ## Install
 
 Requires eenk firmware with `Undo last choice` (universal pre-choice snapshot).

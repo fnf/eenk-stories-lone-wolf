@@ -29,7 +29,7 @@
     {
       "id": "01",
       "title": "Book 1: Flight from the Dark",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-04T16:08:23Z",
       "outputInk": "book01/build/full/book01_full.ink",
       "outputName": "lonewolf01",
       "downloads": [
@@ -47,7 +47,7 @@
     {
       "id": "02",
       "title": "Book 2: Fire on the Water",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book02/build/full/book02_full.ink",
       "outputName": "lonewolf02",
       "downloads": [
@@ -65,7 +65,7 @@
     {
       "id": "03",
       "title": "Book 3: The Caverns of Kalte",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book03/build/full/book03_full.ink",
       "outputName": "lonewolf03",
       "downloads": [
@@ -83,7 +83,7 @@
     {
       "id": "04",
       "title": "Book 4: The Chasm of Doom",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-04T16:08:23Z",
       "outputInk": "book04/build/full/book04_full.ink",
       "outputName": "lonewolf04",
       "downloads": [
@@ -101,7 +101,7 @@
     {
       "id": "05",
       "title": "Book 5: Shadow on the Sand",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book05/build/full/book05_full.ink",
       "outputName": "lonewolf05",
       "downloads": [
@@ -119,7 +119,7 @@
     {
       "id": "06",
       "title": "Book 6: The Kingdoms of Terror",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book06/build/full/book06_full.ink",
       "outputName": "lonewolf06",
       "downloads": [
@@ -137,7 +137,7 @@
     {
       "id": "07",
       "title": "Book 7: Castle Death",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book07/build/full/book07_full.ink",
       "outputName": "lonewolf07",
       "downloads": [
@@ -155,7 +155,7 @@
     {
       "id": "08",
       "title": "Book 8: The Jungle of Horrors",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book08/build/full/book08_full.ink",
       "outputName": "lonewolf08",
       "downloads": [
@@ -173,7 +173,7 @@
     {
       "id": "09",
       "title": "Book 9: The Cauldron of Fear",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book09/build/full/book09_full.ink",
       "outputName": "lonewolf09",
       "downloads": [
@@ -191,7 +191,7 @@
     {
       "id": "10",
       "title": "Book 10: The Dungeons of Torgar",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book10/build/full/book10_full.ink",
       "outputName": "lonewolf10",
       "downloads": [
@@ -209,7 +209,7 @@
     {
       "id": "11",
       "title": "Book 11: The Prisoners of Time",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book11/build/full/book11_full.ink",
       "outputName": "lonewolf11",
       "downloads": [
@@ -227,7 +227,7 @@
     {
       "id": "12",
       "title": "Book 12: The Masters of Darkness",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book12/build/full/book12_full.ink",
       "outputName": "lonewolf12",
       "downloads": [
@@ -245,7 +245,7 @@
     {
       "id": "13",
       "title": "Book 13: The Plague Lords of Ruel",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T21:26:44Z",
       "outputInk": "book13/build/full/book13_full.ink",
       "outputName": "lonewolf13",
       "downloads": [
@@ -263,7 +263,7 @@
     {
       "id": "14",
       "title": "Book 14: The Captives of Kaag",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-09T22:11:16Z",
       "outputInk": "book14/build/full/book14_full.ink",
       "outputName": "lonewolf14",
       "downloads": [
@@ -281,7 +281,7 @@
     {
       "id": "15",
       "title": "Book 15: The Darke Crusade",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-10T02:03:07Z",
       "outputInk": "book15/build/full/book15_full.ink",
       "outputName": "lonewolf15",
       "downloads": [
@@ -299,7 +299,7 @@
     {
       "id": "16",
       "title": "Book 16: The Legacy of Vashna",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-10T10:48:37Z",
       "outputInk": "book16/build/full/book16_full.ink",
       "outputName": "lonewolf16",
       "downloads": [
@@ -317,7 +317,7 @@
     {
       "id": "17",
       "title": "Book 17: The Deathlord of Ixia",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-10T13:07:59Z",
       "outputInk": "book17/build/full/book17_full.ink",
       "outputName": "lonewolf17",
       "downloads": [
@@ -335,7 +335,7 @@
     {
       "id": "18",
       "title": "Book 18: Dawn of the Dragons",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-10T15:32:29Z",
       "outputInk": "book18/build/full/book18_full.ink",
       "outputName": "lonewolf18",
       "downloads": [
@@ -353,7 +353,7 @@
     {
       "id": "19",
       "title": "Book 19: Wolf's Bane",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-10T18:25:57Z",
       "outputInk": "book19/build/full/book19_full.ink",
       "outputName": "lonewolf19",
       "downloads": [
@@ -371,7 +371,7 @@
     {
       "id": "20",
       "title": "Book 20: The Curse of Naar",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-10T22:07:54Z",
       "outputInk": "book20/build/full/book20_full.ink",
       "outputName": "lonewolf20",
       "downloads": [
@@ -389,7 +389,7 @@
     {
       "id": "21",
       "title": "Book 21: The Voyage of the Moonstone",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-11T00:00:51Z",
       "outputInk": "book21/build/full/book21_full.ink",
       "outputName": "lonewolf21",
       "downloads": [
@@ -407,7 +407,7 @@
     {
       "id": "22",
       "title": "Book 22: The Buccaneers of Shadaki",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-11T08:56:18Z",
       "outputInk": "book22/build/full/book22_full.ink",
       "outputName": "lonewolf22",
       "downloads": [
@@ -425,7 +425,7 @@
     {
       "id": "23",
       "title": "Book 23: Mydnight's Hero",
-      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "lastUpdateTime": "2026-12-11T12:28:22Z",
       "outputInk": "book23/build/full/book23_full.ink",
       "outputName": "lonewolf23",
       "downloads": [

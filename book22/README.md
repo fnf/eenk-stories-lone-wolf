@@ -60,9 +60,10 @@ Carlo enabled with N2000 probes (`mc_expect` blocks25/knots25,
 evAllow0/temp0/all-else 0, ALLOW25 = combat list, timeouts
 check True, evdead/sword/dbl/shield/helm/waist held False,
 helm cs/end 0/0).
-`eenk-converter.json` lonewolf22 keeps the P0-cloned
-`lastUpdateTime` (2026-12-04T16:07:47Z) — B21's landing commit
-kept its cloned value unchanged (see `decisions.log`
+`eenk-converter.json` lonewolf22 `lastUpdateTime` is
+2026-12-11T08:56:18Z (its R3 commit — the last change to its
+output-determining files; see the root README converter-manifest
+rule. This supersedes the keep-cloned note in `decisions.log`
 p6-converter).
 
 Preliminary later-phase rulings (recorded in `decisions.log`

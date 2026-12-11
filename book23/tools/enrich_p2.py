@@ -246,13 +246,16 @@ def _indent(block, ind="    "):
 
 def _confiscate():
     return ("~ b23_gear_confiscated = 1\n"
-            + "~ b23_arrows = 0\n"  # R1(B23): arrows seized with the Quiver; cell-recovery loot re-grants the exact found count (retained+loot was a double-count)
+            + "~ b23_arrows_saved = b23_arrows\n"  # R2(B23): snapshot own arrows before seizing (source asterisk = mark, do not erase); restored additive at return/recovery, cell found-arrows stack on top
+            + "~ b23_arrows = 0\n"
             + "{\"\"}**Weapons, Kai Weapon, Backpack Items and Special Items confiscated (asterisk-held). Belt Pouch kept.**\n")
 
 
 def _confiscate_return():
     return ("{ b23_gear_confiscated == 1:\n"
             + "    ~ b23_gear_confiscated = 0\n"
+            + "    ~ b23_arrows = b23_arrows + b23_arrows_saved\n"
+            + "    ~ b23_arrows_saved = 0\n"
             + "    {\"\"}**Confiscated equipment restored (asterisks erased).**\n"
             + "}\n")
 
@@ -325,7 +328,12 @@ def _parity314():
                 + "        -> game_over\n"
                 + "    }\n"
                 + "    {lw_dead == 0:\n"
-                + "        {\"\"}**Lost {pre314%s - lw_end} ENDURANCE%s. (END: {lw_end})**\n" % (kw, " (Kai-screen reduction applied)" if kw == "a" else " (Kai-screen reduction applied)")
+                + "        { b23_has_gm(KaiScreen) == 1:\n"
+                + "            {\"\"}**Lost {pre314%s - lw_end} ENDURANCE (Kai-screen reduction applied). (END: {lw_end})**\n" % kw
+                + "        }\n"
+                + "        { b23_has_gm(KaiScreen) == 0:\n"
+                + "            {\"\"}**Lost {pre314%s - lw_end} ENDURANCE. (END: {lw_end})**\n" % kw
+                + "        }\n"
                 + "    }\n")
     odd = "(roll == 1 or roll == 3 or roll == 5 or roll == 7 or roll == 9)"
     return ("{ %s:\n" % odd + arm(4, "a")
@@ -402,7 +410,6 @@ def _shop166():
 def _sell120():
     out = "- (sell120)\n"
     for j, (var, label, price) in enumerate((
-            ("b23_has_tinderbox", "Tinderbox", 6),
             ("b23_has_rice_wine", "Bottle of Rice Wine", 8),
             ("b23_has_ivory_comb", "Ivory Comb", 10),
             ("b23_has_jewelled_knife", "Jewelled Knife", 20),
@@ -503,7 +510,13 @@ PATCHES = {
           "    }\n"
           "    ->->\n"
           "+ { gold < 8 and b23_weapons_total() == 0 and pack_used() == 0 } [Give him what you can.] **Give him what you can.** ->\n"
-          "    **Nothing to give or pay.**\n"
+          "    ~ temp paid32c = b23_pay_lune(gold)\n"
+          "    { paid32c > 0:\n"
+          "        **Gave him what you can: {paid32c} Lune. Pouch: {gold}/200 Lune.**\n"
+          "    }\n"
+          "    { paid32c == 0:\n"
+          "        **Nothing to give or pay.**\n"
+          "    }\n"
           "    ->->\n"
           "-\n"
           + _meal_code(32))],

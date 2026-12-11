@@ -56,7 +56,8 @@ Sect60 also allow_evade=0 (single-round stop ends it regardless).
 Sect60 single-round loss-comparison shape: survive_rounds=1
 sect-side (clone stop after round 1; win/dead same-round exits take
 precedence, losses recorded by the clones in b23_last_lloss/
-b23_last_eloss raw CRT VARs). Caller sect60's three draft legs are
+b23_last_eloss after the surge deductions -- R2: lloss includes
+Kai-surge/Psi-surge costs, Deliverance gain excluded). Caller sect60's three draft legs are
 gated on those VARs (lloss>eloss ->40 / eloss>lloss ->297 / equal
 ->143, source dests verified).
 

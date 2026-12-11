@@ -46,7 +46,7 @@
     "qa_montecarlo"
   ],
   "section_count": 350,
-  "signal_method_note": "FINAL (P6+QA-GATE): 28-signal GM set held at inert/default parity (same signal names/keywords as book22/book.json signals; signals are ingest-stage metadata, mechanics coded in rules.ink/enrich_p1..p6 per decisions.log); P1 census locks: combat17 (CS24-54/END20-50, draft combat() 17/17), RNT40 (17 draft roll_rnt union 28 hand-rnt, overlap x5 sects117/122/239/314/330), puzzles x3 (sects113/178/306 numbered-entry diverts), Lune-unit pouch cap200 (1 Gold Crown = 4 Lune, 10 Ren = 4 Lune; sect37 exchange 5 Lune/Gold Crown), media56 (20 ill placements + 36 small placements/12 distinct, cover 480x800); QA expects 17/17/40 + directed_b23 + Monte Carlo enabled (see qa_config.py header P6/QA-GATE + decisions.log p6-*/qa-*)",
+  "signal_method_note": "FINAL (P6+QA-GATE+R1+R2): 28-signal GM set held at inert/default parity (same signal names/keywords as book22/book.json signals; signals are ingest-stage metadata, mechanics coded in rules.ink/enrich_p1..p6 per decisions.log); P1 census locks: combat17 (CS24-54/END20-50, draft combat() 17/17), RNT40 (17 draft roll_rnt union 28 hand-rnt, overlap x5 sects117/122/239/314/330), puzzles x3 (sects113/178/306 numbered-entry diverts), Lune-unit pouch cap200 (1 Gold Crown = 4 Lune, 10 Ren = 4 Lune; sect37 exchange 5 Lune/Gold Crown), media56 (20 ill placements + 36 small placements/12 distinct, cover 480x800); QA expects 17/17/40 + directed_b23 + Monte Carlo enabled (see qa_config.py header P6/QA-GATE + decisions.log p6-*/qa-*)",
   "signals": [
     {
       "keywords": [

@@ -32,8 +32,8 @@ invariant break, including the QA-GATE locks:
   psychic_double / ignore / unarmed_rounds families (0 setters);
   setters before the call: kai_immune x2, Karvas cs_mod=5 x8
   [10,34,103,128,159,254,284,301], timed sect25 (+5 from round 4)
-  + sect107 (-5 rounds 1-1 only), force_unarmed sect216,
-  survive_rounds=1 sect60 (loss legs ->40/297/143), Bandits
+  + sect107 (-5 rounds 1-1 only), force_unarmed sects203/216/275 (R1 gaolers),
+  survive_rounds=1 sect60 (loss legs ->40/297/143; R2 surge-inclusive record), Bandits
   win_rounds gates sects34/128/284, Kai Weapon named deltas
   (Raumas +1 [10,301]; Kaistar +2 [103,159]; Valiance +3
   [60,103,217,244]; Alema/other-six 0 triggers), Alether offers
@@ -48,22 +48,24 @@ invariant break, including the QA-GATE locks:
   sects46/77/131/329 (+ sect314 KaiScreen +2 reduction x2) +
   restore-to-original sects46/77/131/329 (lw_end = lw_end_max);
   forced meals x25 (24 GH-exempt hunted + sect245 forced);
-  Lune pays occ17/10 sects + gains occ10/6 sects (amounts exact).
+  Lune pays occ18/10 sects + gains occ9/6 sects (amounts exact; R2 farm32 pay-all + dead Tinderbox sell leg dropped).
 - Danger {} / notice {118} P4 locks unmoved; gated81 cond dict
   exact (plain37/sentinel7/newdisc5/bow5/gold6/item12/
   combat-outcome9), gated->terminal only (55,36), fully-gated
   knots [34,60,128,266,284] exact (4 combat-outcome partitions +
   sect266 both-legs-gold stage reading, no decline leg in source).
-  Tunnel gates locked separately (shop166 buys x7, sell120 x5,
-  loot246 x3, exch37 x1, bribe increments x2).
+  Tunnel gates locked separately (shop166 buys x7, sell120 x4,
+  loot246 x3, exch37 x1, bribe init/increment/clear x2/x2/x4;
+  R2 conds sects4/32/132/171/259/325).
 - Bow: gate legs x5 (canonical 3-term cond), b23_use_arrow sects
   [102,135,278,286,345], arrows>=2 absent (0).
 - Confiscation family: gear_confiscated setters sects130/247 +
-  terminal chains 36/162, clears sects39/131/150/211/324; rank
+  terminal chains 36/162, clears sects39/131/150/211/324 (R2 arrows
+  snapshot at setters, additive restore at clears); rank
   VAR b23_rank_sentinel setter x1 rules-only (both-books choice),
   0 chunk setters, clears x3 rules.
 - Loud census exact (Took37/11, Left2/1, Leave12/12, Fired5/5,
-  Starved25/25, Ate25/25, Hunted24/24, Restored4/4, Lost50/39,
+  Starved25/25, Ate25/25, Hunted24/24, Restored4/4, Lost52/39 (R2 sect314 conditional prints),
   Paid14/8, Recorded6/6).
 - Wizard (final audit, Senior + variable Veteran): LIST order
   exact, Senior 5-of-16 + disc_quota 5/6/7 assignments, GWM
@@ -74,8 +76,8 @@ invariant break, including the QA-GATE locks:
   Talisman blocks in b23_effective_cs, survived assignment x3
   clones, Seota choice + Cowana choice (inert parity, 0 chunk
   setters), kai-ray guard x3 clones (unreachable: sun_prince
-  >=11 vs quotas 5/6/7), VAR census 204/202/101 (rules ^VAR
-  declarations, re-measured post-P5), full reset coverage
+  >=11 vs quotas 5/6/7), VAR census 205/203/101 (rules ^VAR
+  declarations, re-measured post-R2), full reset coverage
   (reset_gear+wiz_reset+sync_new_discs union), clear_combat_flags
   frags incl. P5 additions, Sommerswerd/Skarn/Platinum chunk
   setters 0 (series reset), inert-parity setters 0.
@@ -214,11 +216,11 @@ END_LOSSES = {7: [3], 8: [1], 9: [2], 15: [1], 24: [5], 33: [3], 38: [5],
 END_RESTORES = {46: [3], 77: [6], 131: [3], 314: [2, 2], 329: [3]}
 MEAL24 = [32, 33, 35, 45, 67, 82, 115, 121, 129, 132, 160, 172, 174, 176,
           193, 215, 220, 221, 248, 255, 295, 304, 325, 329]
-GOLD_PAY_AMOUNTS = {26: ["b23_bribe_gc * 4"], 32: ["8"], 37: ["8", "4"],
+GOLD_PAY_AMOUNTS = {26: ["b23_bribe_gc * 4"], 32: ["8", "gold"], 37: ["8", "4"],
                     74: ["4"], 141: ["b23_bribe_gc * 4"],
                     166: ["4", "4", "8", "8", "12", "20", "32"], 193: ["8"],
                     221: ["40"], 241: ["8"], 347: ["b23_bribe_gc * 4"]}
-GOLD_GAIN_AMOUNTS = {4: ["40"], 37: ["5"], 120: ["6", "8", "10", "20", "24"],
+GOLD_GAIN_AMOUNTS = {4: ["40"], 37: ["5"], 120: ["8", "10", "20", "24"],
                      132: ["12"], 246: ["8"], 325: ["12"]}
 BOW_GATE = ("b23_bow_held() == 1 and b23_has_quiver == 1 and "
             "b23_arrows >= 1")
@@ -330,7 +332,7 @@ TUNNEL_CONDS = {
           'gold >= 12 and has_backpack == 1 and pack_used() < pack_cap and b23_has_alether == 0',
           'gold >= 20 and weapons ? Quarterstaff == 0 and b23_weapons_total() < 2',
           'gold >= 32 and b23_has_bow == 0 and b23_weapons_total() < 2'],
-    120: ['b23_has_tinderbox == 1', 'b23_has_rice_wine == 1',
+    120: ['b23_has_rice_wine == 1',
           'b23_has_ivory_comb == 1', 'b23_has_jewelled_knife == 1',
           'b23_has_silver_signet_ring == 1'],
     246: ['gold < 200 and b23_took_ren246 == 0',
@@ -339,13 +341,33 @@ TUNNEL_CONDS = {
     37: ['gold >= 4 and b23_exch37_left > 0'],
     112: ['gold >= (b23_bribe_gc + 1) * 4'],
     209: ['gold >= (b23_bribe_gc + 1) * 4'],
+    4: ['gold < 200 and b23_took_ren4 == 0',
+        'has_backpack == 1 and pack_used() < pack_cap and b23_has_jewelled_knife == 0',
+        'has_backpack == 1 and pack_used() < pack_cap and b23_has_silver_signet_ring == 0'],
+    32: ['gold >= 8', 'b23_weapons_total() > 0', 'pack_used() > 0',
+         'gold < 8 and b23_weapons_total() == 0 and pack_used() == 0'],
+    132: ['gold < 200 and b23_took_ren132 == 0',
+          'weapons ? Spear == 0 and b23_weapons_total() < 2',
+          'weapons ? Dagger == 0 and b23_weapons_total() < 2',
+          'has_backpack == 1 and pack_used() < pack_cap and b23_took_meal132 == 0',
+          'b23_has_tehda_key == 0'],
+    171: ['has_backpack == 1 and pack_used() + 2 <= pack_cap',
+          'has_backpack == 1 and pack_used() < pack_cap'],
+    259: ['has_backpack == 1 and pack_used() < pack_cap'],
+    325: ['gold < 200 and b23_took_ren325 == 0',
+          'weapons ? Spear == 0 and b23_weapons_total() < 2',
+          'weapons ? Sword == 0 and b23_weapons_total() < 2',
+          'weapons ? Dagger == 0 and b23_weapons_total() < 2',
+          'has_backpack == 1 and pack_used() < pack_cap and b23_has_rice_wine == 0',
+          'has_backpack == 1 and pack_used() < pack_cap and b23_took_meal325 == 0',
+          'has_backpack == 1 and pack_used() < pack_cap and b23_has_ivory_comb == 0'],
 }
 
 LOUD_EXPECT = {r"\*\*Took": (37, 11), r"\*\*Left": (2, 1),
                r"\*\*Leave": (12, 12), r"\*\*Fired": (5, 5),
                r"\*\*Starved": (25, 25), r"\*\*Ate": (25, 25),
                r"\*\*Hunted": (24, 24), r"\*\*Restored": (4, 4),
-               r"\*\*Lost": (50, 39), r"\*\*Paid": (14, 8),
+               r"\*\*Lost": (52, 39), r"\*\*Paid": (14, 8),
                r"\*\*Recorded": (6, 6)}
 
 
@@ -459,6 +481,9 @@ def main():
     chk(setter_census("b23_cs_mod_value") == [25, 107], "timed cs_mod census drift (want [25,107])")
     chk(sblob[216].count("~ b23_force_unarmed = 1") == 1 and setter_ok(216, "~ b23_force_unarmed = 1"),
         "sect216 force_unarmed setter drift")
+    for _gsid in (203, 275):
+        chk(sblob[_gsid].count("~ b23_force_unarmed = 1") == 1 and setter_ok(_gsid, "~ b23_force_unarmed = 1"),
+            f"sect{_gsid} gaoler force_unarmed setter drift (R2: count+before-call lock, was census-only)")
     chk(setter_census("~ b23_force_unarmed = 1") == [203, 216, 275], "force_unarmed census drift (want [203, 216, 275]; R1 gaolers)")
     chk(sblob[60].count("~ b23_survive_rounds = 1") == 1 and setter_ok(60, "~ b23_survive_rounds = 1"),
         "sect60 survive_rounds=1 setter drift")
@@ -548,13 +573,13 @@ def main():
         aa = re.findall(r"b23_pay_lune\(([^)]*)\)", sblob[sid])
         if aa:
             got_pay[sid] = aa
-    chk(got_pay == GOLD_PAY_AMOUNTS, f"Lune pay census drift {got_pay} (want occ17/10 sects)")
+    chk(got_pay == GOLD_PAY_AMOUNTS, f"Lune pay census drift {got_pay} (want occ18/10 sects)")
     got_gain = {}
     for sid in tables:
         aa = re.findall(r"b23_gain_lune\(([^)]*)\)", sblob[sid])
         if aa:
             got_gain[sid] = aa
-    chk(got_gain == GOLD_GAIN_AMOUNTS, f"Lune gain census drift {got_gain} (want occ10/6 sects)")
+    chk(got_gain == GOLD_GAIN_AMOUNTS, f"Lune gain census drift {got_gain} (want occ9/6 sects)")
 
     # --- Danger / notice / gated81 ---------------------------------------------
     CG = re.compile(r"\+\s*\{([^}]*)\}\s*\[([^\]]*)\].*?->\s*sect(\d+)")
@@ -631,7 +656,7 @@ def main():
     fully_gated = sorted(s for s, ch in all_choices.items()
                          if ch and all(c is not None for c, _t in ch))
     chk(fully_gated == [34, 60, 128, 266, 284],
-        f"fully-gated knots {fully_gated} (want [34,60,128,266,284]: outcome partitions + sect266)")
+        f"fully-gated knots {fully_gated} (want [34,60,128,266,284]: outcome partitions + sect266; divert-choice census -- tunnel-inclusive census in enrich_p4 is [32,266], different definition)")
     chk(blob.count("(Danger!)") == 0, "danger leg present (want 0: danger_choices {} lock)")
     chk("without the Sadanzo Scroll" in sblob[118],
         "sect118 notice warning print drift (notice lock {118})")
@@ -713,7 +738,7 @@ def main():
         ('{ b23_kai_weapon != "" and b23_force_unarmed == 0 and b23_gear_confiscated == 0:\n    ~ cs = cs + 5\n}', 1),
         ("{ b23_kai_named_delta != 0 and b23_force_unarmed == 0 and b23_gear_confiscated == 0:", 1),
         ("{ b23_combat_cs_mod != 0:", 1),
-        ("{ b23_has_talisman_defiance == 1:", 2),
+        ("{ b23_has_talisman_defiance == 1:", 1),
         ("[Broadsword (Weapons)]", 0),
     ]:
         chk(rules.count(frag) == want, f"rules fragment {frag!r} count {rules.count(frag)} (want {want})")
@@ -756,7 +781,7 @@ def main():
     nvar = len(re.findall(r"^VAR ", rules, re.M))
     nb23 = len(re.findall(r"^VAR b23_", rules, re.M))
     nb23has = len(re.findall(r"^VAR b23_has_", rules, re.M))
-    chk((nvar, nb23, nb23has) == (204, 202, 101), f"VAR census {nvar}/{nb23}/{nb23has} (want 204/202/101; R1 +8 one-shot/budget VARs)")
+    chk((nvar, nb23, nb23has) == (205, 203, 101), f"VAR census {nvar}/{nb23}/{nb23has} (want 205/203/101; R2 +1 arrows_saved VAR)")
     _rg = rules[rules.find("=== function b23_reset_gear() ==="):rules.find("=== function b23_wiz_weapons_total() ===")]
     for v in sorted(set(re.findall(r"VAR (\w+)", rules))):
         if v.startswith("b23_") or v in ("grand_master", "retained"):
@@ -810,6 +835,84 @@ def main():
         and "+ [Do not.]" not in blob and "Do not possess this " not in blob
         and "[Yet to attain" not in blob,
         "R1 rename residue in chunks (unnamed/bare/possess-claim label survives)")
+
+    # --- R2 review locks -------------------------------------------------------
+    chk(setter_census("~ b23_arrows_saved = b23_arrows") == [36, 130, 162, 247],
+        "arrows snapshot census drift (want confiscation setters [36,130,162,247])")
+    chk(setter_census("~ b23_arrows = b23_arrows + b23_arrows_saved") == [39, 131, 150, 211, 324],
+        "arrows restore census drift (want recoveries [39,131,150,211,324])")
+    for _sid in (36, 130, 162, 247):
+        _b = sblob[_sid]
+        chk(0 <= _b.find("~ b23_arrows_saved = b23_arrows") < _b.find("~ b23_arrows = 0"),
+            f"sect{_sid} arrows snapshot not before seize-zero")
+    for _sid in (39, 131, 150, 211, 324):
+        chk(sblob[_sid].count("~ b23_arrows_saved = 0") == 1,
+            f"sect{_sid} arrows snapshot clear != 1")
+    chk("+ { b23_has_tinderbox == 1 }" not in blob,
+        "dead Tinderbox sell leg present (want 0: no setter exists in book)")
+    _rec = "~ b23_last_lloss = lloss + kai_loss + psi_loss"
+    chk(rules.count(_rec) == 3, "sect60 surge-inclusive record != 3 clones")
+    _pos = 0
+    for _ in range(3):
+        _ri = rules.find(_rec, _pos)
+        _psi = rules.rfind("{ psi_now == 1 and lw_dead == 0:", 0, _ri)
+        _kai_assign = rules.rfind("~ kai_loss = b23_kai_cost", 0, _ri)
+        chk(0 <= _psi < _ri and 0 <= _kai_assign < _ri,
+            "sect60 record not after surge blocks (clone order drift)")
+        _pos = _ri + 1
+    chk("{ b23_has_talisman_defiance == 1 and b23_gear_confiscated == 0:\n    ~ cs = cs + 2\n}" in rules,
+        "talisman confiscated guard drift")
+    chk("{ b23_force_unarmed == 1 or b23_gear_confiscated == 1:\n    { suppress_unarmed == 0 and LIST_COUNT(weapons) > 0" in rules,
+        "confiscated bare-handed -4 block drift")
+    chk("LIST_COUNT(weapons) > 0 and has_sommerswerd() == 0 and special ? MagicSpear == 0 and (b23_force_unarmed == 1 or b23_gear_confiscated == 1):\n    ~ cs = cs + 4" in rules,
+        "RetWeaponmastery confiscated undo drift")
+    chk(rules.count("~ gold = 200") == 2 and rules.count("{ gold > 200:") == 2
+        and rules.count("{ gold < 0:") == 2,
+        "Lune cap200/floor0 helper frags drift (gain+pay)")
+    chk(rules.count("~ b23_last_starve = 3") == 3 and rules.count("~ meals = meals - 1") == 4,
+        "require_meal starve-3/eat-1 frags drift (want x3/x4 incl reset + offer eat sites)")
+    chk("~ lw_end = lw_end + 1\n~ b23_curing_used = b23_curing_used + 1" in rules,
+        "curing tick +1 END/+1 used drift")
+    chk("{ b23_force_unarmed == 1 or b23_gear_confiscated == 1: // R1(B23): confiscated gear = unarmed (gaolers sects203/275; sect-side force_unarmed setters also coded)\n    ~ return 0\n}\n{ b23_twohand_gate == 1:" in rules,
+        "weaponmastery root guard drift (gaolers would fight armed)")
+    chk("~ temp paid32c = b23_pay_lune(gold)" in sblob[32] and "**Nothing to give or pay.**" in sblob[32],
+        "farm32 pay-what-you-can body drift")
+    chk(sblob[314].count("(Kai-screen reduction applied)") == 2
+        and "{ b23_has_gm(KaiScreen) == 1:" in sblob[314]
+        and "{ b23_has_gm(KaiScreen) == 0:" in sblob[314],
+        "sect314 Kai-screen conditional print drift")
+    for _sid, _frag in ((113, "+ [Answer 240.] **Answer 240.** -> sect240"),
+                        (113, "+ [Incorrect or cannot answer.] **Incorrect or cannot answer.** -> sect203"),
+                        (178, "+ [Answer 75.] **Answer 75.** -> sect75"),
+                        (178, "+ [Incorrect or cannot answer.] **Incorrect or cannot answer.** -> sect258"),
+                        (306, "+ [Answer 211.] **Answer 211.** -> sect211"),
+                        (306, "+ [Incorrect or cannot answer.] **Incorrect or cannot answer.** -> sect275")):
+        chk(_frag in sblob[_sid], f"sect{_sid} puzzle pair {_frag!r} drift")
+    _GH = "b23_has_gm(GrandHuntmastery) == 1"
+    for _sid, _guards in (
+            (28, (_GH,)), (40, ("b23_has_gm(GrandWeaponmastery) == 1", _GH, "b23_has_gm(Assimilance) == 1")),
+            (51, (_GH + " or b23_has_elementalism == 1",)), (66, ("weapons ? Dagger",)),
+            (70, (_GH, "b23_has_gm(Assimilance) == 1")), (72, ("b23_has_gm(AnimalMastery) == 1",)),
+            (76, (_GH, "b23_has_rope == 1")), (100, (_GH, "b23_has_gm(Assimilance) == 1", "lw_end >= 20")),
+            (102, (_GH,)), (109, (_GH,)), (114, (_GH,)),
+            (119, (_GH + " or b23_has_elementalism == 1",)),
+            (175, (_GH, "lw_end <= 15")), (182, (_GH,)), (197, ("weapons ? Dagger",)),
+            (199, (_GH,)), (204, ("b23_has_gm(AnimalMastery) == 1", "b23_has_gm(GrandNexus) == 1")),
+            (206, (_GH,)), (210, (_GH,)), (326, (_GH,))):
+        for _g in _guards:
+            chk(f"{{ {_g}:" in sblob[_sid], f"sect{_sid} RNT mod guard {_g!r} drift")
+    chk(blob.count("~ b23_bribe_gc = 2") == 2 and blob.count("~ b23_bribe_gc = b23_bribe_gc + 1") == 2
+        and blob.count("~ b23_bribe_gc = 0") == 4,
+        "bribe_gc init/increment/clear census drift (want 2/2/4)")
+    chk(sblob[37].count("~ b23_exch37_left = (gold - (gold % 4)) / 4") == 1
+        and 0 <= sblob[37].find("~ b23_exch37_left = (gold - (gold % 4)) / 4") < sblob[37].find("- (exch37)"),
+        "sect37 budget setter position/count drift (loop re-entry would re-mint)")
+    for _var in ("b23_has_seal", "b23_has_ticket", "b23_has_stone_dagger", "b23_has_scroll",
+                 "b23_has_rope", "b23_has_tehda_key", "b23_has_golden_horn"):
+        chk(setter_census(f"~ {_var} = 1") != [],
+            f"item setter missing for {_var} (its gate would be dead in real play)")
+    chk("~ b23_has_flute = 1" in rules, "flute kit setter missing in rules wizard")
+    chk(setter_census("~ b23_torqs = b23_torqs + 4") != [], "torqs grant setter missing in chunks")
 
     # --- Curing wired (P3) ------------------------------------------------------------
     h0 = sum(sblob[s].count("~ end_section_healing(0)") for s in tables)
@@ -902,7 +1005,7 @@ def main():
         for e in errors:
             print("ERROR: %s" % e, file=sys.stderr)
         return 1
-    print("p6: PASS all final-locks audits (gated81/combat17/RNT40/VAR204/media56)")
+    print("p6: PASS all final-locks audits (gated81/combat17/RNT40/VAR205/media56)")
     return 0
 
 

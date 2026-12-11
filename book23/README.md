@@ -66,9 +66,10 @@ Sentinel7 combos reach 350, legal union 350 nodes / 81 gated /
 (`mc_expect` blocks17/knots17, evAllow0/temp0/all-else 0,
 FAILMID13 allowlist, timeouts check True, evdead/sword/dbl/
 shield/helm/waist held False, helm cs/end 0/0).
-`eenk-converter.json` lonewolf23 keeps the P0-cloned
-`lastUpdateTime` (2026-12-04T16:07:47Z) — B21/B22 landing commits
-kept their cloned values unchanged (see `decisions.log`
+`eenk-converter.json` lonewolf23 `lastUpdateTime` is
+2026-12-11T12:28:22Z (its R3 commit — the last change to its
+output-determining files; see the root README converter-manifest
+rule. This supersedes the keep-cloned note in `decisions.log`
 p6-converter).
 
 Locked at P1: 350 sections; terminals

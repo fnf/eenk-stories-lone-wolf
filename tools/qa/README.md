@@ -8,8 +8,8 @@ One suite for all books. Per-book differences live in `bookNN/qa_config.py`
 - `Lone Wolf/tools/qa/` — shared scripts (this dir)
   - `qa_full.py` — main structural gate (knots/diverts/orphans/gates/checks)
   - `qa_fuzz.py` — random-walk reachability + static RNT unit + directed tests
-  - `qa_montecarlo.py` — combat Monte Carlo (books 02-19; SKIP for 01)
-  - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02-19)
+  - `qa_montecarlo.py` — combat Monte Carlo (books 02-21; SKIP for 01)
+  - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02-21)
   - `qa_bfs_crt.py`, `qa_detail.py`, `qa_gaps.py`, `qa_signals.py`,
     `qa_unvisited.py` — book-01 diagnostics, invoke with `--book 01`
   - `_common.py` — path/config/knot/seed helpers (not a gate)

@@ -9,7 +9,7 @@ are welcome to work the same way.
 
 What keeps quality up is not how the code was written but the **QA gates**:
 every book must pass its `book.json` QA list (`qa_full`, `qa_fuzz`, plus
-`qa_p8` for Book 1 / `qa_montecarlo` for Books 2-11) run as
+`qa_p8` for Book 1 / `qa_montecarlo` for Books 2-26) run as
 `python tools/qa/qa_<name>.py --book NN`. A change that fails QA does not
 ship, whoever (or whatever) wrote it. Expect review to focus on gate
 results, `decisions.log` entries, and the standards below.

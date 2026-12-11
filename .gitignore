@@ -6,6 +6,12 @@ Materials/
 *.pdf
 *.xhtml.zip
 xhtml/
+# loose source dumps at repo/book roots (no tracked *.png/*.xhtml anywhere;
+# needed art lives in Materials/ and ignored book*/build/ only)
+/*.png
+/*.xhtml
+book*/*.png
+book*/*.xhtml
 # eenk build outputs (may contain book text)
 *.bin
 *.eenk

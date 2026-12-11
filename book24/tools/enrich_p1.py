@@ -153,14 +153,6 @@ def _puzzle(sid, answer, wrong):
 
 _puzzle(297, 40, 248)
 _puzzle(148, 280, 248)
-# R3(B24): sect148's three questions live in a source <ol> (draft captures
-# <p> only) -- print them after the colon so the answer instruction
-# below does not dangle (R3 audit: sect148 LIVE).
-PATCHES[148].append(
-    ("str", "equivalent to the answers to the following three questions:",
-     "equivalent to the answers to the following three questions:\n"
-     "// P1: three questions printed below (R3(B24) source <ol> restore; draft captures <p> only)\n"
-     "How many gate guards did you encounter when you first arrived at Duadon? How many Grand Master Disciplines are achieved upon reaching the rank of Kai Grand Guardian? How many bridges still remained intact at Quarlen when the New Order Kai entered the town?"))
 _puzzle(158, 221, 26)
 
 def main():

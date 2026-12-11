@@ -87,14 +87,16 @@ def main():
                                 (187, 4, 202, 234), (245, 4, 169, 309),
                                 (336, 4, 202, 234), (349, 4, 202, 234)):
         k = tables.get(sid, "")
-        if "combat_win_branch(" not in k:
+        if "combat_win_branch" not in k:
             errors.append(f"sect{sid} timed win_branch missing")
         if f"b10_win_rounds <= {le}" not in k:
             errors.append(f"sect{sid} timed <={le} branch missing")
         if f"-> sect{fast}" not in k or f"-> sect{slow}" not in k:
             errors.append(f"sect{sid} timed diverts {fast}/{slow} missing")
-    # 28/245 save/restore preserved.
-    for sid, var in ((28, "saved28"), (245, "saved245")):
+    # 245 save/restore preserved (Dec 11: 28 is win_branch_temp R1, no save).
+    if "combat_win_branch_temp(" not in tables.get(28, "") or "saved28" in tables.get(28, ""):
+        errors.append("sect28 win_branch_temp R1 missing / saved28 remains")
+    for sid, var in ((245, "saved245"),):
         k = tables.get(sid, "")
         if f"~ temp {var} = lw_cs" not in k or k.count(f"~ lw_cs = {var}") != 3:
             errors.append(f"sect{sid} save/restore {var} missing (want 3x)")
@@ -114,8 +116,8 @@ def main():
         for d in divs:
             if f"-> sect{d}" not in k:
                 errors.append(f"sect{sid} evade divert {d} missing")
-    # Temp spot-verify (6 temp deltas + rounds).
-    for sid, frag in ((54, "delta54 = -3"), (118, "delta118"),
+    # Temp spot-verify (7 temp deltas + rounds; Dec 11 +28 win_branch_temp).
+    for sid, frag in ((28, "delta28 = -3"), (54, "delta54 = -3"), (118, "delta118"),
                       (168, "delta168 = 2"), (251, "delta251 = 2"),
                       (288, "delta288 = 2"), (304, "delta304 = -3")):
         if frag not in tables.get(sid, ""):

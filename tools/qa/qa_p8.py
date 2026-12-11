@@ -124,6 +124,21 @@ def main():
     for o in ["offer_pack", "offer_laumspur_pickup", "offer_vordak"]:
         mo = re.search(rf"=== {o}.*?(?==== |\Z)", tk, re.S).group(0)
         check(f"S5 {o} Swap-Meal", "[Swap Meal]" in mo, "")
+    # r12 deferred QA asserts (Dec 11): strips preserve gold/special
+    # (pack/weapons/meals/backpack cleared, pouch+Specials untouched),
+    # and the two single-inbound targets stay single-inbound.
+    _strip_bad = [sid for sid in (162, 174, 205, 258, 294)
+                  if sid not in knots or re.search(r"~\s*(?:temp\s+)?(?:gold|special)\s*=",
+                                                    "\n".join(knots[sid]))]
+    check("S5 strips preserve gold/special", not _strip_bad, f"bad={_strip_bad}")
+    _inb = {}
+    for _ln in all_chunks.splitlines():
+        if _ln.strip().startswith("//"):
+            continue
+        for _tgt in (12, 46):
+            if re.search(rf"->\s*sect{_tgt}\b", _ln):
+                _inb[_tgt] = _inb.get(_tgt, 0) + 1
+    check("S5 single-inbound 12/46", _inb == {12: 1, 46: 1}, f"got={_inb}")
     check("S5 vordak labels", "[Swap VordakGem2]" not in tk and "[Swap VordakGem]" not in tk, "")
     for mk in ["P8: stack-based", "P8: dead/active guards", "P8: duplicate", "P8: non-positive", "P8: 3rd add",
                "P8: prefer dropping non-WS", "P8: free Hunting", "P8: dead + full-END", "P8: clamp max_rounds",

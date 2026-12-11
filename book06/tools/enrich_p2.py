@@ -221,7 +221,7 @@ PATCHES = {
           "// TODO(mech-item)\n",
           "// P2: FP nav, no txn\n")],
     76: [("regex",
-          r"// TODO\(mech-gold\)\n\+ \[[^\n]*?-> sect336\n\+ \[[^\n]*?-> sect138\n",
+          r"// TODO\(mech-gold\)\n(?:// TODO\(mech-item\)\n)?\+ \[[^\n]*?-> sect336\n\+ \[[^\n]*?-> sect138\n",  # Dec 11: shared-draft list para adds mech-item TODO between (B06 sect76 12-item <ul>)
           "// P2: sell gear loop (Short Sword via Sword; plain Bow only; Ring10/Brooch7; P11 BoneSword3) + 2GC gate to stay\n"
           "- (s76sell)\n"
           "+ {weapons ? Sword} [Sell Sword (3GC)] **Sell Sword (3GC)** ->\n"
@@ -1135,6 +1135,12 @@ def split_pass(errors):
             write_text(pth, "".join(out))
     return patched, skipped
 
+
+# Dec 11: shared-draft <ul> list paras (draft.py __list__) add new TODO
+# categories at list sects (detect_flags over li text). Consume each with a
+# neutral marker op: list prose is now printed by draft, txns unchanged
+# (all pre-list coding kept; no new txn at these sects for these cats).
+PATCHES.setdefault(2, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
 
 def main():
     errors = []

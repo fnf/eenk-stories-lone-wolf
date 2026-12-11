@@ -38,24 +38,21 @@ PATCHES = {
           '-> combat("Partisan Horseman", 17, 24, 0, 0, 0) ->')],
     28: [("str",
           '// TODO(temp-mods)\n-> combat("Ciquali", 29, 36, 0, 0, 0) ->',
-          '// P1: -3 unless Hunt + timed <=4->169 else->309 (win_branch save, first-1 approx whole)\n'
-          '~ temp saved28 = lw_cs\n'
+          '// P1: -3 R1 only unless Hunt + timed <=4->169 else->309 (win_branch_temp Dec 11; was whole-fight lw_cs approx)\n'
+          '~ temp delta28 = 0\n'
           '{ b10_has_disc(Huntmastery) == 0:\n'
-          '    ~ lw_cs = lw_cs - 3\n'
+          '    ~ delta28 = -3\n'
           '}\n'
-          '-> combat_win_branch("Ciquali", 29, 36, 0, 99) ->'),
+          '-> combat_win_branch_temp("Ciquali", 29, 36, 0, 99, delta28, 1) ->'),
         ("regex",
           r"\{\n- combat_result == \"dead\":\n\s*-> game_over\n\}\n"
           r"\+ \[[^\n]*?-> sect169\n\+ \[[^\n]*?-> sect309\n",
           '{\n'
           '- combat_result == "dead":\n'
-          '    ~ lw_cs = saved28\n'
           '    -> game_over\n'
           '- combat_result == "timeout":\n'
-          '    ~ lw_cs = saved28\n'
           '    -> sect309\n'
           '}\n'
-          '~ lw_cs = saved28\n'
           '{ b10_win_rounds <= 4:\n'
           '    -> sect169\n'
           '- else:\n'

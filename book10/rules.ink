@@ -1408,6 +1408,233 @@ VAR b10_stashed_special = ()
     ~ auto = 1
     -> loop
 
+// ---------- Dec 11: win_branch_temp (win_branch + first-N-rounds CS delta; B10 sect28 -3 R1 unless Huntmastery, was whole-fight lw_cs approx) ----------
+
+=== combat_win_branch_temp(name, ecs, eend, immune_mb, max_rounds, cs_delta, temp_rounds) ===
+{ lw_dead == 1:
+    // P19: clear flags on entry-dead (was result-only, parity with other exits)
+    ~ clear_potion()
+    ~ clear_alether()
+    ~ b10_alether_active = 0 // P3: Alether one-combat clear
+    ~ suppress_unarmed = 0
+    ~ double_eloss = 0
+    ~ b10_psi_immune = 0
+    ~ b10_no_shield = 0
+    ~ b10_no_sword = 0
+    ~ b10_force_unarmed = 0
+    ~ b10_venom_mult = 0
+    ~ b10_unarmed_rounds = 0
+    ~ b10_no_shield_rounds = 0
+    ~ b10_psychic_mult = 1 // P20 clear
+    ~ b10_halve_lloss = 0 // P20 clear
+    ~ combat_result = "dead"
+    ->->
+}
+~ kalkoth_foe_end = 0
+~ capped_foe_end = 0
+~ b10_win_rounds = 0
+{ max_rounds < 1:
+    ~ max_rounds = 1
+}
+{ temp_rounds < 0:
+    ~ temp_rounds = 0
+}
+~ temp foe_end = eend
+~ temp round = 0
+~ temp rnt = 0
+~ temp ratio = 0
+~ temp col = 6
+~ temp eloss = 0
+~ temp lloss = 0
+~ temp auto = 0
+~ temp psi_now = 0
+~ temp psi_loss = 0
+~ temp eff_delta = 0
+~ combat_result = ""
+- (loop)
+~ round = round + 1
+{ b10_unarmed_rounds > 0:
+    { round <= b10_unarmed_rounds:
+        ~ b10_force_unarmed = 1
+    - else:
+        ~ b10_force_unarmed = 0
+    }
+}
+{ b10_no_shield_rounds > 0:
+    { round <= b10_no_shield_rounds:
+        ~ b10_no_shield = 1
+    - else:
+        ~ b10_no_shield = 0
+    }
+}
+~ eff_delta = 0
+{ round <= temp_rounds:
+    ~ eff_delta = cs_delta
+}
+~ ratio = b10_effective_cs(immune_mb) + eff_delta - ecs
+~ psi_now = b10_psi_active(immune_mb)
+~ last_ratio = ratio
+~ col = ratio_to_col(ratio)
+~ rnt = roll_rnt()
+~ last_rnt = rnt
+~ eloss = crt_enemy_loss(col, rnt)
+~ lloss = crt_lw_loss(col, rnt)
+{ double_eloss == 1 and has_sommerswerd() == 1 and eloss < 999 and eloss > 0:
+    ~ eloss = eloss * 2
+}
+{ eloss >= 999:
+    ~ foe_end = 0
+}
+{ eloss < 999:
+    ~ foe_end = foe_end - eloss
+}
+{ foe_end < 0:
+    ~ foe_end = 0
+}
+{ b10_venom_mult > 1 and lloss < 999 and lloss > 0:
+    ~ lloss = lloss * b10_venom_mult
+}
+{ b10_halve_lloss == 1 and lloss < 999 and lloss > 0: // P20: 172 halve LW losses (rounded down)
+    ~ lloss = INT(lloss / 2)
+}
+{ lloss >= 999:
+    ~ lw_end = 0
+    ~ check_death()
+}
+{ lloss < 999 and lloss > 0:
+    ~ lw_end = lw_end - lloss
+    ~ check_death()
+}
+~ psi_loss = 0
+{ psi_now == 1 and lw_dead == 0:
+    ~ psi_loss = 2
+    ~ lw_end = lw_end - psi_loss
+    ~ check_death()
+}
+{ auto == 1 and eloss >= 999 and lloss >= 999:
+    {""}**R{round}: foe down / you fall (E{lw_end}/F{foe_end}).**
+}
+{ auto == 1 and eloss >= 999 and lloss < 999:
+    {""}**R{round}: foe down / you -{lloss} (E{lw_end}/F{foe_end}).**
+}
+{ auto == 1 and eloss < 999 and lloss >= 999:
+    {""}**R{round}: foe -{eloss} / you fall (E{lw_end}/F{foe_end}).**
+}
+{ auto == 1 and eloss < 999 and lloss < 999:
+    {""}**R{round}: foe -{eloss} you -{lloss} (E{lw_end}/F{foe_end}).**
+}
+{ auto == 1 and psi_loss > 0:
+    {""}**Psi-surge -{psi_loss}.**
+}
+{ auto == 0:
+    // Dec 11: display eff+delta (was eff only, ratio already includes delta)
+    {""}**R{round} {name} C{ecs} E{foe_end} vs you C{b10_effective_cs(immune_mb)+eff_delta} E{lw_end} - {ratio}/{rnt}.**
+}
+{ auto == 0 and eloss >= 999 and lloss >= 999:
+    {""}**Foe down! Blow mortal!**
+}
+{ auto == 0 and eloss >= 999 and lloss < 999:
+    {""}**Foe down! You -{lloss}.**
+}
+{ auto == 0 and eloss < 999 and lloss >= 999:
+    {""}**Foe -{eloss}. Blow mortal!**
+}
+{ auto == 0 and eloss < 999 and lloss < 999:
+    {""}**Foe -{eloss}. You -{lloss}.**
+}
+{ auto == 0 and psi_loss > 0:
+    {""}**Psi-surge -{psi_loss}.**
+}
+{ foe_end <= 0 and lw_dead == 0:
+    {""}**Victory over {name}! (END left: {lw_end})**
+    ~ b10_win_rounds = round
+    ~ clear_potion()
+    ~ clear_alether()
+    ~ b10_alether_active = 0 // P3: Alether one-combat clear
+    ~ suppress_unarmed = 0
+    ~ double_eloss = 0
+    ~ b10_psi_immune = 0
+    ~ b10_no_shield = 0
+    ~ b10_no_sword = 0
+    ~ b10_force_unarmed = 0
+    ~ b10_venom_mult = 0
+    ~ b10_unarmed_rounds = 0
+    ~ b10_no_shield_rounds = 0
+    ~ b10_psychic_mult = 1 // P20 clear
+    ~ b10_halve_lloss = 0 // P20 clear
+    ~ combat_result = "win"
+    ->->
+}
+{ lw_dead == 1:
+    ~ b10_win_rounds = round
+    ~ clear_potion()
+    ~ clear_alether()
+    ~ b10_alether_active = 0 // P3: Alether one-combat clear
+    ~ suppress_unarmed = 0
+    ~ double_eloss = 0
+    ~ b10_psi_immune = 0
+    ~ b10_no_shield = 0
+    ~ b10_no_sword = 0
+    ~ b10_force_unarmed = 0
+    ~ b10_venom_mult = 0
+    ~ b10_unarmed_rounds = 0
+    ~ b10_no_shield_rounds = 0
+    ~ b10_psychic_mult = 1 // P20 clear
+    ~ b10_halve_lloss = 0 // P20 clear
+    ~ combat_result = "dead"
+    ->->
+}
+{ auto == 1 and round >= max_rounds:
+    {""}**Still fighting after {max_rounds} rounds.**
+    ~ b10_win_rounds = round
+    ~ clear_potion()
+    ~ clear_alether()
+    ~ b10_alether_active = 0 // P3: Alether one-combat clear
+    ~ suppress_unarmed = 0
+    ~ double_eloss = 0
+    ~ b10_psi_immune = 0
+    ~ b10_no_shield = 0
+    ~ b10_no_sword = 0
+    ~ b10_force_unarmed = 0
+    ~ b10_venom_mult = 0
+    ~ b10_unarmed_rounds = 0
+    ~ b10_no_shield_rounds = 0
+    ~ b10_psychic_mult = 1 // P20 clear
+    ~ b10_halve_lloss = 0 // P20 clear
+    ~ combat_result = "timeout"
+    ->->
+}
+{ auto == 1:
+    -> loop
+}
++ [Press on] **Press on** ->
+    { round >= max_rounds:
+        {""}**Still fighting after {max_rounds} rounds.**
+        ~ b10_win_rounds = round
+        ~ clear_potion()
+        ~ clear_alether()
+        ~ b10_alether_active = 0 // P3: Alether one-combat clear
+        ~ suppress_unarmed = 0
+        ~ double_eloss = 0
+        ~ b10_psi_immune = 0
+        ~ b10_no_shield = 0
+        ~ b10_no_sword = 0
+        ~ b10_force_unarmed = 0
+        ~ b10_venom_mult = 0
+        ~ b10_unarmed_rounds = 0
+        ~ b10_no_shield_rounds = 0
+    ~ b10_psychic_mult = 1 // P20 clear
+    ~ b10_halve_lloss = 0 // P20 clear
+        ~ combat_result = "timeout"
+        ->->
+    }
+    { round < max_rounds:
+        -> loop
+    }
++ { round < max_rounds } [Fight to the end] **Fight to the end** ->
+    ~ auto = 1
+    -> loop
+
 // ---------- P2: weapon/bow offers (2-slot incl Bow) ----------
 
 === function b10_is_mentora() ===

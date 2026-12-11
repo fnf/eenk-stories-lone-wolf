@@ -545,6 +545,26 @@ def insert_pass(errors):
     return patched, skipped, copied
 
 
+def source_list_k(src_dir, sect, fname):
+    """Count <ul>/<ol> blocks in maintext before <figure> referencing fname.
+
+    Dec 11: shared draft emits each source list as ONE body line, while
+    source_figure_k counts <p> only -- calibrate LARGE placement as
+    prose units (paras + lists) on both sides or list-before-image
+    sects (B18 sect270 ill16) read +1. INSERT_MAP smalls keep <p>-only K.
+    """
+    pth = src_dir / f"sect{sect}.htm"
+    if not pth.exists():
+        return 0
+    txt = pth.read_text(encoding="utf-8", errors="replace")
+    mt = txt.find("maintext")
+    base = mt if mt >= 0 else 0
+    for fm in re.finditer(r"<figure[^>]*>(.*?)</figure>", txt, re.S | re.I):
+        if fname in fm.group(1):
+            return len(re.findall(r"<(?:ul|ol)\b", txt[base:fm.start()], re.I))
+    return 0
+
+
 def prose_before_image(knot, fname):
     """Count non-code prose lines before the `fname` IMAGE line (None if absent)."""
     cnt = 0
@@ -935,6 +955,8 @@ def main():
         if sid not in tables:
             continue
         src_k = source_figure_k(src_dir, sid, f"ill{n}.png")
+        if src_k is not None:
+            src_k += source_list_k(src_dir, sid, f"ill{n}.png")
         got_k = prose_before_image(tables[sid], f"ill{n}.png")
         if src_k is None or got_k != src_k:
             errors.append(f"sect{sid} ill{n}.png calibration want srcK={src_k}, got {got_k}")

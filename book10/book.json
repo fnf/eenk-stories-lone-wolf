@@ -59,7 +59,7 @@
     "qa_montecarlo"
   ],
   "section_count": 350,
-  "signal_method_note": "TODO P0: B09 27-signal set copied, verify on B10 raws before locking (death title-FP, ship passage FP, laumspur/horse/shield/bow wb rates, lorestone/sommerswerd hits, rnt/combat counts)",
+  "signal_method_note": "Locked Dec 11 (retroactive verify, re-ingest): B09 27-signal set KEPT unchanged on B10 raws (350, edges536/0 unresolved): rnt27 exact=built27 expected_rnt_list, combat113 substring vs built43/44 FP flavour, death40 sect-only (title.htm not in ingest sect set, no title-FP), ship38 wb incl passage-word hits, laumspur1/horse52/shield10/bow67 wb + lorestone16/sommerswerd14 substring exact, meal18 wb; QA expects use locked lists (43/44/27), not signals",
   "signals": [
     {
       "keywords": [

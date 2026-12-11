@@ -21,7 +21,7 @@ QA = {
     "full_json": "book10_full.json",
     "orphan_allow": [30],
     # --- qa_full ---
-    "combat_call_re": r"->\s*combat(_win_branch|_rnt_trap|_capped|_surprise|_temp)?\(",
+    "combat_call_re": r"->\s*combat(_win_branch_temp|_win_branch|_rnt_trap|_capped|_surprise|_temp)?\(",
     "capped_re": r"combat_capped\([^,]+,\s*\d+,\s*\d+,\s*(\d+),\s*(\d+),\s*\d+,\s*(\d+)\)",
     "label_digit_re": r"\b[Tt]urn to \d+|\b[Ss]ection \d+",
     "mech_kw_re": r"ENDURANCE|COMBAT SKILL|Gold Crown|Backpack|Meal|Weapon|restor|regain",
@@ -55,7 +55,7 @@ QA = {
     "directed_test": "none",
     # --- qa_montecarlo (disabled P0; enable at P5) ---
     "montecarlo_enabled": True,
-    "mc_expect": {"blocks": 44, "knots": 43, "evAllow": 5, "drain": 0, "surprise": 0, "capped": 4, "r1": 0, "double": 1, "javek": 0, "ally": 0, "carry": 0, "temp": 6, "breath": 0, "oneround": 0, "doubleUncond": 0, "rntTrap": 0, "parry": 0, "cap2ev": 0, "winbranch": 4, "thresh": 0},  # P20: 41/187/336/349 win_branch->capped, 81/254 double removed (133 only),
+    "mc_expect": {"blocks": 44, "knots": 43, "evAllow": 5, "drain": 0, "surprise": 0, "capped": 4, "r1": 0, "double": 1, "javek": 0, "ally": 0, "carry": 0, "temp": 7, "breath": 0, "oneround": 0, "doubleUncond": 0, "rntTrap": 0, "parry": 0, "cap2ev": 0, "winbranch": 4, "thresh": 0},  # P20: 41/187/336/349 win_branch->capped, 81/254 double removed (133 only); Dec 11: sect28 win_branch_temp R1 (temp 6->7, winbranch stays 4),
     "mc_allow_midlow": [2, 28, 81, 109, 113, 118, 148, 172, 187, 252, 254, 286, 288, 318, 320, 336, 348, 349],  # P20: +81/254 psychic (Kai-baseline no-Psi hard, Psi x2/x3 easy) +349 capped (timeout->234 valid)
     "mc_check_timeouts_zero": False,
     "mc_check_evdead_zero": False,

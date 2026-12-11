@@ -1006,7 +1006,7 @@ def main():
     _w_pool = set(re.findall(r"\{ (b24_has_\w+) == 1:", _fn_slice("b24_lose_one_weapon()")))
     chk(_w_pool == set() and _fn_slice("b24_lose_one_weapon()").count("weapons ?") == 9,
         "sect39 weapon pool drift (want 0 b24_has branches [Bow/Silver excluded R2], 9 hand branches)")
-    # R3(B24): source <ol> lists printed (draft captures <p> only) + fragment completions.
+    # R3(B24) lists + Dec 11 shared draft __list__ emission + fragment completions.
     chk(all(q in sblob[148] for q in (
         "How many gate guards did you encounter when you first arrived at Duadon?",
         "How many Grand Master Disciplines are achieved upon reaching the rank of Kai Grand Guardian?",

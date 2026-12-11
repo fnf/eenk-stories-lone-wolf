@@ -90,16 +90,30 @@ STYLE_SHORT = "short"
 STYLE_DEBUG = "debug"
 
 
+def _nth_replace_str(text, needle, repl, occ):
+    """Replace the occ-th (1-based) occurrence of needle, or None."""
+    pos = -1
+    for _ in range(occ):
+        pos = text.find(needle, pos + 1)
+        if pos < 0:
+            return None
+    return text[:pos] + repl + text[pos + len(needle):]
+
+
 def apply_ops(knot, ops, sid, errors, style=STYLE_PATTERN, flags=0):
     """Apply ``[(kind, old, new)]`` exact-once ops to one knot.
 
     Args:
         knot: original knot text.
         ops: list of ``("str", old, new)`` / ``("regex", pattern, repl)``.
+            An optional 4th element ``occurrence`` (int >= 1, default 1)
+            selects the nth occurrence instead of requiring exactly one
+            (per-occurrence handling, B1 r12 deferred Dec 11 closed:
+            opt-in only, 3-tuples keep legacy exact-once behaviour and
+            error wording byte-identical).
         sid: section number (for error messages only).
         errors: list to append legacy ``sect{sid} ... (want 1x)`` notes to.
-        style: ``"pattern"`` (``str pattern found``), ``"short"``
-            (``str found``) or ``"debug"`` (book03 p4 ``:: anchor`` form).
+        style: ``"pattern"`` (``str pattern found``), ``"short"`` (``str found``) or ``"debug"`` (book03 p4 ``:: anchor`` form).
         flags: extra ``re`` flags for the regex branch (book02/book03 p4
             pass ``re.M``; default 0 preserves the other passes).
 
@@ -108,8 +122,18 @@ def apply_ops(knot, ops, sid, errors, style=STYLE_PATTERN, flags=0):
         caller must discard the knot -- legacy ``break`` semantics).
     """
     for idx, op in enumerate(ops):
-        kind, old, new = op
+        kind, old, new = op[0], op[1], op[2]
+        occ = op[3] if len(op) > 3 else 1
         if kind == "str":
+            if occ != 1:
+                replaced = _nth_replace_str(knot, old, new, occ) if occ >= 1 else None
+                if replaced is None:
+                    errors.append(
+                        f"sect{sid} op{idx}: str occurrence {occ} not found (want >={occ}x)"
+                    )
+                    return None
+                knot = replaced
+                continue
             n = knot.count(old)
             if n != 1:
                 if style == STYLE_DEBUG:
@@ -127,6 +151,16 @@ def apply_ops(knot, ops, sid, errors, style=STYLE_PATTERN, flags=0):
                 return None
             knot = knot.replace(old, new, 1)
         else:
+            if occ != 1:
+                matches = list(re.finditer(old, knot, flags)) if flags else list(re.finditer(old, knot))
+                if occ < 1 or len(matches) < occ:
+                    errors.append(
+                        f"sect{sid} op{idx}: regex occurrence {occ} not found (want >={occ}x)"
+                    )
+                    return None
+                m = matches[occ - 1]
+                knot = knot[:m.start()] + m.expand(new) + knot[m.end():]
+                continue
             found = re.findall(old, knot, flags) if flags else re.findall(old, knot)
             if len(found) != 1:
                 if style == STYLE_DEBUG:

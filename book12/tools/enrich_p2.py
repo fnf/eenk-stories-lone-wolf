@@ -564,7 +564,7 @@ PATCHES = {
           + "~ b12_stake = 0\n"
           + "**Won {won265} Kika. Kika: {b12_kika}.**\n")],
     271: [("str",
-          "// TODO(mech-meal)\n// TODO(mech-item)\n// TODO(1-link-other)\n",
+          "// TODO(mech-meal)\n// TODO(mech-gold)\n// TODO(mech-item)\n// TODO(1-link-other)\n",  # Dec 11: +mech-gold (shared-draft list para)
           "// P2: takes Sword/Axe/Broadsword/Dagger/Mace offers + Bow + Quiver/6Arrows + 400 Kika, then meal structure wild (single ->200 kept)\n"
           + _offers(["Sword", "Axe", "Broadsword"])
           + "-> b12_offer_bow ->\n"
@@ -745,6 +745,18 @@ def split_pass(errors):
             write_text(pth, "".join(out))
     return patched, skipped
 
+
+# Dec 11: shared-draft <ul> list paras (draft.py __list__) add new TODO
+# categories at list sects (detect_flags over li text). Consume each with a
+# neutral marker op: list prose is now printed by draft, txns unchanged
+# (all pre-list coding kept; no new txn at these sects for these cats).
+PATCHES.setdefault(52, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(79, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(139, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(228, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(310, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(317, []).append(("str", "// TODO(mech-item)\n", "// P2: source list printed by shared draft Dec 11 (mech-item marker from list items; no new txn)\n"))
+PATCHES.setdefault(322, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
 
 def main():
     errors = []

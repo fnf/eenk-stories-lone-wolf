@@ -385,6 +385,24 @@
           "extractTo": "20 - The Curse of Naar/xhtml"
         }
       ]
+    },
+    {
+      "id": "21",
+      "title": "Book 21: The Voyage of the Moonstone",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book21/build/full/book21_full.ink",
+      "outputName": "lonewolf21",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/21votm.epub",
+          "dest": "21 - Voyage of the Moonstone/21votm.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/21votm/21votm.zip",
+          "dest": "21 - Voyage of the Moonstone/21votm.xhtml.zip",
+          "extractTo": "21 - Voyage of the Moonstone/xhtml"
+        }
+      ]
     }
   ]
 }

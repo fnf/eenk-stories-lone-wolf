@@ -13,7 +13,7 @@ Columns: 0:<=-11 1:-10/-9 2:-8/-7 3:-6/-5 4:-4/-3 5:-2/-1 6:0
          7:+1/+2 8:+3/+4 9:+5/+6 10:+7/+8 11:+9/+10 12:>=+11
 
 Usage:
-    python tools/gen_crt.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19   (from Lone Wolf/)
+    python tools/gen_crt.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21   (from Lone Wolf/)
     python tools/gen_crt.py --all
 Called by tools/build.py (Wave 2B retired the per-book shims).
 """
@@ -40,7 +40,7 @@ CRT = {
 }
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21")
 
 
 def render_crt_lines():
@@ -94,7 +94,7 @@ def generate(book):
 
 
 def main(argv=None):
-    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19 (repeatable) or --all."""
+    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21 (repeatable) or --all."""
     ap = argparse.ArgumentParser(description="Generate crt.ink for books.")
     ap.add_argument("--book", action="append", choices=list(BOOKS), default=[],
                     help="book number (repeatable)")

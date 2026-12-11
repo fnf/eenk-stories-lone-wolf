@@ -457,6 +457,24 @@
           "extractTo": "24 - Rune War/xhtml"
         }
       ]
+    },
+    {
+      "id": "25",
+      "title": "Book 25: Trail of the Wolf",
+      "lastUpdateTime": "2026-12-11T18:06:40Z",
+      "outputInk": "book25/build/full/book25_full.ink",
+      "outputName": "lonewolf25",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/25totw.epub",
+          "dest": "25 - Trail of the Wolf/25totw.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/25totw/25totw.zip",
+          "dest": "25 - Trail of the Wolf/25totw.xhtml.zip",
+          "extractTo": "25 - Trail of the Wolf/xhtml"
+        }
+      ]
     }
   ]
 }

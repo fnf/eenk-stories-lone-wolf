@@ -76,7 +76,7 @@ invariant break, including the QA-GATE locks:
   Talisman blocks in b23_effective_cs, survived assignment x3
   clones, Seota choice + Cowana choice (inert parity, 0 chunk
   setters), kai-ray guard x3 clones (unreachable: sun_prince
-  >=11 vs quotas 5/6/7), VAR census 205/203/101 (rules ^VAR
+  >=11 vs quotas 5/6/7), VAR census 206/204/101 (rules ^VAR
   declarations, re-measured post-R2), full reset coverage
   (reset_gear+wiz_reset+sync_new_discs union), clear_combat_flags
   frags incl. P5 additions, Sommerswerd/Skarn/Platinum chunk
@@ -361,6 +361,11 @@ TUNNEL_CONDS = {
           'has_backpack == 1 and pack_used() < pack_cap and b23_has_rice_wine == 0',
           'has_backpack == 1 and pack_used() < pack_cap and b23_took_meal325 == 0',
           'has_backpack == 1 and pack_used() < pack_cap and b23_has_ivory_comb == 0'],
+    74: ['gold >= 4'],
+    185: ['b23_has_stone_dagger == 0'],
+    288: ['has_backpack == 1 and pack_used() < pack_cap and b23_has_golden_horn == 0',
+          'has_backpack == 1 and pack_used() < pack_cap and b23_has_jewelled_tankard == 0',
+          'has_backpack == 1 and pack_used() < pack_cap and b23_has_seal == 0'],
 }
 
 LOUD_EXPECT = {r"\*\*Took": (37, 11), r"\*\*Left": (2, 1),
@@ -738,7 +743,7 @@ def main():
         ('{ b23_kai_weapon != "" and b23_force_unarmed == 0 and b23_gear_confiscated == 0:\n    ~ cs = cs + 5\n}', 1),
         ("{ b23_kai_named_delta != 0 and b23_force_unarmed == 0 and b23_gear_confiscated == 0:", 1),
         ("{ b23_combat_cs_mod != 0:", 1),
-        ("{ b23_has_talisman_defiance == 1:", 1),
+        ("{ b23_has_talisman_defiance == 1:", 3),  # R3: special_count + offerable pool + lose pool (reader carries extra guard terms, not this frag)
         ("[Broadsword (Weapons)]", 0),
     ]:
         chk(rules.count(frag) == want, f"rules fragment {frag!r} count {rules.count(frag)} (want {want})")
@@ -781,7 +786,7 @@ def main():
     nvar = len(re.findall(r"^VAR ", rules, re.M))
     nb23 = len(re.findall(r"^VAR b23_", rules, re.M))
     nb23has = len(re.findall(r"^VAR b23_has_", rules, re.M))
-    chk((nvar, nb23, nb23has) == (205, 203, 101), f"VAR census {nvar}/{nb23}/{nb23has} (want 205/203/101; R2 +1 arrows_saved VAR)")
+    chk((nvar, nb23, nb23has) == (206, 204, 101), f"VAR census {nvar}/{nb23}/{nb23has} (want 206/204/101; R3 +1 vet_pouch_raw VAR)")
     _rg = rules[rules.find("=== function b23_reset_gear() ==="):rules.find("=== function b23_wiz_weapons_total() ===")]
     for v in sorted(set(re.findall(r"VAR (\w+)", rules))):
         if v.startswith("b23_") or v in ("grand_master", "retained"):
@@ -914,6 +919,90 @@ def main():
     chk("~ b23_has_flute = 1" in rules, "flute kit setter missing in rules wizard")
     chk(setter_census("~ b23_torqs = b23_torqs + 4") != [], "torqs grant setter missing in chunks")
 
+    # --- R3 review locks -------------------------------------------------------
+    def _fn_slice(fname):
+        _i = rules.find("=== function %s" % fname)
+        _j = rules.find("=== function", _i + 10)
+        return rules[_i:_j] if _i >= 0 else ""
+    _setters = set(re.findall(r"~ (b23_has_\w+) = 1", rules + blob))
+    _sp_counted = set(re.findall(r"\{ (b23_has_\w+) == 1:\n    ~ sc20", _fn_slice("b23_special_count()")))
+    _sp_pool = set(re.findall(r"\{ (b23_has_\w+) == 1:", _fn_slice("b23_lose_one_special()")))
+    chk(not ((_setters & _sp_counted) - _sp_pool),
+        "special pool incomplete: %s counted+settable but unlosable (R3 sect212 loss-evasion)" % sorted((_setters & _sp_counted) - _sp_pool))
+    chk({"b23_has_tehda_key", "b23_has_ticket", "b23_has_scroll"} <= _sp_pool,
+        "cap-exception Specials dropped from lose pool (tehda/ticket/scroll)")
+    _pu_line = [ln for ln in _fn_slice("pack_used()").splitlines() if "return LIST_COUNT" in ln]
+    _pack_vars = set(re.findall(r"\b(b23_has_\w+|b23_cowana|b23_liera)\b", _pu_line[0])) if _pu_line else set()
+    _pack_pool = set(re.findall(r"\{ (b23_has_\w+|b23_cowana|b23_liera) [=>]", _fn_slice("b23_lose_one_pack_item()")))
+    chk(not ((_setters & _pack_vars) - _pack_pool),
+        "pack pool incomplete: %s pack_used+settable but unlosable (R3 pool-completeness)" % sorted((_setters & _pack_vars) - _pack_pool))
+    _w_vars = set(re.findall(r"\b(b23_has_\w+)\b", _fn_slice("b23_weapons_total()")))
+    _w_pool = set(re.findall(r"\{ (b23_has_\w+) == 1:", _fn_slice("b23_lose_one_weapon()")))
+    chk(not ((_setters & _w_vars) - _w_pool),
+        "weapon pool incomplete: %s counted+settable but unlosable (R3 pool-completeness)" % sorted((_setters & _w_vars) - _w_pool))
+    for _j, (_var, _price) in enumerate((("b23_has_rice_wine", 8), ("b23_has_ivory_comb", 10), ("b23_has_jewelled_knife", 20), ("b23_has_silver_signet_ring", 24))):
+        chk(("~ temp sg120_%d = b23_gain_lune(%d)\n    ~ %s = 0" % (_j, _price, _var)) in sblob[120],
+            "sell120 leg %s gain not followed by toggle clear (re-sell mint)" % _var)
+    chk("~ temp gotw32 = b23_lose_one_weapon()" in sblob[32] and "~ temp got32 = b23_lose_one_pack_item()" in sblob[32],
+        "farm32 give-leg bodies drift (free crossing with item kept)")
+    for _sid in (39, 131, 150, 211, 324):
+        chk(0 <= sblob[_sid].find("~ b23_arrows = b23_arrows + b23_arrows_saved") < sblob[_sid].find("~ b23_arrows_saved = 0"),
+            "sect%d arrows restore not before snapshot clear (R3 order lock)" % _sid)
+    _pos = 0
+    for _ in range(3):
+        _ri = rules.find(_rec, _pos)
+        _kai_a = rules.rfind("~ kai_loss = b23_kai_cost", 0, _ri)
+        _psi_a = rules.rfind("~ psi_loss = 2", 0, _ri)
+        chk(0 <= _kai_a < _psi_a < _ri, "sect60 clone surge-assign order drift (kai < psi < record)")
+        _pos = _ri + 1
+    chk("(b23_carried_gc + b23_fresh_gc) != b23_vet_pouch_raw" in rules
+        and "~ b23_vet_pouch_raw = b23_carried_gc + b23_fresh_gc" in rules
+        and rules.count("~ b23_vet_pouch_raw = -1") == 1,
+        "vet_pouch raw-sum reprint key drift (R2 capped-total key missed above-cap carried changes)")
+    chk("+ [Back] **Back** -> vet_sp_crystal\n- (vet_pack_flute)" in rules,
+        "vet_pack_rope Back target drift (want vet_sp_crystal predecessor)")
+    chk("{ has_sommerswerd() == 1 and b23_force_unarmed == 0 and b23_gear_confiscated == 0 and b23_somm_barred == 0:" in rules
+        and "{ b23_has_skarn_ska == 1 and b23_force_unarmed == 0 and b23_gear_confiscated == 0:" in rules,
+        "Sommerswerd/Skarn confiscated guard drift (R3 latent uniformity)")
+    chk("and b23_psi_immune == 0 and b23_ray_only == 0 and b23_allbutkai_immune == 0:\n    ~ base = 4" in rules,
+        "GM Mindblast psi_immune guard drift (R3 latent uniformity)")
+    chk("{ b23_has_ticket == 1:" in sblob[153] and "~ b23_has_ticket = 0" in sblob[153]
+        and setter_census("~ b23_has_ticket = 0") == [153],
+        "sect153 ticket erase drift (want guard-takes-ticket single site)")
+    for _frag in ("~ temp mg166 = add_meals_partial(1)", "~ b23_arrows = b23_arrows + 1",
+                  "~ b23_has_rope = 1", "~ b23_has_lantern = 1", "~ b23_has_alether = 1",
+                  "~ add_weapon(Quarterstaff)", "~ b23_has_bow = 1"):
+        chk(_frag in sblob[166], "shop166 grant %r missing (pay without grant)" % _frag)
+    _adj = {}
+    for _s, _t in pairs:
+        _adj.setdefault(_s, []).append(_t)
+    _color = {s: 0 for s in tables}
+    _cyc = []
+    def _dfs(_u):
+        _color[_u] = 1
+        for _v in _adj.get(_u, ()):
+            if _color.get(_v) == 1:
+                _cyc.append((_u, _v))
+            elif _color.get(_v) == 0:
+                _dfs(_v)
+        _color[_u] = 2
+    for _s in tables:
+        if _color[_s] == 0:
+            _dfs(_s)
+    chk(not _cyc, "sect graph cycle present %s (want DAG: single-visit gains rely on it)" % _cyc[:5])
+    _clears = {39, 131, 150, 211, 324}
+    _window = set()
+    _stack = [130, 247]
+    while _stack:
+        _u = _stack.pop()
+        if _u in _window or _u in _clears:
+            continue
+        _window.add(_u)
+        _stack.extend(_adj.get(_u, ()))
+    for _sid in sorted(_window):
+        chk("b23_require_meal" not in sblob[_sid] and "b23_use_arrow" not in sblob[_sid] and "b23_bow_held" not in sblob[_sid],
+            "sect%d inside confiscation window uses seized gear (window lock)" % _sid)
+
     # --- Curing wired (P3) ------------------------------------------------------------
     h0 = sum(sblob[s].count("~ end_section_healing(0)") for s in tables)
     h1 = sum(sblob[s].count("~ end_section_healing(1)") for s in tables)
@@ -1005,7 +1094,7 @@ def main():
         for e in errors:
             print("ERROR: %s" % e, file=sys.stderr)
         return 1
-    print("p6: PASS all final-locks audits (gated81/combat17/RNT40/VAR205/media56)")
+    print("p6: PASS all final-locks audits (gated81/combat17/RNT40/VAR206/media56)")
     return 0
 
 

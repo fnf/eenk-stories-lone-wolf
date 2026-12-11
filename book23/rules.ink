@@ -331,14 +331,14 @@ VAR b23_capped_foe_loss = 0
 ~ return 0
 
 === function b23_has_1h() ===
-// P0 clone: possession proxy for a usable one-handed melee weapon (no wielded-weapon
-// state exists in B22 rules/toolkit; earlier-book proxy precedent): any 1H weapon
+// Possession proxy for a usable one-handed melee weapon (no wielded-weapon
+// state exists in B23 rules/toolkit; earlier-book proxy precedent): any 1H weapon
 // in the weapons LIST, the Sommerswerd, or a MagicSpear counts. Broadsword /
 // Quarterstaff / Spear are the two-handed tokens (parity classification; 0 B23 setters, R1).
 // P5 final (token audit): 1H tokens = Armory minus Broadsword/Quarterstaff/
-// Spear plus Somm/MagicSpear (MagicSpear 0 grants in B22, parity term);
-// Broadsword is a 2H token only in B22 (never a B22 kit pick); Quarterstaff
-// is a B22 kit pick (equipmnt (Weapons)) but classified 2H here.
+// Spear plus Somm/MagicSpear (MagicSpear 0 grants in B23, parity term);
+// Broadsword is a 2H token (never a B23 kit pick or sect grant); Quarterstaff
+// is a B23 kit pick and shop166 weapon (equipmnt (Weapons)) but classified 2H here.
 // R1 parity: Somm term barred-guarded + spike_dagger term (latent parity with
 // b23_wm_has_melee/b23_gwm_has_melee; setter sets disjoint today).
 { weapons ? Axe:
@@ -548,7 +548,7 @@ VAR b23_capped_foe_loss = 0
         ~ base = base + 4
     }
 }
-{ base == 0 and b23_has_gm(KaiSurge) == 1 and immune_mb == 0 and b23_kai_immune == 0 and b23_ray_only == 0 and b23_allbutkai_immune == 0:
+{ base == 0 and b23_has_gm(KaiSurge) == 1 and immune_mb == 0 and b23_kai_immune == 0 and b23_psi_immune == 0 and b23_ray_only == 0 and b23_allbutkai_immune == 0:
     ~ base = 4
     ~ named_sub = named_sub + 4
 }
@@ -591,12 +591,12 @@ VAR b23_capped_foe_loss = 0
 // B23 inert parity: Sommerswerd +4 reader below has 0 B23 setters/
 // grants (asserted enrich_p5; B23 source sommerswerd census 0, series
 // reset, wizards never grant it). Reader kept dead for clone parity.
-{ has_sommerswerd() == 1 and b23_force_unarmed == 0 and b23_somm_barred == 0:
+{ has_sommerswerd() == 1 and b23_force_unarmed == 0 and b23_gear_confiscated == 0 and b23_somm_barred == 0:
     ~ cs = cs + 4
 }
 // B23 inert parity: Skarn-Ska +5 reader below has 0 B23 setters
 // (asserted enrich_p5; no Skarn sentence in B23 source).
-{ b23_has_skarn_ska == 1 and b23_force_unarmed == 0:
+{ b23_has_skarn_ska == 1 and b23_force_unarmed == 0 and b23_gear_confiscated == 0:
     ~ cs = cs + 5
 }
 // Kai Weapon +5 CS base while wielded/possessed (equipmnt Kai Weapons
@@ -1135,9 +1135,11 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
 ~ return 0
 
 === function b23_has_offerable_special() ===
-// P2(B23): B23 Special pool eligibility (Stone Dagger / Tehda Key /
-// Riverboat Ticket / Sadanzo Scroll / Quiver; B22-clone Special toggles
-// have 0 B23 setters and are dropped from the pool).
+// P2(B23)+R3: Special pool eligibility (B23 five Stone Dagger / Tehda Key /
+// Riverboat Ticket / Sadanzo Scroll / Quiver, then the ten veteran-
+// declarable Specials with live wizard Yes-setters; R3 pool-completeness
+// fix -- the ten were counted by b23_special_count but unlosable at sect212,
+// letting declared-Special-only veterans evade the loss entirely).
 { b23_has_stone_dagger == 1:
     ~ return 1
 }
@@ -1153,11 +1155,42 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
 { b23_has_quiver == 1:
     ~ return 1
 }
+{ b23_has_temujun_ring == 1:
+    ~ return 1
+}
+{ b23_has_iron_skull == 1:
+    ~ return 1
+}
+{ b23_has_siyen_crown == 1:
+    ~ return 1
+}
+{ b23_has_kutyan_emerald == 1:
+    ~ return 1
+}
+{ b23_has_silver_clasp == 1:
+    ~ return 1
+}
+{ b23_has_emerald_medallion == 1:
+    ~ return 1
+}
+{ b23_has_seota_dust == 1:
+    ~ return 1
+}
+{ b23_has_talisman_defiance == 1:
+    ~ return 1
+}
+{ b23_has_eye_lhaz == 1:
+    ~ return 1
+}
+{ b23_has_crystal_prism == 1:
+    ~ return 1
+}
 ~ return 0
 
 === function b23_lose_one_special() ===
-// P2(B23): deterministic first-held B23 Special (sect212 river loss;
-// own-choice inexpressible). Quiver loss strands its Arrows. Sets
+// P2(B23)+R3: deterministic first-held Special (sect212 river loss;
+// own-choice inexpressible; pool = B23 five + ten wizard-declarable
+// Specials, R3 completeness). Quiver loss strands its Arrows. Sets
 // b23_lost_item; returns 1/0.
 { b23_has_stone_dagger == 1:
     ~ b23_has_stone_dagger = 0
@@ -1183,6 +1216,56 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
     ~ b23_has_quiver = 0
     ~ b23_arrows = 0
     ~ b23_lost_item = "Quiver"
+    ~ return 1
+}
+{ b23_has_temujun_ring == 1:
+    ~ b23_has_temujun_ring = 0
+    ~ b23_lost_item = "Temujun's Ring"
+    ~ return 1
+}
+{ b23_has_iron_skull == 1:
+    ~ b23_has_iron_skull = 0
+    ~ b23_lost_item = "Iron Skull"
+    ~ return 1
+}
+{ b23_has_siyen_crown == 1:
+    ~ b23_has_siyen_crown = 0
+    ~ b23_lost_item = "Siyen Crown"
+    ~ return 1
+}
+{ b23_has_kutyan_emerald == 1:
+    ~ b23_has_kutyan_emerald = 0
+    ~ b23_lost_item = "Kutyan Emerald"
+    ~ return 1
+}
+{ b23_has_silver_clasp == 1:
+    ~ b23_has_silver_clasp = 0
+    ~ b23_lost_item = "Silver Clasp"
+    ~ return 1
+}
+{ b23_has_emerald_medallion == 1:
+    ~ b23_has_emerald_medallion = 0
+    ~ b23_lost_item = "Emerald Medallion"
+    ~ return 1
+}
+{ b23_has_seota_dust == 1:
+    ~ b23_has_seota_dust = 0
+    ~ b23_lost_item = "Pouch of Seota Dust"
+    ~ return 1
+}
+{ b23_has_talisman_defiance == 1:
+    ~ b23_has_talisman_defiance = 0
+    ~ b23_lost_item = "Talisman of Defiance"
+    ~ return 1
+}
+{ b23_has_eye_lhaz == 1:
+    ~ b23_has_eye_lhaz = 0
+    ~ b23_lost_item = "Eye of Lhaz"
+    ~ return 1
+}
+{ b23_has_crystal_prism == 1:
+    ~ b23_has_crystal_prism = 0
+    ~ b23_lost_item = "Crystal Prism"
     ~ return 1
 }
 ~ b23_lost_item = ""
@@ -1582,7 +1665,7 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
 { b23_has_kutyan_emerald == 1:
     ~ sc20 = sc20 + 1
 }
-// P2(B22): B22 Specials (Iron Key deliberately NOT counted: sect45 source grants a cap-discard exception)
+// P2(B23): vintage declarable Specials (Iron Key deliberately NOT counted: sect45 source grants a cap-discard exception)
 { b23_has_silver_clasp == 1:
     ~ sc20 = sc20 + 1
 }
@@ -2602,6 +2685,7 @@ VAR b23_gwm_undo7 = () // P3(B22): GWM undo stack slot 7 (inert parity; B23 GWM 
 VAR b23_gwm_undo8 = () // P3(B22): GWM undo stack slot 8 (inert parity; B23 GWM quotas are 1/2/3)
 VAR b23_gwm_undo9 = () // P3(B22): GWM undo stack slot 9 (inert parity; B23 GWM quotas are 1/2/3)
 VAR b23_pouch_rolled = 0 // P3(B23): veteran pouch conversion already printed (fresh roll remembered in b23_fresh_gc across Back loops, never re-rolled)
+VAR b23_vet_pouch_raw = -1 // R3(B23): raw carried+fresh GC sum at last pouch conversion print (-1 = none printed; vet_pouch reprint key)
 VAR b23_wiz_completions = 0 // P3(B23): veteran completions chosen (0 New / 1 one completed book / 2 both books); drives quotas + stepper bounds
 VAR b23_disc_quota = 5 // P3(B23): GM discipline quota = 5 + completions (New 5 / Vet-1 6 / Vet-2 7)
 VAR b23_gwm_quota = 1 // P3(B23): Grand Weaponmastery distinct-weapon quota = 1 + completions (New 1 / Vet-1 2 / Vet-2 3)
@@ -2694,8 +2778,8 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 ~ b23_has_slippers = 0 // P2(B23): reset (inert parity)
 ~ b23_has_copper_cup = 0 // P2(B23): reset (inert parity)
 ~ b23_has_lyre = 0 // P2(B23): reset (inert parity)
-~ b23_has_chalk_ball = 0 // P2(B22): reset (vendor sect142)
-~ b23_has_flute = 0 // P2(B22): reset (kit setter P3)
+~ b23_has_chalk_ball = 0 // P2(B23): reset (inert parity)
+~ b23_has_flute = 0 // P2(B23): reset (kit setter P3)
 ~ b23_has_mustow = 0 // P2(B23): reset (inert parity)
 ~ b23_has_sebaris = 0 // P2(B23): reset (inert parity)
 ~ b23_has_gallowbrush = 0 // P2(B23): reset (inert parity)
@@ -2712,11 +2796,11 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 ~ b23_cowana = 0 // P2(B23): reset (inert parity)
 ~ b23_bow_confiscated = 0 // P2(B23): reset (inert parity)
 ~ b23_haggle7 = 0 // P2(B23): reset (inert parity)
-~ b23_has_astrology = 0 // P2(B22): reset (wizard P3)
-~ b23_has_herbmastery = 0 // P2(B22): reset (wizard P3)
-~ b23_has_elementalism = 0 // P2(B22): reset (wizard P3)
-~ b23_has_bardsmanship = 0 // P2(B22): reset (wizard P3)
-~ b23_has_skarn_ska = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
+~ b23_has_astrology = 0 // P2(B23): reset (wizard P3)
+~ b23_has_herbmastery = 0 // P2(B23): reset (wizard P3)
+~ b23_has_elementalism = 0 // P2(B23): reset (wizard P3)
+~ b23_has_bardsmanship = 0 // P2(B23): reset (wizard P3)
+~ b23_has_skarn_ska = 0 // P3(B23): clone-parity toggle reset (0 B23 sect setters; inert)
 ~ b23_undead_foe = 0
 ~ b23_lost_item = ""
 ~ b23_last_starve = 3
@@ -2821,6 +2905,7 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 ~ b23_gwm_undo8 = ()
 ~ b23_gwm_undo9 = () // P3(B22): GWM undo slot 9 (Veteran pick 9)
 ~ b23_pouch_rolled = 0
+~ b23_vet_pouch_raw = -1
 ~ b23_visited_bisutan = 0 // P3(B23): creation reset (inert parity; veteran builder never sets it)
 ~ b23_visited_caeno = 0 // P3(B23): creation reset (veteran builder sets iff Book 22 completed)
 ~ b23_wiz_completions = 0 // P3(B23): creation reset (New path; veteran completions stage overwrites before any quota divert)
@@ -3473,17 +3558,19 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 { b23_fresh_gc == 0:
     ~ b23_fresh_gc = roll_rnt() + 20
 }
-~ temp prev_lune_vet = gold
 ~ gold = 0
 ~ temp total_gc_vet = b23_carried_gc + b23_fresh_gc
 { total_gc_vet > 50:
     ~ total_gc_vet = 50
 }
 ~ temp lune_gain_vet = b23_gain_lune(total_gc_vet * 4)
-// R2(B23): reprint whenever the recomputed pouch differs from the last
-// printed total (Back-to-Gold carried-GC changes otherwise leave a stale
-// first conversion print standing; unchanged re-entries stay silent).
-{ gold != prev_lune_vet:
+// R2(B23)+R3: reprint whenever the raw carried+fresh Gold Crowns differ
+// from the last printed split (R2 keyed on the capped Lune total, which
+// misses carried changes above the 50-GC cap -- totals were always
+// correct, only the printed breakdown could go stale; unchanged
+// re-entries stay silent).
+{ (b23_carried_gc + b23_fresh_gc) != b23_vet_pouch_raw:
+    ~ b23_vet_pouch_raw = b23_carried_gc + b23_fresh_gc
     ~ b23_pouch_rolled = 1
     {""}**Pouch +{lune_gain_vet} Lune (carried {b23_carried_gc} Gold Crowns + fresh roll {b23_fresh_gc} Gold Crowns, capped at {total_gc_vet} of 50 Gold Crowns, converted at 1 Gold Crown = 4 Lune; Belt Pouch {gold}/200 Lune).**
 }
@@ -3843,7 +3930,7 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 + [No Rope] **No Rope** ->
     ~ b23_has_rope = 0
     -> vet_pack_flute
-+ [Back] **Back** -> vet_sp_kutyan
++ [Back] **Back** -> vet_sp_crystal
 - (vet_pack_flute)
 ~ temp pack_now_flute = pack_used()
 {""}**Veteran: carry Flute? (Backpack Item, Pack {pack_now_flute}/10)**

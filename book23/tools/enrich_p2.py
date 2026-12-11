@@ -713,7 +713,7 @@ PATCHES = {
     131: [("str", T_ITEM + T_LINK,
           "// P2: confiscation return coded below (return-your-confiscated-Weapons sentence clears the flag) + reviving-meal restore coded below (+3 END); 1-link consumed here\n"
           + _confiscate_return() + _restore(131, 3))],
-    132: [("str", T_MEAL + T_ITEM + T_LINK,
+    132: [("str", T_MEAL + T_GOLD + T_ITEM + T_LINK,  # Dec 11: +T_GOLD (shared-draft list para)
           "// P2: soldier loot tunnel coded below (keep-any loop: 30 Ren = 12 Lune / Spear / Dagger weapon-cap gates / 1 Meal / Tehda Key Special take with source cap exception) + meal structure GrandHuntmastery-exempt basic coded below; 1-link consumed here\n"
           "- (loot132)\n"
           "+ { gold < 200 and b23_took_ren132 == 0 } [Take 30 Ren.] **Take 30 Ren.** ->\n"
@@ -1071,7 +1071,7 @@ PATCHES = {
     324: [("str", T_ITEM,
           "// P2: confiscation recovery coded below (erase-asterisks sentence) + cell discoveries coded as cap-honest forced gains (Bow/3 Arrows/1 Meal variant list)\n"
           + _cell(324, 3, False))],
-    325: [("str", T_MEAL + T_ITEM + T_LINK,
+    325: [("str", T_MEAL + T_GOLD + T_ITEM + T_LINK,  # Dec 11: +T_GOLD (shared-draft list para)
           "// P2: soldier loot tunnel coded below (keep-any loop: 30 Ren = 12 Lune / Spear / Sword / Dagger weapon-cap gates / Rice Wine + Ivory Comb Backpack toggles / 1 Meal) + meal structure GrandHuntmastery-exempt basic coded below; 1-link consumed here\n"
           "- (loot325)\n"
           "+ { gold < 200 and b23_took_ren325 == 0 } [Take 30 Ren.] **Take 30 Ren.** ->\n"
@@ -1214,6 +1214,13 @@ def split_pass(errors):
             write_text(pth, "".join(out))
     return patched, skipped
 
+
+# Dec 11: shared-draft <ul> list paras (draft.py __list__) add new TODO
+# categories at list sects (detect_flags over li text). Consume each with a
+# neutral marker op: list prose is now printed by draft, txns unchanged
+# (all pre-list coding kept; no new txn at these sects for these cats).
+PATCHES.setdefault(4, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(246, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
 
 def main():
     errors = []

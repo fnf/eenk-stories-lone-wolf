@@ -394,6 +394,28 @@ def main():
                     knots[188] = knot.replace(anchor, loud, 1)
                     loud_done.append(188)
                     dirty = True
+        # 20/62 backpack grant feedback (r12 deferred, B02 sect31 pattern):
+        # creation already sets has_backpack=1, so guard on the 0->1
+        # transition only -- already-packed path stays silent (correct,
+        # an unconditional Took would lie). Bare ** intentional (fix_bold).
+        for _sid, _cmt in ((20, "// P4: auto Backpack+2 meals+Dagger\n"),
+                           (62, "// P4: auto Backpack+3 meals+Sword\n")):
+            if _sid not in knots:
+                continue
+            knot = knots[_sid]
+            if "Took Backpack" in knot:
+                continue
+            anchor3 = _cmt + "~ has_backpack = 1\n"
+            if knot.count(anchor3) != 1:
+                errors.append(f"sect{_sid} backpack-feedback anchor found Nx (want 1x)")
+                continue
+            loud3 = (_cmt + "{ has_backpack == 0:\n"
+                     "    ~ has_backpack = 1\n"
+                     "    **Took Backpack.**\n"
+                     "}\n")
+            knots[_sid] = knot.replace(anchor3, loud3, 1)
+            loud_done.append(_sid)
+            dirty = True
         # 205/294 full strips before RNT roll (column 0).
         for _sid in (205, 294):
             if _sid not in knots:

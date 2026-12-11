@@ -107,9 +107,10 @@ DEATH_TERMS = [5, 55, 65, 72, 99, 134, 173, 178, 212, 215, 238, 257,
 TERMINALS = DEATH_TERMS + [350]
 DANGER = {90: 215}  # R1: sect64->238 gated at P5
 RIDDLE_EXTRA = {69: [10], 213: [20], 322: [100]}
+# Dec 11: 303:[98] dropped -- sect303 href is cross-book (../../lw/18dotd/
+# sect98.htm), now skipped by ingest local_sect_id guard (was basename FP).
 REVERSE_INGEST_ONLY = {10: [69], 20: [213], 23: [339], 50: [339],
-                       100: [322], 239: [23, 242, 339], 242: [339],
-                       303: [98]}
+                       100: [322], 239: [23, 242, 339], 242: [339]}
 
 TODO_CATS = ["1-link-other", "immunity", "mech-gold", "mech-item",
              "mech-meal", "nav-mech", "hand-rnt", "temp-mods"]

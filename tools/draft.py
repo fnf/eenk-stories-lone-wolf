@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full-book auto-draft for Lone Wolf Books 1-25 to Ink (structural, stdlib only) -- shared Wave 2B.
+"""Full-book auto-draft for Lone Wolf Books 1-26 to Ink (structural, stdlib only) -- shared Wave 2B.
 
 Parses div.maintext only. Emits Ink draft with prose passthrough at
 runtime. This script contains only code, regexes and templates.
@@ -14,7 +14,7 @@ bookXX/book.json (data only). INCLUDE strings stay config constants so a
 later engine/ move is a one-line config change.
 
 Usage:
-    python tools/draft.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25 [--force]   (from Lone Wolf/)
+    python tools/draft.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26 [--force]   (from Lone Wolf/)
     python tools/draft.py --all [--force]
 """
 import argparse
@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26")
 
 # Per-book config (set by configure(); module globals so the shared emit
 # engine below stays identical to the legacy per-book scripts).
@@ -154,7 +154,8 @@ ITEM_GATE_RE = re.compile(
 # P7: weapon-name regex for pipeline robustness (defined, not wired to
 # TODO(mech-item) for Book 1: bare names FP on enemy armament 29/34/97/
 # 171/283/342 and would newly flag pickups 197/255/267/319/346 handled
-# explicitly in P4/P6; kept for future verb-gated use).
+# explicitly in P4/P6/P9 (B1 FP sweep verified Dec 11:
+# enemy-armament sects carry no take, pickup sects coded, TODO-mech-item-less; sect212/350 FP-marked in P4); kept for future verb-gated use).
 WEAPON_NAME_RE = re.compile(
     r"\b(sword|spear|mace|dagger|warhammer|quarterstaff|broadsword|axe)\b",
     re.IGNORECASE,
@@ -251,6 +252,12 @@ class MaintextParser(HTMLParser):
         self.cur_fig_src = None
         self.in_sup = 0
         self.h3_text = ""
+        # Dec 11: <ul>/<ol> outside <p> capture (was dropped entirely;
+        # B24/B25 had book-local restores). One __list__ para per list.
+        self.in_list = False
+        self.list_items = []
+        self.in_li = False
+        self.cur_li_html = ""
 
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
@@ -291,6 +298,18 @@ class MaintextParser(HTMLParser):
         if self.in_sign:
             attr_s = "".join(f' {k}="{html.escape(v, quote=True)}"' for k, v in attrs)
             self.cur_sign_html += f"<{tag}{attr_s}>"
+            return
+        if tag in ("ul", "ol") and not self.in_p and not self.in_list:
+            self.in_list = True
+            self.list_items = []
+            return
+        if self.in_list:
+            if tag == "li" and not self.in_p and not self.in_li:
+                self.in_li = True
+                self.cur_li_html = ""
+            elif self.in_li:
+                attr_s = "".join(f' {k}="{html.escape(v, quote=True)}"' for k, v in attrs)
+                self.cur_li_html += f"<{tag}{attr_s}>"
             return
         if tag == "p":
             self.in_p = True
@@ -335,6 +354,19 @@ class MaintextParser(HTMLParser):
         if self.in_sign:
             self.cur_sign_html += f"</{tag}>"
             return
+        if self.in_list:
+            if tag == "li" and self.in_li:
+                self.list_items.append(self.cur_li_html)
+                self.in_li = False
+                self.cur_li_html = ""
+            elif tag in ("ul", "ol"):
+                if self.list_items:
+                    self.paras.append(("__list__", "\x1f".join(self.list_items)))
+                self.in_list = False
+                self.list_items = []
+            elif self.in_li:
+                self.cur_li_html += f"</{tag}>"
+            return
         if tag in ("p", "h3") and self.in_p:
             if self.cur_class == "__h3__":
                 self.h3_text = self.cur_html
@@ -350,6 +382,10 @@ class MaintextParser(HTMLParser):
             return
         if self.in_sign:
             self.cur_sign_html += data
+            return
+        if self.in_list:
+            if self.in_li:
+                self.cur_li_html += data
             return
         if self.in_p:
             self.cur_html += data
@@ -852,6 +888,20 @@ def build_sections():
                 # P11-proto: ordered illustration marker (inner = illN.png).
                 bodies.append({"text": "", "has_rnd": False, "raw": "", "ill": inner})
                 continue
+            if cls == "__list__":
+                # Dec 11: source list as ONE comma-joined body line, no
+                # numbering/bullets (mirrors shipped B24/B25 local form).
+                # Separator is ", " unless previous item ends sentence-like.
+                _items = [to_text(x) for x in inner.split("\x1f")]
+                _items = [x for x in _items if x]
+                if _items:
+                    _txt = _items[0]
+                    for _it in _items[1:]:
+                        _txt += (" " if _txt.endswith((".", "!", "?", ":", ";")) else ", ") + _it
+                    if not _txt.endswith((".", "!", "?", ":", ";")):
+                        _txt += "."  # B24/B25 local form: line ends as a sentence
+                    bodies.append({"text": _txt, "has_rnd": False, "raw": inner})
+                continue
             # P8: class membership (Book1 single-class; multi-class future-proof).
             _cls = set(cls.split())
             if "combat" in _cls:
@@ -1168,7 +1218,7 @@ def emit_knot(sid, sec, fl):
     L.append(f"=== sect{sid} ===")
     # All books auto: upstream @autocheckpoint firmware owns the unnamed slot;
     # emit no manual CHECKPOINT. Future books opt in explicitly.
-    if BOOK_ID not in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25"):
+    if BOOK_ID not in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26"):
         L.append("# CHECKPOINT")
     has_combat = fl["has_combat"]
     # P7: combat knots skip entry healing(0); only post healing(1) after
@@ -1993,6 +2043,8 @@ def extract_title_intro():
         for _cls, _html in parser.paras:
             if _cls == "__ill__":
                 continue
+            if _cls == "__list__":
+                _html = ", ".join(_html.split("\x1f"))
             t = to_text(_html)
             if t:
                 texts.append(t)
@@ -2043,6 +2095,8 @@ def extract_story_so_far():
         if _cls == "__ill__":
             n_ill += 1
             continue
+        if _cls == "__list__":
+            _html = ", ".join(_html.split("\x1f"))
         t = to_text(_html)
         if t:
             texts.append(t)
@@ -2192,7 +2246,7 @@ def run_book(book, force):
         # All books auto: opt into upstream firmware auto-checkpoint (FW StoryMetadata
         # FLAG_AUTO_CHECKPOINT bit1; package_media bakes flags from this tag).
         # Future books opt in explicitly.
-        if BOOK_ID in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25"):
+        if BOOK_ID in ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26"):
             f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n  @autocheckpoint\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
         else:
             f.write("/*\n  @title %s\n  @author %s\n  @cover %s\n  @thumbnail %s\n*/\n" % (BOOK_TITLE, BOOK_AUTHOR, COVER_NAME, COVER_NAME))
@@ -2254,7 +2308,7 @@ def run_book(book, force):
 
 
 def main(argv=None):
-    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25 (repeatable) or --all, with --force."""
+    """CLI: --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26 (repeatable) or --all, with --force."""
     ap = argparse.ArgumentParser(description="Full-book auto-draft (shared).")
     ap.add_argument("--book", action="append", choices=list(BOOKS), default=[],
                     help="book number (repeatable)")

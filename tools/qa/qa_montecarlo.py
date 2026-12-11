@@ -112,7 +112,7 @@ def main():
     # 2evade 5-arg (always-evade); surprise VAR free -> free=0 + surpriseVar.
     # P10: win_branch 5-arg (fight-to-win, no timeout) + win_branch_parry (R1 blank).
     # B6 P5: +threshold 7-arg (early-stop win) +win_branch_evade 7-arg (fight-to-win+evade). B1-5 safe (no such calls).
-    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped_carry|_capped_parry|_capped_2evade|_capped|_ally|_javek|_kalkoth|_temp|_breath|_oneround|_double|_rnt_trap|_win_branch_parry|_win_branch_evade|_win_branch|_threshold)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*([\w-]+))?(?:,\s*(-?\d+))?(?:,\s*(-?\d+))?\)')  # B20 P6: optional 9th numeric arg (combat_threshold 9-arg form; additive, None pre-B20)
+    call_re = re.compile(r'->\s*(combat(?:_drain|_surprise|_capped_carry|_capped_parry|_capped_2evade|_capped|_ally|_javek|_kalkoth|_temp|_breath|_oneround|_double|_rnt_trap|_win_branch_parry|_win_branch_evade|_win_branch_temp|_win_branch|_threshold)?)\("(.*?)",\s*([\w]+)(?:,\s*([\w]+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*(\d+))?(?:,\s*([\w-]+))?(?:,\s*(-?\d+))?(?:,\s*(-?\d+))?\)')  # B20 P6: optional 9th numeric arg (combat_threshold 9-arg form; additive, None pre-B20)
     kalk_full = {"k1_end": 35, "k2_end": 32, "k3_end": 30,
                  "kalkoth1_end": 35, "kalkoth2_end": 32, "kalkoth3_end": 30}
     chunks = _common.chunk_paths(book_dir)
@@ -164,7 +164,7 @@ def main():
                     allow, ev0 = 1, 1
                     td, tn, bv, bd, oro, x = 0, 0, 0, 0, 0, maxr
                     cap2ev = 1
-                elif kind in ("combat_win_branch", "combat_win_branch_parry", "combat_win_branch_evade"):
+                elif kind in ("combat_win_branch", "combat_win_branch_parry", "combat_win_branch_evade", "combat_win_branch_temp"):
                     # P10 5-arg (ecs,eend,immune,maxr), fight-to-win, no timeout/evade; caller branches by b5_win_rounds.
                     # B6 P5: win_branch_evade 7-arg (ecs,eend,immune,maxr,allow,ev0) fight-to-win+evade; threshold below.
                     ecs = int(a)
@@ -195,6 +195,20 @@ def main():
                         allow, ev0 = 0, 0
                     td, tn, bv, bd, oro, x = 0, 0, 0, 0, 0, 0
                     winbranch = 1
+                    if kind == "combat_win_branch_temp":
+                        # B10 Dec 11: 7-arg (ecs,eend,immune,maxr,delta,temp_rounds);
+                        # call_re groups: delta word lands in f7, temp_rounds in g8
+                        # (e is numeric-only). Delta VAR resolved from knot first
+                        # ~temp assign, as combat_temp (conditional = conservative).
+                        # Counts winbranch + temp (temp_n set).
+                        if f7 is None:
+                            td = 0
+                        elif str(f7).lstrip("-").isdigit():
+                            td = int(f7)
+                        else:
+                            me2 = re.search(r"~\s*temp\s+" + re.escape(str(f7)) + r"\s*=\s*(-?\d+)", t)
+                            td = int(me2.group(1)) if me2 else 0
+                        tn = int(g8) if g8 is not None and str(g8).lstrip("-").isdigit() else 0
                     if kind == "combat_win_branch_parry":
                         parry = 1
                 else:
@@ -209,6 +223,12 @@ def main():
                         me = re.search(r"%s\s*=\s*(\d+)" % re.escape(b), t)
                         eend = int(me.group(1)) if me else b
                     else:
+                        continue
+                    if c is None or d is None or e is None:
+                        # B11 sect298 VAR allow (ev298): unparsed by design,
+                        # fuzz covers (B11 deferred); B20 optional-arg groups
+                        # turned the skip into an int(None) crash -- restored
+                        # skip Dec 11 (mc_expect counts unchanged).
                         continue
                     allow, ev0, immune = int(c), int(d), int(e)
                     td, tn, bv, bd, oro = 0, 0, 0, 0, 0

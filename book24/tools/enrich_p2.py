@@ -558,11 +558,7 @@ PATCHES = {
           _meal_comment(78, "; 1-link consumed by meal"))],
     79: [("str", T_ITEM + T_LINK,
           "// P2: workshop tools tunnel coded below (take-and-keep-any sentence; source: all except Axe are Backpack Items); 1-link consumed here\n"
-          + _tools79_tunnel()),
-         ("str", "take your choice of the following tools that are hanging from hooks on the wall:",
-          "take your choice of the following tools that are hanging from hooks on the wall:\n"
-          "// P2: R3(B24) source <ol> tool list printed (draft captures <p> only)\n"
-          "Hammer, Pliers, Pincers, Axe (Weapon), Rope, Spike, Plane, Saw.")],
+          + _tools79_tunnel())],
     81: [("str", T_ITEM,
           _fp("glassblower-shop/street navigation choices (dest sect186 carries the Phosphor Bomb take); legs kept"))],
     82: [_hdr(82, "Defender rank gate coded below (Elementalism+Defender leg ->199 gated; yet-to-attain ->25 kept open)"),
@@ -615,11 +611,7 @@ PATCHES = {
           "// P2: Curing -2 END coded loss below (source costs-2-ENDURANCE parenthetical)\n" + _loss(2) + "~ temp roll = roll_rnt()\n")],
     128: [("str", T_ITEM,
           "// P2: lab potions tunnel coded below (take-and-keep-any-of-these-potions record-as-Backpack sentence; leave returns to door/corridor choices)\n"
-          + _tunnel_pack(128, LAB_POTIONS, "Take none of the potions")),
-         ("str", "reveals four potions with which you are familiar:",
-          "reveals four potions with which you are familiar:\n"
-          "// P2: R3(B24) source <ol> potion descriptors printed (draft captures <p> only)\n"
-          "Potion of Gallowbrush (induces sleep for 1–2 hours per dose), Graveweed Concentrate (fatal when swallowed), Potion of Mokradon (causes irreversible blindness in humans), and Potion of Volzoc (causes violent hallucinations).")],
+          + _tunnel_pack(128, LAB_POTIONS, "Take none of the potions"))],
     129: [_hdr(129, "Sentinel rank gate coded below (Grand Pathsmanship+Sentinel-or-higher leg ->51 gated; yet-to-attain ->294 kept open)"),
          _gate(51, PATHMAN + " and " + SENT)],
     130: [("str", T_EVADE,
@@ -756,14 +748,10 @@ PATCHES = {
           _lodging_pay(234))],
     235: [("str", T_MEAL + T_LINK,
           _meal_comment(235, "; 1-link consumed by meal; draft -2 END survivor print below"))],
-    237: [("str", T_ITEM,
+    237: [("str", T_GOLD + T_ITEM,
           _shop237()),
          ("str", "+ [Leave the armoury.] **Leave the armoury.** -> sect147\n-> sect147\n",
-          "+ [Leave the armoury.] **Leave the armoury.** -> sect147\n// P2: draft trailing divert removed (shop leave above is the sole sect147 edge, no double-count)\n"),
-         ("str", "displays the price of his wares:",
-          "displays the price of his wares:\n"
-          "// P2: R3(B24) source <ol> sign price list printed (draft captures <p> only)\n"
-          "Arrows 1 Gold Crown (per arrow), Daggers 3 Gold Crowns, Quarterstaves 3 Gold Crowns, Spears 5 Gold Crowns, Short Swords 6 Gold Crowns, Axes 6 Gold Crowns, Maces 6 Gold Crowns, Swords 7 Gold Crowns, Warhammers 7 Gold Crowns, Broadswords 9 Gold Crowns, Bows 10 Gold Crowns.")],
+          "+ [Leave the armoury.] **Leave the armoury.** -> sect147\n// P2: draft trailing divert removed (shop leave above is the sole sect147 edge, no double-count)\n")],
     240: [("str", T_ITEM,
           _fp("Kai Weapon raise/run narrative (staging before sect100, no item txn); single ->100 kept"))],
     243: [("str", T_ITEM + T_EVADE,
@@ -798,11 +786,7 @@ PATCHES = {
           _fp("ferry narrative (draft roll partition verified exact at census; horse abandonment is prose, no txn)"))],
     274: [("str", T_ITEM + T_LINK,
           "// P2: lab potions tunnel coded below (take-and-keep-any-of-these-potions record-as-Backpack sentence); 1-link consumed here\n"
-          + _tunnel_pack(274, LAB_POTIONS, "Take none of the potions")),
-         ("str", "reveals four potions with which you are familiar:",
-          "reveals four potions with which you are familiar:\n"
-          "// P2: R3(B24) source <ol> potion descriptors printed (draft captures <p> only)\n"
-          "Potion of Gallowbrush (induces sleep for 1–2 hours per dose), Graveweed Concentrate (fatal when swallowed), Potion of Mokradon (causes irreversible blindness in humans), and Potion of Volzoc (causes violent hallucinations).")],
+          + _tunnel_pack(274, LAB_POTIONS, "Take none of the potions"))],
     275: [("str", T_MEAL + T_LINK,
           _meal_comment(275, "; 1-link consumed by meal; draft calf-wound -3 END survivor print below"))],
     278: [("str", T_ITEM,
@@ -819,11 +803,7 @@ PATCHES = {
     292: [("str", T_ITEM,
           "// P2: vault keeps tunnel coded below (decide-to-keep-any alter-Chart sentence; Bowl/Mirror/Pitcher/Flute are Backpack Items per source)\n"
           + _tunnel_pack(292, (("b24_has_bowl", "Bowl"), ("b24_has_mirror", "Mirror"),
-                              ("b24_has_pitcher", "Pitcher"), ("b24_has_flute", "Flute")), "Keep none of them")),
-         ("str", "discover only four items that are intact and serviceable:",
-          "discover only four items that are intact and serviceable:\n"
-          "// P2: R3(B24) source <ol> vault list printed (draft captures <p> only)\n"
-          "Bowl, Mirror, Pitcher, Flute.")],
+                              ("b24_has_pitcher", "Pitcher"), ("b24_has_flute", "Flute")), "Keep none of them"))],
     294: [("regex", r"// TODO\(hand-rnt\)\n(?:\+ [^\n]*\n)+",
           _rnt_code(294, [(GN, 3), (GH, 2)], [(4, 67), (8, 284), (None, 171)], "GN+3 GH+2"))],
     296: [("str", T_GOLD + T_ITEM,

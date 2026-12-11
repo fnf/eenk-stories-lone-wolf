@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""P0 ingest for Lone Wolf Books 1-25 (structural metadata only) -- shared Wave 2B.
+"""P0 ingest for Lone Wolf Books 1-26 (structural metadata only) -- shared Wave 2B.
 
 Parses sect*.htm files WITHOUT copying prose. Outputs (per book):
   sections.tsv   id, filename, num_links, has_illustration
@@ -17,7 +17,7 @@ configured word-boundary set; Books 1/2 configure an empty set so their
 outputs reproduce the legacy substring-only behaviour byte-identical).
 
 Usage:
-    python tools/ingest.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25   (from Lone Wolf/)
+    python tools/ingest.py --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26   (from Lone Wolf/)
     python tools/ingest.py --all
 """
 import argparse
@@ -30,7 +30,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26")
 
 SECT_RE = re.compile(r"sect(\d+)\.htm$", re.IGNORECASE)
 ILLUST_RE = re.compile(r"^(ill|small)\d+\.png$", re.IGNORECASE)
@@ -98,11 +98,35 @@ def trunc8(s):
     return " ".join(words[:8])
 
 
+def local_sect_id(href, src_resolved):
+    """Sect id for href iff its path stays inside this book's source dir.
+
+    Cross-book hrefs (e.g. sect335 -> ../../lw/02fotw/sect79.htm in B07)
+    basename-collided to a local sect before this guard; they are
+    cross-references, not local diverts (draft maintext already excludes
+    them). Absolute/URL hrefs likewise return None. (B07 xbook-335
+    deferred Dec 1-02, closed Dec 11; census B1-B25: 14 such hrefs in
+    B07/B10/B15/B16/B17/B19/B20, all footnote-area cross-refs.)
+    """
+    raw = href.split("#")[0].split("?")[0]
+    if not raw or "://" in raw or raw.startswith("/"):
+        return None
+    tm = SECT_RE.match(raw.split("/")[-1])
+    if not tm:
+        return None
+    try:
+        (src_resolved / raw).resolve().relative_to(src_resolved)
+    except ValueError:
+        return None
+    return int(tm.group(1))
+
+
 def run_book(book):
     cfg = load_book(book)
     book_dir = LW_ROOT / ("book" + book)
     materials = resolve_materials(book_dir)
     src = materials / cfg["materials_dir"] / cfg["source_subdir"]
+    src_resolved = src.resolve()
     out = book_dir / "ingest_output"
     signals = [(s["name"], list(s["keywords"])) for s in cfg["signals"]]
     wb = set(s["name"] for s in cfg["signals"] if s.get("word_boundary"))
@@ -131,10 +155,8 @@ def run_book(book):
         text = html.unescape(" ".join(" ".join(p.text_parts).split())).lower()
         out_links = []
         for href, anchor in p.links:
-            target = href.split("/")[-1].split("#")[0].split("?")[0]
-            tm = SECT_RE.match(target)
-            if tm:
-                tid = int(tm.group(1))
+            tid = local_sect_id(href, src_resolved)
+            if tid is not None:
                 out_links.append(tid)
                 edges.append((sid, tid, trunc8(anchor)))
         has_illust = 1 if any(ILLUST_RE.match(s) for s in p.images) else 0
@@ -162,9 +184,9 @@ def run_book(book):
         tp = SectParser()
         tp.feed(title_path.read_text(encoding="utf-8", errors="replace"))
         for href, _ in tp.links:
-            tm = SECT_RE.match(href.split("/")[-1].split("#")[0].split("?")[0])
-            if tm:
-                start = int(tm.group(1))
+            tid = local_sect_id(href, src_resolved)
+            if tid is not None:
+                start = tid
                 break
 
     death_or_terminal = {s for s in ids

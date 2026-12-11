@@ -34,7 +34,7 @@ RULES = BOOK10 / "rules.ink"
 
 MARKER = "// P3:"
 
-OFFER_VERBS_B10 = ("combat_win_branch(", "combat_capped(",
+OFFER_VERBS_B10 = ("combat_win_branch_temp(", "combat_win_branch(", "combat_capped(",
                    "combat_surprise(", "combat_temp(", "combat(")
 HEAL_VERBS_B10 = tuple("-> " + v for v in OFFER_VERBS_B10)
 
@@ -185,8 +185,9 @@ def main():
                  "VAR b10_alether_active"):
         if need not in rules:
             errors.append(f"rules.ink missing {need}; apply P3 rules patch first")
-    if rules.count("b10_alether_active = 0 // P3") != 23:
-        errors.append("rules.ink Alether clears want 23x (one per clear_alether)")
+    # Dec 11: 23 -> 28 (+5 clone clears in combat_win_branch_temp for sect28).
+    if rules.count("b10_alether_active = 0 // P3") != 28:
+        errors.append("rules.ink Alether clears want 28x (one per clear_alether)")
     generic_pass(errors)
     tables = {}
     for fname in CHUNKS:

@@ -114,8 +114,10 @@ DEATH_TERMS = [43, 96, 134, 141, 160, 313, 322]
 TERMINALS = DEATH_TERMS + [350]
 DANGER = {235: 141}
 RIDDLE_EXTRA = {164: [6], 189: [10], 235: [110]}
-REVERSE_INGEST_ONLY = {6: [164], 10: [189], 57: [94], 60: [72, 98],
-                       92: [94], 110: [235], 157: [94], 345: [77]}
+# Dec 11: 60:[98] + 345:[77] dropped -- sect60->18dotd/sect98 and
+# sect345->17tdoi/sect77 are cross-book hrefs, skipped by ingest guard.
+REVERSE_INGEST_ONLY = {6: [164], 10: [189], 57: [94], 60: [72],
+                       92: [94], 110: [235], 157: [94]}
 
 TODO_CATS = ["1-link-other", "immunity", "mech-gold", "mech-item",
              "mech-meal", "nav-mech", "hand-rnt", "temp-mods"]

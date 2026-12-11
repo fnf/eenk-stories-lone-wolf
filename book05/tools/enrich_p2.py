@@ -381,6 +381,18 @@ PATCHES = {
 }
 
 
+# Dec 11: shared-draft <ul> list paras (draft.py __list__) add new TODO
+# categories at list sects (detect_flags over li text). Consume each with a
+# neutral marker op: list prose is now printed by draft, txns unchanged
+# (all pre-list coding kept; no new txn at these sects for these cats).
+PATCHES.setdefault(3, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(27, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(52, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(101, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(102, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(154, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(388, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+
 def main():
     errors = []
     res = explicit_split_pass(FULL, CHUNKS, PATCHES, MARKER, errors,

@@ -134,7 +134,11 @@ def main():
     if "special ? Shield" not in tables.get(340, ""):
         errors.append("sect340 Shield loss leg missing")
     # Combat CS-revert verify (save knots restore all exits).
-    for sid, var, n in ((28, "saved28", 3), (245, "saved245", 3)):
+    # Dec 11: sect28 moved to combat_win_branch_temp R1 delta (no lw_cs save).
+    k28 = tables.get(28, "")
+    if "combat_win_branch_temp(" not in k28 or "delta28" not in k28 or "saved28" in k28:
+        errors.append("sect28 win_branch_temp R1 missing / saved28 remains")
+    for sid, var, n in ((245, "saved245", 3),):
         k = tables.get(sid, "")
         if f"~ temp {var} = lw_cs" not in k:
             errors.append(f"sect{sid} save {var} missing")

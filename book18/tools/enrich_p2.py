@@ -537,7 +537,7 @@ def _fp(text):
 
 
 def _saddle_patch(sid, extra=""):
-    return [("str", T_MEAL + T_ITEM + T_LINK,
+    return [("str", T_MEAL + T_GOLD + T_ITEM + T_LINK,  # Dec 11: +T_GOLD (shared-draft list para)
              "// P2: saddle list takes coded below as sequential choices (Sword offer/Rope/Tinderbox/Blanket/Bow offer/Quiver+5 Arrows/12 Lune=3 GC/Spyglass; keep-any, B17 list pattern); meal structure GrandHuntmastery-exempt basic coded below (b18_require_meal; P3 upgrades variants)" + extra + "\n"
              + _saddle_takes(sid) + _meal_code(sid))]
 
@@ -1118,6 +1118,15 @@ def split_pass(errors):
             write_text(pth, "".join(out))
     return patched, skipped
 
+
+# Dec 11: shared-draft <ul> list paras (draft.py __list__) add new TODO
+# categories at list sects (detect_flags over li text). Consume each with a
+# neutral marker op: list prose is now printed by draft, txns unchanged
+# (all pre-list coding kept; no new txn at these sects for these cats).
+PATCHES.setdefault(109, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(202, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(270, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
+PATCHES.setdefault(277, []).append(("str", "// TODO(mech-gold)\n", "// P2: source list printed by shared draft Dec 11 (mech-gold marker from list items; no new txn)\n"))
 
 def main():
     errors = []

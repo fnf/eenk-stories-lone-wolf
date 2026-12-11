@@ -186,8 +186,8 @@ def main():
         errors.append("sect172 divert 217 missing")
     gen += 1
     k28 = tables.get(28, "")
-    if "~ temp saved28 = lw_cs" not in k28 or k28.count("~ lw_cs = saved28") != 3:
-        errors.append("sect28 save/restore want 3x")
+    if "combat_win_branch_temp(" not in k28 or ", delta28, 1) ->" not in k28 or "saved28" in k28:
+        errors.append("sect28 win_branch_temp R1 missing / saved28 remains")
     # Loud audit (END + econ + takes + RNT).
     for sid, k in sorted(tables.items()):
         for m in re.finditer(r"~ lw_end = lw_end - ([^\n]+)", k):

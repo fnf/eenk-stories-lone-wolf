@@ -22,7 +22,7 @@ writes nothing else and FAILS LOUD exit 1 on any invariant break):
   diverts {18:[23],177:[130],210:[10],251:[64],252:[60],320:[23]};
   reverse ingest-only exactly the 9 dropped footnote edges
   {3:[98],10:[210],23:[18,320],60:[252],64:[251],130:[177],
-  162:[98],201:[98]} (535 ingest edges).
+  162:[98],201:[98]} (532 ingest edges after Dec 11 cross-book guard) .
   Readability splits // P2: split long x1 sects80/112/238/251/300/323.
 - TODO: total recount 0 (evade-rounds was the last, sect311).
 - Combat32: plain22 / temp5 (Somm+4 sects3/162/201, player sect237
@@ -146,8 +146,10 @@ TERMINALS = DEATH_TERMS + [350]
 DANGER = {18: 242, 177: 269, 252: 303}
 PUZZLE_EXTRA = {18: [23], 177: [130], 210: [10], 251: [64], 252: [60],
                 320: [23]}
-REVERSE_INGEST_ONLY = {3: [98], 10: [210], 23: [18, 320], 60: [252],
-                       64: [251], 130: [177], 162: [98], 201: [98]}
+# Dec 11: 3/162/201:[98] dropped -- cross-book hrefs to 18dotd sect98,
+# skipped by ingest local_sect_id guard (were basename FPs).
+REVERSE_INGEST_ONLY = {10: [210], 23: [18, 320], 60: [252],
+                       64: [251], 130: [177]}
 
 COMBAT_PLAIN = [2, 14, 27, 44, 111, 123, 127, 141, 147, 168,
                 169, 181, 188, 193, 194, 213, 265, 283, 299,
@@ -482,8 +484,8 @@ def main():
                     raw.setdefault(int(row["from"]), set()).add(int(row["to"]))
                 except (KeyError, ValueError):
                     continue
-        chk(sum(len(v) for v in raw.values()) == 535,
-            "ingest edges !=535 (want 535)")
+        chk(sum(len(v) for v in raw.values()) == 532,
+            "ingest edges !=532 (want 532; Dec 11 cross-book guard dropped 3x sect98 FPs)")
         extra = {}
         for sid, v in sblob.items():
             ex = sorted(set(sdivs(v)) - raw.get(sid, set()))

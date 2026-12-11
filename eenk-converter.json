@@ -421,6 +421,24 @@
           "extractTo": "22 - The Buccaneers of Shadaki/xhtml"
         }
       ]
+    },
+    {
+      "id": "23",
+      "title": "Book 23: Mydnight's Hero",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book23/build/full/book23_full.ink",
+      "outputName": "lonewolf23",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/23mh.epub",
+          "dest": "23 - Mydnights Hero/23mh.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/23mh/23mh.zip",
+          "dest": "23 - Mydnights Hero/23mh.xhtml.zip",
+          "extractTo": "23 - Mydnights Hero/xhtml"
+        }
+      ]
     }
   ]
 }

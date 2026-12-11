@@ -1,0 +1,276 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "code": "22tbos",
+  "cover_epub": "22tbos.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "cover.jpg",
+  "id": "22",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "22 - The Buccaneers of Shadaki",
+  "number": 22,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p4",
+    "enrich_p5",
+    "enrich_p6",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 350,
+  "signal_method_note": "FINAL (P6+QA-GATE): 28-signal GM set cloned from B21 (same signal names/keywords as book21/book.json; sommerswerd/laumspur retained only at fixed-set parity, B22 is a series reset with no Sommerswerd/Platinum carry-over per decisions.log p0-rulings-deferred); ingest run at P1 (350 sects, 531 edges); maintext-verified counts locked at P1 numeric triage (combat25/RNT38/meal25/gold22/evade15/death5/laumspur4, sommerswerd0); Gold LIVE under the Nobles=Gold single-pouch alias (27 pays/14 sects locked P2); QA expects 25/25/38 (qa_config.py locked P1, held at QA-GATE)",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand weaponmastery",
+        "weaponmastery"
+      ],
+      "name": "dis_grand_weaponmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal mastery"
+      ],
+      "name": "dis_animal_mastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "deliverance"
+      ],
+      "name": "dis_deliverance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "assimilance"
+      ],
+      "name": "dis_assimilance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand huntmastery",
+        "huntmastery"
+      ],
+      "name": "dis_grand_huntmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand pathsmanship",
+        "pathsmanship"
+      ],
+      "name": "dis_grand_pathsmanship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-surge"
+      ],
+      "name": "dis_kai_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-screen"
+      ],
+      "name": "dis_kai_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "nexus"
+      ],
+      "name": "dis_grand_nexus",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "telegnosis"
+      ],
+      "name": "dis_telegnosis",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "magi-magic"
+      ],
+      "name": "dis_magi_magic",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-alchemy",
+        "alchemy"
+      ],
+      "name": "dis_kai_alchemy",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "curing"
+      ],
+      "name": "dis_curing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "invisibility"
+      ],
+      "name": "dis_invisibility",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-surge"
+      ],
+      "name": "dis_psi_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-screen"
+      ],
+      "name": "dis_psi_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "divination"
+      ],
+      "name": "dis_divination",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "bow",
+        "bows",
+        "arrow",
+        "arrows",
+        "quiver"
+      ],
+      "name": "bow",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/22tbos",
+  "summary_title": "Book 22",
+  "title": "Lone Wolf 22: The Buccaneers of Shadaki"
+}

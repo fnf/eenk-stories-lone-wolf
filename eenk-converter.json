@@ -403,6 +403,24 @@
           "extractTo": "21 - Voyage of the Moonstone/xhtml"
         }
       ]
+    },
+    {
+      "id": "22",
+      "title": "Book 22: The Buccaneers of Shadaki",
+      "lastUpdateTime": "2026-12-04T16:07:47Z",
+      "outputInk": "book22/build/full/book22_full.ink",
+      "outputName": "lonewolf22",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/22tbos.epub",
+          "dest": "22 - The Buccaneers of Shadaki/22tbos.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/22tbos/22tbos.zip",
+          "dest": "22 - The Buccaneers of Shadaki/22tbos.xhtml.zip",
+          "extractTo": "22 - The Buccaneers of Shadaki/xhtml"
+        }
+      ]
     }
   ]
 }

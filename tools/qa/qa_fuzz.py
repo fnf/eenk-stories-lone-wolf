@@ -5259,11 +5259,11 @@ def main():
         # 5/6/7, immunity F1x4+F3x2 args + kai_immune setters
         # [217,244] + allbutkai/psychic_double 0, named deltas
         # Raumas/Kaistar/Valiance + other-six 0, Karvas whole x8 +
-        # timed sect25/107 setters, force_unarmed216, survive60
+        # timed sect25/107 setters, force_unarmed [203,216,275], survive60
         # loss legs, Bandits win_rounds gates, allow_evade=0 x17,
         # Alether offers x17, Seota/Cowana inert parity,
         # confiscation family, forced meals x25, Lune pays
-        # occ17/gains occ10, puzzle chain 113->240/178->75/
+        # occ18/gains occ9, puzzle chain 113->240/178->75/
         # 306->211 + 184->306 gated entry); ALL-ON ceiling (illegal
         # 16-disc Sentinel-shaped set, win-low/equal outcome
         # defaults); VICTORY searches (all Senior5 + Veteran6 +
@@ -5755,9 +5755,11 @@ def main():
         checks.append(("Alether offers x17 (one per combat, entry confiscation guard) + Seota/Cowana inert parity (rules choices x1ea, chunk setters 0)", alether_ok))
         conf_ok = (sects_with("~ b23_gear_confiscated = 1") == [36, 130, 162, 247]
                    and sects_with("~ b23_gear_confiscated = 0") == [39, 131, 150, 211, 324]
+                   and sects_with("~ b23_arrows_saved = b23_arrows") == [36, 130, 162, 247]
+                   and sects_with("~ b23_arrows = b23_arrows + b23_arrows_saved") == [39, 131, 150, 211, 324]
                    and sects_with("**Confiscated equipment restored (asterisks erased).**") == [39, 131, 150, 211, 324]
                    and sects_with("**Weapons, Kai Weapon, Backpack Items and Special Items confiscated (asterisk-held). Belt Pouch kept.**") == [36, 130, 162, 247])
-        checks.append(("confiscation family (gear setters 36/130/162/247, clears+restored prints 39/131/150/211/324)", conf_ok))
+        checks.append(("confiscation family (gear setters 36/130/162/247 + arrows snapshot, clears/restore arrows+restored prints 39/131/150/211/324)", conf_ok))
         meal_ok = all(sect_text(s).count("= b23_require_meal()") == 1
                       for s in (32, 33, 35, 45, 67, 82, 115, 121, 129, 132, 160, 172, 174, 176, 193, 215, 220, 221, 248, 255, 295, 304, 325, 329))
         meal_ok = meal_ok and sect_text(245).count("= b23_require_meal_forced()") == 1
@@ -5771,13 +5773,13 @@ def main():
             aa = re.findall(r"b23_gain_lune\(([^)]*)\)", sect_text(s))
             if aa:
                 gain_amts[s] = aa
-        lune_ok = (pay_amts == {26: ["b23_bribe_gc * 4"], 32: ["8"], 37: ["8", "4"], 74: ["4"],
+        lune_ok = (pay_amts == {26: ["b23_bribe_gc * 4"], 32: ["8", "gold"], 37: ["8", "4"], 74: ["4"],
                                  141: ["b23_bribe_gc * 4"], 166: ["4", "4", "8", "8", "12", "20", "32"],
                                  193: ["8"], 221: ["40"], 241: ["8"], 347: ["b23_bribe_gc * 4"]}
-                   and gain_amts == {4: ["40"], 37: ["5"], 120: ["6", "8", "10", "20", "24"],
+                   and gain_amts == {4: ["40"], 37: ["5"], 120: ["8", "10", "20", "24"],
                                      132: ["12"], 246: ["8"], 325: ["12"]})
         checks.append(("forced meals x25 (require_meal x24 GH-exempt + forced245)", meal_ok))
-        checks.append(("Lune pays occ17/10sects + gains occ10/6sects (shop166 x7, sell120 x5, loot246, exch37 amounts exact)", lune_ok))
+        checks.append(("Lune pays occ18/10sects + gains occ9/6sects (shop166 x7, sell120 x4, loot246, exch37 amounts exact)", lune_ok))
         finale_ok = all(t in [tg for tg, _c in edges.get(s, [])]
                         for s, t in ((113, 240), (178, 75), (306, 211), (184, 306), (184, 113)))
         checks.append(("puzzle chain (113->240, 178->75, 306->211 edges + 184->306 gated entry / ->113 complement)", finale_ok))
@@ -5804,7 +5806,7 @@ def main():
         for combo in itertools.combinations(GM23, 7):
             if 350 in walk(set(combo), FULLTOG):
                 vict7 += 1
-        checks.append((f"victory350 searches hits={vict5}/4368 Senior5 + {vict6}/8008 Veteran6 + {vict7}/11440 Sentinel7", vict5 >= 1 and vict6 >= 1 and vict7 >= 1))
+        checks.append((f"victory350 searches hits={vict5}/4368 Senior5 + {vict6}/8008 Veteran6 + {vict7}/11440 Sentinel7", (vict5, vict6, vict7) == (4368, 8008, 11440)))
         print(f"  VICTORY senior5 combos={vict5}/4368 veteran6 combos={vict6}/8008 sentinel7 combos={vict7}/11440")
         # --- legal union completeness + terminals ---
         legal_seen = set()

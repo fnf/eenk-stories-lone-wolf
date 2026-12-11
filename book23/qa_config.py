@@ -116,6 +116,13 @@ evidence (tot_t=0), all other checks held False incl helm 0/0
 -- see decisions.log qa-mc-*). DATA changes at QA-GATE:
 directed_test + MC keys only. Enrich_p6 asserts the enabled
 finals exact.
+
+R1+R2 reviews (Dec 11, post-QA-GATE; DATA below already holds the
+R2 finals): Lune pays occ18/10sects + gains occ9/6sects (R2 farm32
+pay-all + dead Tinderbox sell leg dropped), VAR census 205/203/101,
+p6 1199 checks, directed victory equality 4368/8008/11440. Stage
+paragraphs above describe their own phase (P6-stage occ17/VAR196
+figures superseded by this postscript; see decisions.log r1-*/r2-*).
 """
 
 QA = {

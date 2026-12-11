@@ -51,7 +51,7 @@
 // stays inert. R1 (Dec 11): sect60 last-loss routing fix (not cleared
 // at combat exit), gaolers player-unarmed, confiscation arrows seized,
 // one-shot loot flags, sect37 exchange budget, sect32 complement gate.
-// P0: Grand Master disciplines (16 in B22; the grand_master LIST holds the
+// P0: Grand Master disciplines (16; the grand_master LIST holds the
 // discipline tokens, empty until the wizard picks 5). All Kai+Magnakai
 // retained in the Retained list below, populated by default in wiz_reset;
 // toolkit disciplines stays ().
@@ -119,8 +119,8 @@ VAR grand_master = ()
 }
 ~ return 0
 
-// Sun Prince rank helper (11+ GM disciplines; inert parity -- B22 quotas
-// are 5 (New) / 6 (Veteran), so the Kai-ray readers of this helper never
+// Sun Prince rank helper (11+ GM disciplines; inert parity -- B23 quotas
+// are 5 (New) / 6 (1-completion) / 7 (2-completion Sentinel), so the Kai-ray readers of this helper never
 // fire; no tier mechanics coded).
 === function b23_is_sun_prince() ===
 { LIST_COUNT(grand_master) >= 11:
@@ -235,6 +235,7 @@ VAR b23_kai_weapon_type = "" // P3(B22): Kai Weapon type Axe/Sword/Broadsword (G
 VAR b23_kai_name = "" // P3(B22): Kai name from kainame generate stage (flavour only, no sect reads it)
 VAR b23_has_bow = 0
 VAR b23_arrows = 0
+VAR b23_arrows_saved = 0 // R2(B23): arrows snapshot at confiscation (asterisk-held; restored on return, cell loot additive)
 VAR b23_psychic_double = 0
 VAR b23_guardian_double = 0
 VAR b23_kai_half = 0
@@ -624,7 +625,9 @@ VAR b23_capped_foe_loss = 0
 // mentions, 0 chunk setters -- asserted enrich_p5; toggle settable only
 // by the P3 veteran carryover builder). No B23 sect effect coded at
 // P5; reader retained (a Special-Item bonus, not a weapon bonus).
-{ b23_has_talisman_defiance == 1:
+// R2(B23): seized with the other Special Items under total confiscation,
+// so no +2 while gear_confiscated (sect216 force-unarmed keeps possession).
+{ b23_has_talisman_defiance == 1 and b23_gear_confiscated == 0:
     ~ cs = cs + 2
 }
 // R1: Kai Weapon held also cancels the toolkit -4 unarmed penalty
@@ -643,10 +646,24 @@ VAR b23_capped_foe_loss = 0
 { b23_alether_active == 1:
     ~ cs = cs + 2
 }
+// R2(B23): confiscated/forced-unarmed fighters are bare-handed in print
+// even though the seized weapons LIST is retained (flag-only model), so
+// apply the toolkit -4 here for LIST>0 (toolkit keys on LIST==0 only);
+// Kai Weapon cancel above stays blocked while confiscated/forced (seized).
+{ b23_force_unarmed == 1 or b23_gear_confiscated == 1:
+    { suppress_unarmed == 0 and LIST_COUNT(weapons) > 0 and has_sommerswerd() == 0 and special ? MagicSpear == 0:
+        ~ cs = cs - 4
+    }
+}
 // Retained Weaponmastery unarmed mastery (frontmatter: no CS loss bare-handed) undoes
 // the toolkit -4 whenever genuinely weaponless (LIST empty, no Somm/MagicSpear
 // (parity-dead term in B20, 0 grants), not already suppressed).
 { b23_has_retained(RetWeaponmastery) == 1 and suppress_unarmed == 0 and LIST_COUNT(weapons) == 0 and has_sommerswerd() == 0 and special ? MagicSpear == 0:
+    ~ cs = cs + 4
+}
+// R2(B23): RetWeaponmastery undo for the confiscated/forced LIST>0 case
+// above (mutually exclusive with the LIST==0 undo: exactly one +4).
+{ b23_has_retained(RetWeaponmastery) == 1 and suppress_unarmed == 0 and LIST_COUNT(weapons) > 0 and has_sommerswerd() == 0 and special ? MagicSpear == 0 and (b23_force_unarmed == 1 or b23_gear_confiscated == 1):
     ~ cs = cs + 4
 }
 ~ cs = cs + b23_bonus_weaponmastery()
@@ -772,7 +789,7 @@ VAR b23_has_slippers = 0 // B21-clone inert parity (0 B23 setters; enrich_p3 PAR
 VAR b23_has_copper_cup = 0 // B21-clone inert parity (0 B23 setters; enrich_p3 PARITY_DEAD)
 VAR b23_has_lyre = 0 // B21-clone inert parity (0 B23 setters; enrich_p3 PARITY_DEAD)
 VAR b23_has_chalk_ball = 0 // B21-clone inert parity (0 B23 setters; enrich_p3 PARITY_DEAD)
-VAR b23_has_flute = 0 // P2(B22): Flute musical instrument (Backpack; kit setter P3). B22 sect269 narrative is ungated (P2 FP ruling); old sect37 instrument-gate claim was B21 residue.
+VAR b23_has_flute = 0 // P2(B23): Flute musical instrument (Backpack; kit setter P3; gate sect335 Sentinel+Flute leg).
 VAR b23_has_mustow = 0 // B21-clone inert parity (0 B23 setters; enrich_p3 PARITY_DEAD)
 VAR b23_has_sebaris = 0 // B21-clone inert parity (0 B23 setters; enrich_p3 PARITY_DEAD)
 VAR b23_has_gallowbrush = 0 // B21-clone inert parity (0 B23 setters; enrich_p3 PARITY_DEAD)
@@ -782,7 +799,7 @@ VAR b23_bow_confiscated = 0 // Clone inert parity (0 B23 setters; earlier-book s
 VAR b23_haggle7 = 0 // Clone inert parity (0 B23 setters; earlier-book sect claims were clone residue)
 VAR b23_has_astrology = 0 // P2(B22): Astrology gate toggle (wizard-synced; 0 Astrology legs in the gated census -- sync parity only)
 VAR b23_has_herbmastery = 0 // P2(B23): Herbmastery gate toggle (wizard-synced P3; gate sect200 Sentinel leg)
-VAR b23_has_elementalism = 0 // P2(B23): Elementalism gate toggle (wizard-synced P3; gates sects198/311/101 + RNT mods sects51/119)
+VAR b23_has_elementalism = 0 // P2(B23): Elementalism gate toggle (wizard-synced P3; gates sects88/94/101/151/198/311 + RNT mods sects51/119)
 VAR b23_has_bardsmanship = 0 // P2(B23): Bardsmanship gate toggle (wizard-synced P3; gates sects73/335 Sentinel legs)
 VAR b23_has_jewelled_knife = 0 // P2(B23): Jewelled Knife (Backpack; cache sect4 take; sellable sect120 @20 Lune)
 VAR b23_has_silver_signet_ring = 0 // P2(B23): Silver Signet Ring (Backpack; cache sect4 take; sellable sect120 @24 Lune)
@@ -803,8 +820,8 @@ VAR b23_took_meal132 = 0 // R1(B23): one-shot flag, 1 Meal in sect132 loot
 VAR b23_took_meal325 = 0 // R1(B23): one-shot flag, 1 Meal in sect325 loot
 VAR b23_took_laum246 = 0 // R1(B23): one-shot flag, 1 Laumspur dose in sect246 pockets (was infinitely repeatable)
 VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4) Gold-Crown equivalents at tunnel entry, decremented per exchange (bounds the +1 Lune/cycle mint in the single Lune pouch)
-// P3(B22) parity note: b23_has_platinum_amulet / b23_has_tome_of_darkness /
-// b23_has_korlinium have 0 B22 sect setters (inert clone toggles; no B22
+// P3(B23) parity note: b23_has_platinum_amulet / b23_has_tome_of_darkness /
+// b23_has_korlinium have 0 B23 sect setters (inert clone toggles; no B23
 // cap-exception records) -- b23_special_count() is display-only
 // (cap 12 unenforced, series precedent).
 
@@ -1054,11 +1071,11 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
 ~ return before - gold
 
 === function b23_lose_one_weapon() ===
-// P2(B22): deterministic first-held normal Weapon by Armory precedence
+// P2(B23): deterministic first-held normal Weapon by Armory precedence
 // (own-choice barter inexpressible with LIST state); sets b23_lost_item.
 // Kai Weapon is separate Special state and is never taken; Bow/Silver Bow
-// are (Weapons) per equipmnt and are taken last (R3: sect54 loss + sect164
-// sale include Bow-only holders).
+// are (Weapons) per equipmnt and are taken last (loss/sale pools include
+// Bow-only holders).
 { weapons ? Axe:
     ~ drop_weapon(Axe)
     ~ b23_lost_item = "Axe"
@@ -1744,10 +1761,6 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
     ~ lw_end = lw_end - lloss
     ~ check_death()
 }
-// P5(B23): record raw CRT losses for the caller (sect60 single-round
-// comparison gates its legs on these; sentinel 999 kept as rolled).
-~ b23_last_lloss = lloss
-~ b23_last_eloss = eloss
 ~ psi_loss = 0
 ~ kai_loss = 0
 { kai_now == 1 and lw_dead == 0:
@@ -1760,6 +1773,12 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
     ~ lw_end = lw_end - 2
     ~ check_death()
 }
+// R2(B23): record round losses AFTER the surge deductions above --
+// sect60 compares ENDURANCE loss sustained this round (source), which
+// includes Kai-surge/Psi-surge costs; the Deliverance restoration below
+// is a gain, not a negative loss, so it is excluded. Sentinel 999 kept.
+~ b23_last_lloss = lloss + kai_loss + psi_loss
+~ b23_last_eloss = eloss
 { b23_has_gm(Deliverance) == 1 and b23_deliverance_used == 0 and lw_dead == 0 and lw_end > 0 and lw_end <= 8:
     ~ b23_deliverance_used = 1
     ~ lw_end = lw_end + 20
@@ -2112,10 +2131,6 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
     ~ lw_end = lw_end - lloss
     ~ check_death()
 }
-// P5(B23): record raw CRT losses for the caller (sect60 single-round
-// comparison gates its legs on these; sentinel 999 kept as rolled).
-~ b23_last_lloss = lloss
-~ b23_last_eloss = eloss
 ~ psi_loss = 0
 ~ kai_loss = 0
 { kai_now == 1 and lw_dead == 0:
@@ -2128,6 +2143,12 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
     ~ lw_end = lw_end - 2
     ~ check_death()
 }
+// R2(B23): record round losses AFTER the surge deductions above --
+// sect60 compares ENDURANCE loss sustained this round (source), which
+// includes Kai-surge/Psi-surge costs; the Deliverance restoration below
+// is a gain, not a negative loss, so it is excluded. Sentinel 999 kept.
+~ b23_last_lloss = lloss + kai_loss + psi_loss
+~ b23_last_eloss = eloss
 { b23_has_gm(Deliverance) == 1 and b23_deliverance_used == 0 and lw_dead == 0 and lw_end > 0 and lw_end <= 8:
     ~ b23_deliverance_used = 1
     ~ lw_end = lw_end + 20
@@ -2365,10 +2386,6 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
     ~ lw_end = lw_end - lloss
     ~ check_death()
 }
-// P5(B23): record raw CRT losses for the caller (sect60 single-round
-// comparison gates its legs on these; sentinel 999 kept as rolled).
-~ b23_last_lloss = lloss
-~ b23_last_eloss = eloss
 ~ psi_loss = 0
 ~ kai_loss = 0
 { kai_now == 1 and lw_dead == 0:
@@ -2381,6 +2398,12 @@ VAR b23_exch37_left = 0 // R1(B23): sect37 exchange budget = floor(entry gold/4)
     ~ lw_end = lw_end - 2
     ~ check_death()
 }
+// R2(B23): record round losses AFTER the surge deductions above --
+// sect60 compares ENDURANCE loss sustained this round (source), which
+// includes Kai-surge/Psi-surge costs; the Deliverance restoration below
+// is a gain, not a negative loss, so it is excluded. Sentinel 999 kept.
+~ b23_last_lloss = lloss + kai_loss + psi_loss
+~ b23_last_eloss = eloss
 { b23_has_gm(Deliverance) == 1 and b23_deliverance_used == 0 and lw_dead == 0 and lw_end > 0 and lw_end <= 8:
     ~ b23_deliverance_used = 1
     ~ lw_end = lw_end + 20
@@ -2565,19 +2588,19 @@ VAR b23_undo4 = ()
 VAR b23_undo5 = ()
 VAR b23_undo6 = ()
 VAR b23_undo7 = ()
-VAR b23_undo8 = () // P3(B22): GM undo stack slot 8 (inert parity; B22 quota is 5)
-VAR b23_undo9 = () // P3(B22): GM undo stack slot 9 (inert parity; B22 quota is 5)
-VAR b23_undo10 = () // P3(B22): GM undo stack slot 10 (inert parity; B22 quota is 5)
-VAR b23_undo11 = () // P3(B22): GM undo stack slot 11 (inert parity; B22 quota is 5)
+VAR b23_undo8 = () // P3(B22): GM undo stack slot 8 (inert parity; B23 quotas are 5/6/7)
+VAR b23_undo9 = () // P3(B22): GM undo stack slot 9 (inert parity; B23 quotas are 5/6/7)
+VAR b23_undo10 = () // P3(B22): GM undo stack slot 10 (inert parity; B23 quotas are 5/6/7)
+VAR b23_undo11 = () // P3(B22): GM undo stack slot 11 (inert parity; B23 quotas are 5/6/7)
 VAR b23_gwm_undo1 = ()
 VAR b23_gwm_undo2 = ()
 VAR b23_gwm_undo3 = ()
 VAR b23_gwm_undo4 = ()
 VAR b23_gwm_undo5 = ()
-VAR b23_gwm_undo6 = () // P3(B22): GWM undo stack slot 6 (inert parity; B22 quota is 1)
-VAR b23_gwm_undo7 = () // P3(B22): GWM undo stack slot 7 (inert parity; B22 quota is 1)
-VAR b23_gwm_undo8 = () // P3(B22): GWM undo stack slot 8 (inert parity; B22 quota is 1)
-VAR b23_gwm_undo9 = () // P3(B22): GWM undo stack slot 9 (inert parity; B22 quota is 1)
+VAR b23_gwm_undo6 = () // P3(B22): GWM undo stack slot 6 (inert parity; B23 GWM quotas are 1/2/3)
+VAR b23_gwm_undo7 = () // P3(B22): GWM undo stack slot 7 (inert parity; B23 GWM quotas are 1/2/3)
+VAR b23_gwm_undo8 = () // P3(B22): GWM undo stack slot 8 (inert parity; B23 GWM quotas are 1/2/3)
+VAR b23_gwm_undo9 = () // P3(B22): GWM undo stack slot 9 (inert parity; B23 GWM quotas are 1/2/3)
 VAR b23_pouch_rolled = 0 // P3(B23): veteran pouch conversion already printed (fresh roll remembered in b23_fresh_gc across Back loops, never re-rolled)
 VAR b23_wiz_completions = 0 // P3(B23): veteran completions chosen (0 New / 1 one completed book / 2 both books); drives quotas + stepper bounds
 VAR b23_disc_quota = 5 // P3(B23): GM discipline quota = 5 + completions (New 5 / Vet-1 6 / Vet-2 7)
@@ -2604,6 +2627,7 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 ~ alether_active = 0
 ~ b23_has_bow = 0
 ~ b23_arrows = 0
+~ b23_arrows_saved = 0 // R2(B23): confiscation snapshot reset
 ~ b23_kai_weapon = "" // P3(B22): gear reset (Kai Weapon picked after kit; Restart clears)
 ~ b23_kai_weapon_type = "" // P3(B22): gear reset (see above)
 ~ b23_has_quiver = 0
@@ -2652,30 +2676,30 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 ~ b23_has_gold_cup = 0
 ~ b23_has_black_clasp = 0
 ~ b23_has_wolfs_bane_amulet = 0
-~ b23_has_tome_of_darkness = 0 // P3(B22): clone-parity toggle reset (0 B22 sect setters; inert)
-~ b23_has_kunae_ring = 0 // P3(B22): clone-parity toggle reset (0 B22 sect setters; inert)
-~ b23_has_nzapok_amulet = 0 // P3(B22): clone-parity toggle reset (0 B22 sect setters; inert)
-~ b23_has_scarab_wingless_dragon = 0 // P3(B22): clone-parity toggle reset (0 B22 sect setters; inert)
-~ b23_has_blue_diamond = 0 // P3(B22): clone-parity toggle reset (0 B22 sect setters; inert)
-~ b23_has_shamath_potion = 0 // P3(B22): clone-parity toggle reset (0 B22 sect setters; inert)
-~ b23_has_muntaag_honey = 0 // P3(B22): clone-parity toggle reset (0 B22 sect setters; inert)
-~ b23_has_moonstone = 0 // P2(B22): reset (forced sect1)
+~ b23_has_tome_of_darkness = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
+~ b23_has_kunae_ring = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
+~ b23_has_nzapok_amulet = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
+~ b23_has_scarab_wingless_dragon = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
+~ b23_has_blue_diamond = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
+~ b23_has_shamath_potion = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
+~ b23_has_muntaag_honey = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
+~ b23_has_moonstone = 0 // P2(B23): reset (inert parity; 0 setters)
 ~ b23_has_temujun_ring = 0 // P3(B23): reset (veteran-carry setter)
 ~ b23_has_iron_skull = 0 // P3(B23): reset (veteran-carry setter)
 ~ b23_has_siyen_crown = 0 // P3(B23): reset (veteran-carry setter)
 ~ b23_has_kutyan_emerald = 0 // P3(B23): reset (veteran-carry setter)
-~ b23_has_hourglass = 0 // P2(B22): reset (shop sect62)
-~ b23_has_scented_oil = 0 // P2(B22): reset (vendor sect142)
-~ b23_has_candles = 0 // P2(B22): reset (vendor sect142)
-~ b23_has_slippers = 0 // P2(B22): reset (vendor sect142)
-~ b23_has_copper_cup = 0 // P2(B22): reset (vendor sect142)
-~ b23_has_lyre = 0 // P2(B22): reset (vendor sect142)
+~ b23_has_hourglass = 0 // P2(B23): reset (inert parity)
+~ b23_has_scented_oil = 0 // P2(B23): reset (inert parity)
+~ b23_has_candles = 0 // P2(B23): reset (inert parity)
+~ b23_has_slippers = 0 // P2(B23): reset (inert parity)
+~ b23_has_copper_cup = 0 // P2(B23): reset (inert parity)
+~ b23_has_lyre = 0 // P2(B23): reset (inert parity)
 ~ b23_has_chalk_ball = 0 // P2(B22): reset (vendor sect142)
 ~ b23_has_flute = 0 // P2(B22): reset (kit setter P3)
-~ b23_has_mustow = 0 // P2(B22): reset (shop sect7)
-~ b23_has_sebaris = 0 // P2(B22): reset (shop sect7)
-~ b23_has_gallowbrush = 0 // P2(B22): reset (shop sect324)
-~ b23_has_alether = 0 // P2(B22): reset (shops sects7/324)
+~ b23_has_mustow = 0 // P2(B23): reset (inert parity)
+~ b23_has_sebaris = 0 // P2(B23): reset (inert parity)
+~ b23_has_gallowbrush = 0 // P2(B23): reset (inert parity)
+~ b23_has_alether = 0 // P2(B23): reset (shop sect166)
 ~ b23_alether_active = 0 // P5(B23): reset (Alether drink hook)
 ~ b23_kai_named_delta = 0 // P5(B23): reset
 ~ b23_combat_cs_mod = 0 // P5(B23): reset
@@ -2685,14 +2709,14 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 ~ b23_cs_mod_to_round = 0 // P5(B23): reset
 ~ b23_last_lloss = 0 // P5(B23): reset
 ~ b23_last_eloss = 0 // P5(B23): reset
-~ b23_cowana = 0 // P2(B22): reset (sect317)
-~ b23_bow_confiscated = 0 // P2(B22): reset (sect82)
-~ b23_haggle7 = 0 // P2(B22): reset (sect79)
+~ b23_cowana = 0 // P2(B23): reset (inert parity)
+~ b23_bow_confiscated = 0 // P2(B23): reset (inert parity)
+~ b23_haggle7 = 0 // P2(B23): reset (inert parity)
 ~ b23_has_astrology = 0 // P2(B22): reset (wizard P3)
 ~ b23_has_herbmastery = 0 // P2(B22): reset (wizard P3)
 ~ b23_has_elementalism = 0 // P2(B22): reset (wizard P3)
 ~ b23_has_bardsmanship = 0 // P2(B22): reset (wizard P3)
-~ b23_has_skarn_ska = 0 // P3(B22): clone-parity toggle reset (0 B22 sect setters; inert)
+~ b23_has_skarn_ska = 0 // P3(B22): clone-parity toggle reset (0 B23 sect setters; inert)
 ~ b23_undead_foe = 0
 ~ b23_lost_item = ""
 ~ b23_last_starve = 3
@@ -3449,13 +3473,17 @@ VAR b23_fresh_gc = 0 // P3(B23): veteran fresh pouch roll in Gold Crowns (RNT+20
 { b23_fresh_gc == 0:
     ~ b23_fresh_gc = roll_rnt() + 20
 }
+~ temp prev_lune_vet = gold
 ~ gold = 0
 ~ temp total_gc_vet = b23_carried_gc + b23_fresh_gc
 { total_gc_vet > 50:
     ~ total_gc_vet = 50
 }
 ~ temp lune_gain_vet = b23_gain_lune(total_gc_vet * 4)
-{ b23_pouch_rolled == 0:
+// R2(B23): reprint whenever the recomputed pouch differs from the last
+// printed total (Back-to-Gold carried-GC changes otherwise leave a stale
+// first conversion print standing; unchanged re-entries stay silent).
+{ gold != prev_lune_vet:
     ~ b23_pouch_rolled = 1
     {""}**Pouch +{lune_gain_vet} Lune (carried {b23_carried_gc} Gold Crowns + fresh roll {b23_fresh_gc} Gold Crowns, capped at {total_gc_vet} of 50 Gold Crowns, converted at 1 Gold Crown = 4 Lune; Belt Pouch {gold}/200 Lune).**
 }

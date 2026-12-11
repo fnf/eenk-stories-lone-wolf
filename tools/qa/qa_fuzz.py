@@ -5832,6 +5832,802 @@ def main():
                 print(f"  check {name}: FAIL")
         print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (census81 + 8 Senior5 + 1 newdisc + 8 Veteran6 + 5 Sentinel7 + null + bow/gold/item/outcome routes + rank/ray/immunity/named/shapes/alether/confiscation/meals/lune/puzzle textual + all-on + victory + legal-union)")
         return ok
+    def directed_b24():
+        # QA-GATE (B24 final phase): static conditional reachability
+        # (directed_b23 pattern, B24 rank-tier-adapted; no
+        # initial-state injection exists in this harness). Edge
+        # traversable iff its choice condition holds under the
+        # preset: GM set of exactly 5 (Senior, new) / 6 (Superior,
+        # 1 completion) / 7 (Sentinel, 2 completions) / 8
+        # (Defender, 3 completions) over the 16-token GrandMaster
+        # LIST; rank modelled EXPLICITLY via tog rank_level
+        # (default 5) read by the b24_is_* helpers with >=
+        # semantics (senior ==5 exact; superior >=6, sentinel
+        # >=7, defender >=8, guardian >=9, sun_knight >=10,
+        # sun_lord >=11, sun_thane >=12, grand_thane >=13,
+        # grand_crown >=14, sun_prince >=15) -- disc count alone
+        # never implies a rank tier, so the ev cache key carries
+        # the tog items, never len(gmset). The four new
+        # disciplines read via synced toggles (b24_has_elementalism/
+        # astrology/herbmastery/bardsmanship, modelled as gmset
+        # membership per b24_sync_new_discs); possession toggles
+        # (tray potions x5, vials x3, dungeon_keys, tekaro_chalice,
+        # phosphor_bomb), bow/quiver/arrows toggles (B24 3-term
+        # gate via b24_bow_held()), gold preset value (cap 50),
+        # lw_end preset, combat-outcome presets (b24_win_rounds /
+        # b24_last_lloss-vs-eloss comparisons, both orders). All
+        # other diverts (RNT/combat outcomes) traversable
+        # existential, as in the fuzz walk. Multi-line choice
+        # diverts attach within 3 lines (B19-B23 parser clone);
+        # tunnel-loop choices (shop237 buys) divert to loop knots,
+        # not sects, and are textual-locked via the gold pay
+        # census below.
+        # Presets: NULL; optimal Senior5 + Defender8 per-GM-disc
+        # searches over plain legs (11 discs with plain occ);
+        # optimal Senior5 per-new-disc search (toggle legs);
+        # optimal Superior6 per-disc searches + optimal
+        # Sentinel7/8 searches (GrandPathsmanship legs) +
+        # optimal Defender8 per-disc searches (defender legs);
+        # route presets (bow-strict x5 optimal legal search over
+        # sizes 5/6/7/8 x win_rounds 3/9, gold x2 sect legs at
+        # gold50, item toggles x17 FULL+GrandNexus, hub175
+        # per-vial + decline routes, combat-outcome routes
+        # win-low/win-high/sect80 eq/eloss-gt/lloss-gt on a
+        # Defender8 base set, neither partition); textual locks
+        # (creation wizard quotas/kit/VAR defaults, kai-ray guard
+        # x3 unreachable at ranks <=8, immunity kai_immune x8 +
+        # allbutkai x1 + immune_mb arg==1 x11 + shadow arg0 x3,
+        # named Kai Weapon deltas Spawnsmite/Kaistar/Alema/
+        # Illuminatus + other-six 0, combat shapes force_unarmed/
+        # ignore_eloss/eloss_half/ignore_rounds/cs_mod, meals x23,
+        # gold pays x15/gains 0 + shop237 buys x11, bow use_arrow
+        # x6 + sect66 replenish, Alether/confiscation inert
+        # parity, danger321 mod/band + puzzle chain + danger
+        # suffixes); ALL-ON ceiling (illegal 16-disc rank8 set,
+        # win9/eloss-gt outcome presets); VICTORY searches (all
+        # Senior5 + Superior6 + Sentinel7 + Defender8 combos
+        # reach 350 under their tier togs); legal-preset union
+        # completeness incl. all 7 terminals.
+        # Disjoint partition (classify below, enrich census):
+        # plain49 / neither2 / defender5 / sentinel8 / superior2 /
+        # newdisc2 / bow5 / gold2 / outcome8 / item17 = 101.
+        # Sect35 source is reachable only via the win-high arm
+        # (52/160 ->35), and sect174 only via (299,174)
+        # win>=5, so Superior/Defender/new-disc optimal searches
+        # also try dict(tog(rank), win_rounds=9) presets (win3
+        # defaults leave those sources unreachable: miss_ok
+        # passes there, but the defender/superior unions need
+        # the win-high arm). Item-full route needs a
+        # GrandNexus-containing set: sect40 (tray source) is
+        # reachable only via the plain (319,297) leg.
+        # LIST order for GrandMaster (rules.ink verified):
+        # 0 GrandWeaponmastery 1 AnimalMastery 2 Deliverance
+        # 3 Assimilance 4 GrandHuntmastery 5 GrandPathsmanship
+        # 6 KaiSurge 7 KaiScreen 8 GrandNexus 9 Telegnosis
+        # 10 MagiMagic 11 KaiAlchemy 12 Astrology 13 Herbmastery
+        # 14 Elementalism 15 Bardsmanship
+        import itertools
+        GM24 = ["GrandWeaponmastery", "AnimalMastery", "Deliverance", "Assimilance",
+                "GrandHuntmastery", "GrandPathsmanship", "KaiSurge", "KaiScreen",
+                "GrandNexus", "Telegnosis", "MagiMagic", "KaiAlchemy",
+                "Astrology", "Herbmastery", "Elementalism", "Bardsmanship"]
+        NEWDISC24 = {"elementalism": "Elementalism", "astrology": "Astrology",
+                     "herbmastery": "Herbmastery", "bardsmanship": "Bardsmanship"}
+        EXP_OCC = {"AnimalMastery": 6, "Assimilance": 2, "Bardsmanship": 2,
+                   "Deliverance": 1, "Elementalism": 4, "GrandNexus": 4,
+                   "GrandPathsmanship": 8, "KaiAlchemy": 19,
+                   "KaiScreen": 6, "KaiSurge": 6, "MagiMagic": 7, "Telegnosis": 1}
+        BOWGATE24 = ("b24_bow_held() == 1 and b24_has_quiver == 1 and "
+                     "b24_arrows >= 1")
+        PLAIN_LEGS = [(12, 146), (23, 76), (25, 74), (25, 179), (30, 331),
+                      (35, 69), (38, 337), (59, 259), (83, 219), (97, 2),
+                      (109, 165), (109, 54), (127, 347), (127, 279), (127, 151),
+                      (133, 331), (140, 349), (141, 76), (144, 269), (144, 176),
+                      (144, 48), (149, 194), (152, 311), (157, 282), (157, 264),
+                      (163, 24), (163, 277), (167, 33), (167, 332), (168, 131),
+                      (168, 342), (190, 84), (190, 217), (191, 150), (209, 289),
+                      (210, 233), (214, 96), (214, 130), (214, 4), (214, 29),
+                      (218, 331), (221, 349), (231, 113), (268, 336), (281, 28),
+                      (281, 125), (319, 297), (324, 36), (345, 36)]
+        NEITHER_LEGS = [(140, 256), (221, 256)]
+        DEFENDER_LEGS = [(5, 286), (23, 86), (141, 86), (35, 316), (82, 199)]
+        SENTINEL_LEGS = [(58, 51), (85, 51), (91, 51), (129, 51),
+                         (166, 51), (204, 51), (213, 51), (278, 51)]
+        SUPERIOR_LEGS = [(70, 63), (174, 321)]
+        NEWDISC_LEGS = [(120, 308), (174, 201), (344, 225)]
+        BOW_LEGS = [(35, 238), (44, 291), (55, 242), (168, 6), (231, 56)]
+        GOLD_LEGS = [(65, 203), (159, 45)]
+        OUTCOME_LEGS = [(52, 187), (52, 35), (160, 187), (160, 35),
+                        (299, 13), (299, 174), (80, 64), (80, 111)]
+        ITEM_LEGS = [(40, 87), (40, 195), (40, 327), (40, 169), (40, 271),
+                     (280, 87), (280, 195), (280, 327), (280, 169), (280, 271),
+                     (175, 182), (175, 136), (175, 154), (198, 208),
+                     (263, 335), (270, 296), (340, 163)]
+        TERMINALS7 = [42, 111, 134, 229, 267, 300, 350]
+        COND_LOCK = {
+            (5, 286): "b24_has_gm(Deliverance) == 1 and b24_is_defender() == 1",
+            (23, 86): "b24_has_bardsmanship == 1 and b24_is_defender() == 1",
+            (141, 86): "b24_has_bardsmanship == 1 and b24_is_defender() == 1",
+            (70, 63): "b24_has_gm(AnimalMastery) == 1 and b24_is_superior() == 1",
+            (174, 321): "b24_has_gm(Assimilance) == 1 and b24_is_superior() == 1",
+            (58, 51): "b24_has_gm(GrandPathsmanship) == 1 and b24_is_sentinel() == 1",
+            (319, 297): "b24_has_gm(GrandNexus) == 1",
+            (35, 238): BOWGATE24,
+            (65, 203): "gold >= 10",
+            (175, 182): "b24_has_red_vial == 1",
+            (175, 136): "b24_has_blue_vial == 1",
+            (221, 256): "b24_has_gm(KaiSurge) == 0 and b24_has_gm(KaiScreen) == 0",
+            (221, 349): "b24_has_gm(KaiSurge) == 1 or b24_has_gm(KaiScreen) == 1",
+            (214, 96): "b24_has_gm(AnimalMastery) == 1 or b24_has_eye_lhaz == 1",
+            (120, 308): "b24_has_astrology == 1",
+            (80, 64): "b24_last_eloss >= b24_last_lloss",
+            (52, 187): "b24_win_rounds <= 5",
+        }
+        CHOICE_GATED_RE = re.compile(r"\+\s*\{([^}]*)\}\s*\[.*?->\s*sect(\d+)")
+        CHOICE_COND_RE = re.compile(r"\+\s*\{([^}]*)\}\s*\[")
+        edges, gated = {}, []
+        for sid in knots:
+            edges[sid] = []
+            pending = None
+            for ln in knots[sid]:
+                line = _strip(ln)
+                m = CHOICE_GATED_RE.search(line)
+                if m:
+                    edges[sid].append((int(m.group(2)), m.group(1).strip()))
+                    gated.append((sid, m.group(1).strip(), int(m.group(2))))
+                    pending = None
+                    continue
+                cm = CHOICE_COND_RE.search(line)
+                if cm:
+                    pending = (cm.group(1), 0)
+                    continue
+                if pending is not None:
+                    pending = (pending[0], pending[1] + 1)
+                    dm = DIVERT_RE.search(line)
+                    if dm and pending[1] <= 3:
+                        edges[sid].append((int(dm.group(1)), pending[0].strip()))
+                        gated.append((sid, pending[0].strip(), int(dm.group(1))))
+                        pending = None
+                        continue
+                    if pending[1] > 3:
+                        pending = None
+                    continue
+                for dm in DIVERT_RE.finditer(line):
+                    edges[sid].append((int(dm.group(1)), None))
+        _ev24_cache = {}
+        RANK_HELPERS24 = [("senior", None), ("superior", 6), ("sentinel", 7),
+                          ("defender", 8), ("guardian", 9), ("sun_knight", 10),
+                          ("sun_lord", 11), ("sun_thane", 12), ("grand_thane", 13),
+                          ("grand_crown", 14), ("sun_prince", 15)]
+
+        def ev(cond, gmset, tog):
+            if cond is None:
+                return True
+            tog = tog or {}
+            gmset = set(gmset)
+            toks = tuple(sorted(set(re.findall(r"b24_has_gm\((\w+)\)", cond)) & gmset))
+            nd = tuple(sorted(d for low, d in NEWDISC24.items()
+                              if ("b24_has_" + low) in cond and d in gmset))
+            key = (cond, toks, nd, tuple(sorted(tog.items())))
+            if key in _ev24_cache:
+                return _ev24_cache[key]
+            s = cond
+            for low, disc in NEWDISC24.items():
+                s = re.sub(r"b24_has_%s\s*==\s*(\d+)" % low,
+                           lambda m, disc=disc: "(%d == %s)" % (1 if disc in gmset else 0, m.group(1)), s)
+            _rank = tog.get("rank_level", 5)
+            for nm, thr in RANK_HELPERS24:
+                if thr is None:
+                    s = re.sub(r"b24_is_%s\(\)\s*==\s*(\d+)" % nm,
+                               lambda m: "(%d == %s)" % (1 if _rank == 5 else 0, m.group(1)), s)
+                else:
+                    s = re.sub(r"b24_is_%s\(\)\s*==\s*(\d+)" % nm,
+                               lambda m, thr=thr: "(%d == %s)" % (1 if _rank >= thr else 0, m.group(1)), s)
+            s = re.sub(r"b24_has_gm\((\w+)\)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (1 if m.group(1) in gmset else 0, m.group(2)), s)
+            s = re.sub(r"b24_bow_held\(\)\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (tog.get("bow", 0), m.group(1)), s)
+            s = re.sub(r"\bpack_cap\b", "10", s)
+            s = re.sub(r"\bhas_backpack\s*==\s*(\d+)",
+                       lambda m: "(%d == %s)" % (tog.get("has_backpack", 1), m.group(1)), s)
+            s = re.sub(r"pack_used\(\)\s*(>=|<=|>|<|==)\s*(\d+)",
+                       lambda m: "(%d %s %s)" % (tog.get("pack_used", 0), m.group(1), m.group(2)), s)
+            s = re.sub(r"b24_arrows\s*(>=|>|==|<=|<)\s*(\d+)",
+                       lambda m: "(%d %s %s)" % (tog.get("arrows", 0), m.group(1), m.group(2)), s)
+            s = re.sub(r"gold\s*(>=|>|==|<=|<)\s*(\d+)",
+                       lambda m: "(%d %s %s)" % (tog.get("gold", 0), m.group(1), m.group(2)), s)
+            s = re.sub(r"lw_end\s*(<=|>=|==|>|<)\s*(\d+)",
+                       lambda m: "(%d %s %s)" % (tog.get("lw_end", 25), m.group(1), m.group(2)), s)
+            s = re.sub(r"b24_win_rounds\s*(>=|<=|>|<|==)\s*(\d+)",
+                       lambda m: "(%d %s %s)" % (tog.get("win_rounds", 3), m.group(1), m.group(2)), s)
+            _ll = tog.get("lloss", 0)
+            _el = tog.get("eloss", 0)
+            s = re.sub(r"b24_last_(lloss|eloss)\s*(>=|<=|>|<|==)\s*b24_last_(lloss|eloss)",
+                       lambda m: "(%d %s %d)" % ((_ll if m.group(1) == "lloss" else _el),
+                                                 m.group(2),
+                                                 (_ll if m.group(3) == "lloss" else _el)), s)
+            s = re.sub(r"b24_last_(lloss|eloss)\s*(>=|<=|>|<|==)\s*(\d+)",
+                       lambda m: "(%d %s %s)" % ((_ll if m.group(1) == "lloss" else _el), m.group(2), m.group(3)), s)
+            s = re.sub(r"weapons\s*\?\s*(\w+)",
+                       lambda m: "(%d == 1)" % tog.get("w_" + m.group(1), 0), s)
+            s = re.sub(r"special\s*\?\s*(\w+)",
+                       lambda m: "(%d == 1)" % tog.get("sp_" + m.group(1), 0), s)
+            s = re.sub(r"pack\s*\?\s*(\w+)",
+                       lambda m: "(%d == 1)" % tog.get("p_" + m.group(1), 0), s)
+            s = re.sub(r"b24_(?!has_gm)(\w+)\s*(>=|>|==|<=|<)\s*(\d+)",
+                       lambda m: "(%d %s %s)" % (tog.get(m.group(1), 0), m.group(2), m.group(3)), s)
+            if re.search(r"b24_|bow_held|pack_used|weapons|special|lw_end", s) or re.search(r"\bgold\b", s):
+                raise ValueError("unmodelled cond atom: " + cond)
+            r = bool(eval(s, {"__builtins__": {}}, {"True": True, "False": False}))
+            _ev24_cache[key] = r
+            return r
+
+        def walk(gmset, tog=None):
+            tog = tog or {}
+            gmset = set(gmset)
+            _local = {}
+            seen, stack = {1}, [1]
+            while stack:
+                cur = stack.pop()
+                for tgt, cond in edges.get(cur, []):
+                    if tgt in seen:
+                        continue
+                    if cond is None:
+                        trav = True
+                    elif cond in _local:
+                        trav = _local[cond]
+                    else:
+                        trav = ev(cond, gmset, tog)
+                        _local[cond] = trav
+                    if trav:
+                        seen.add(tgt)
+                        stack.append(tgt)
+            return seen
+
+        def hit(seen, legs):
+            return [(s, t) for s, t in legs if s in seen and t in seen]
+
+        def cond_of(s, t):
+            return [c for ss, c, tt in gated if ss == s and tt == t]
+
+        def gm_tokens(c):
+            return re.findall(r"b24_has_gm\((\w+)\)", c)
+
+        def classify(c):
+            if "b24_bow_held()" in c:
+                return "bow"
+            if "b24_win_rounds" in c or "b24_last_" in c:
+                return "outcome"
+            if "b24_is_defender()" in c:
+                return "defender"
+            if "b24_is_sentinel()" in c:
+                return "sentinel"
+            if "b24_is_superior()" in c:
+                return "superior"
+            if "b24_has_gm(KaiSurge) == 0" in c and "b24_has_gm(KaiScreen) == 0" in c:
+                return "neither"
+            if re.search(r"\bgold\b", c):
+                return "gold"
+            if "b24_has_gm" in c:
+                return "plain"
+            if any(("b24_has_" + low) in c for low in NEWDISC24):
+                return "newdisc"
+            return "item"
+
+        def legs_of(clsname, disc=None, low=None):
+            out = []
+            for s, c, t in gated:
+                if classify(c) != clsname:
+                    continue
+                if disc is not None and disc not in gm_tokens(c):
+                    continue
+                if low is not None and ("b24_has_" + low) not in c:
+                    continue
+                out.append((s, t))
+            return out
+
+        def score(seen, legs):
+            return (len({t for _, t in legs} & seen), len(hit(seen, legs)), len(seen))
+
+        def miss_ok(seen, gmset, tog, legs):
+            return all(len(cond_of(s, t)) == 1 and ev(cond_of(s, t)[0], gmset, tog)
+                       and (s not in seen or t not in seen)
+                       for s, t in legs if (s, t) not in hit(seen, legs))
+
+        checks = []
+        occ = {}
+        for s, c, t in gated:
+            for tok in gm_tokens(c):
+                occ[tok] = occ.get(tok, 0) + 1
+        cls_counts = {}
+        for _cn in ("plain", "neither", "defender", "sentinel", "superior",
+                    "newdisc", "bow", "gold", "outcome", "item"):
+            cls_counts[_cn] = len(legs_of(_cn))
+        census_ok = (len(gated) == 101 and occ == EXP_OCC and cls_counts == {
+                         "plain": 49, "neither": 2, "defender": 5, "sentinel": 8,
+                         "superior": 2, "newdisc": 3, "bow": 5, "gold": 2,
+                         "outcome": 8, "item": 17}
+                     and sorted(legs_of("plain")) == sorted(PLAIN_LEGS)
+                     and sorted(legs_of("neither")) == sorted(NEITHER_LEGS)
+                     and sorted(legs_of("defender")) == sorted(DEFENDER_LEGS)
+                     and sorted(legs_of("sentinel")) == sorted(SENTINEL_LEGS)
+                     and sorted(legs_of("superior")) == sorted(SUPERIOR_LEGS)
+                     and sorted(legs_of("newdisc")) == sorted(NEWDISC_LEGS)
+                     and sorted(legs_of("bow")) == sorted(BOW_LEGS)
+                     and sorted(legs_of("gold")) == sorted(GOLD_LEGS)
+                     and sorted(legs_of("outcome")) == sorted(OUTCOME_LEGS)
+                     and sorted(legs_of("item")) == sorted(ITEM_LEGS)
+                     and all(cond_of(s, t) == [c] for (s, t), c in COND_LOCK.items()))
+        checks.append(("census101 plain49/neither2/defender5/sentinel8/superior2/newdisc3/bow5/gold2/outcome8/item17 + cond locks", census_ok))
+        print(f"DIRECTED Book24 rank-tier static reachability (censusOK={census_ok} gatedLegs={len(gated)} plainLegs={len(legs_of('plain'))} defenderLegs={len(legs_of('defender'))}):")
+        FULL24 = {"bow": 1, "has_quiver": 1, "arrows": 6, "gold": 50,
+                  "win_rounds": 3, "lloss": 0, "eloss": 0, "lw_end": 25,
+                  "has_backpack": 1, "pack_used": 0,
+                  "has_red_vial": 1, "has_blue_vial": 1, "has_yellow_vial": 1,
+                  "has_gallowbrush": 1, "has_graveweed": 1, "has_mokradon": 1,
+                  "has_volzoc": 1, "has_ghilev": 1, "has_dungeon_keys": 1,
+                  "has_tekaro_chalice": 1, "has_phosphor_bomb": 1}
+
+        def tog(rank):
+            return dict(FULL24, rank_level=rank)
+
+        preset_walks = []
+
+        def reg(name, gmset, tog):
+            seen = walk(gmset, tog)
+            preset_walks.append((name, set(gmset), dict(tog or {}), seen))
+            return seen
+
+        # --- NULL ---
+        null_seen = reg("null", set(), {})
+        checks.append(("null walk (non-outcome/neither gated legs all ev-false, victory350 reachable)",
+                       350 in null_seen
+                       and all(not ev(c, set(), {})
+                               for _s, c, _t in gated if classify(c) not in ("outcome", "neither"))))
+        print(f"  NULL visited={len(null_seen)} terms={[t for t in TERMINALS7 if t in null_seen]}")
+        # --- optimal Senior5 per-disc presets (plain legs) ---
+        senior_ok = True
+        senior_best = {}
+        for disc in GM24:
+            legs = legs_of("plain", disc)
+            if not legs:
+                continue
+            best = None
+            for tg in (tog(5), {}):
+                for fill in itertools.combinations([g for g in GM24 if g != disc], 4):
+                    gmset = {disc} | set(fill)
+                    seen = walk(gmset, tg)
+                    sc = score(seen, legs)
+                    if best is None or sc > best[0]:
+                        best = (sc, gmset, tg, seen)
+            sc, gmset, tg, seen = best
+            preset_walks.append((f"senior-{disc}", set(gmset), dict(tg), seen))
+            senior_best[disc] = (set(gmset), dict(tg), seen)
+            miss = [(s, t) for s, t in legs if (s, t) not in hit(seen, legs)]
+            senior_ok = senior_ok and disc in gmset and len(gmset) == 5 and miss_ok(seen, gmset, tg, legs)
+            print(f"  SENIOR {disc} set={sorted(gmset)} tog={'FULL' if tg else 'off'} score={sc} miss={miss}")
+        checks.append(("optimal Senior5 x11 (every plain miss ev-true source/target-unreachable in-preset)", senior_ok))
+        # --- optimal Defender8 per-disc presets (plain legs, max-quota bookend) ---
+        defender8plain_ok = True
+        for disc in GM24:
+            legs = legs_of("plain", disc)
+            if not legs:
+                continue
+            best = None
+            for fill in itertools.combinations([g for g in GM24 if g != disc], 7):
+                gmset = {disc} | set(fill)
+                seen = walk(gmset, tog(8))
+                sc = score(seen, legs)
+                if best is None or sc > best[0]:
+                    best = (sc, gmset, seen)
+            sc, gmset, seen = best
+            preset_walks.append((f"defender8plain-{disc}", set(gmset), dict(tog(8)), seen))
+            miss = [(s, t) for s, t in legs if (s, t) not in hit(seen, legs)]
+            defender8plain_ok = defender8plain_ok and disc in gmset and len(gmset) == 8 and miss_ok(seen, gmset, tog(8), legs)
+            print(f"  DEFENDER8PLAIN {disc} set={sorted(gmset)} score={sc} miss={miss}")
+        checks.append(("optimal Defender8 x11 plain (every plain miss ev-true source/target-unreachable in-preset)", defender8plain_ok))
+        # --- optimal Senior5 per-new-disc presets (newdisc toggle legs) ---
+        newdisc_ok = True
+        n_newdisc = 0
+        for low, disc in NEWDISC24.items():
+            legs = legs_of("newdisc", low=low)
+            if not legs:
+                continue
+            n_newdisc += 1
+            best = None
+            for tg in (dict(tog(5), win_rounds=9), tog(5), {}):
+                for fill in itertools.combinations([g for g in GM24 if g != disc], 4):
+                    gmset = {disc} | set(fill)
+                    seen = walk(gmset, tg)
+                    sc = score(seen, legs)
+                    if best is None or sc > best[0]:
+                        best = (sc, gmset, tg, seen)
+            sc, gmset, tg, seen = best
+            preset_walks.append((f"newdisc-{disc}", set(gmset), dict(tg), seen))
+            miss = [(s, t) for s, t in legs if (s, t) not in hit(seen, legs)]
+            newdisc_ok = newdisc_ok and disc in gmset and len(gmset) == 5 and miss_ok(seen, gmset, tg, legs)
+            print(f"  NEWDISC {disc} set={sorted(gmset)} tog={'win9' if tg.get('win_rounds') == 9 else ('FULL' if tg else 'off')} score={sc} miss={miss}")
+        checks.append((f"optimal Senior5 x{n_newdisc} new-disc (Astrology/Elementalism toggles mirrored from gmset)", newdisc_ok))
+        # --- optimal Superior6 per-disc presets (superior legs; win9 arm for sect174) ---
+        superior_ok = True
+        superior_union = set()
+        for disc in ("AnimalMastery", "Assimilance"):
+            legs = legs_of("superior", disc)
+            if not legs:
+                continue
+            best = None
+            for tg in (dict(tog(6), win_rounds=9), tog(6)):
+                for fill in itertools.combinations([g for g in GM24 if g != disc], 5):
+                    gmset = {disc} | set(fill)
+                    seen = walk(gmset, tg)
+                    sc = score(seen, legs)
+                    if best is None or sc > best[0]:
+                        best = (sc, gmset, tg, seen)
+            sc, gmset, tg, seen = best
+            preset_walks.append((f"superior-{disc}", set(gmset), dict(tg), seen))
+            superior_union |= seen
+            miss = [(s, t) for s, t in legs if (s, t) not in hit(seen, legs)]
+            superior_ok = superior_ok and disc in gmset and len(gmset) == 6 and miss_ok(seen, gmset, tg, legs)
+            for s, t in legs:
+                _c = cond_of(s, t)[0]
+                superior_ok = (superior_ok and not ev(_c, gmset, tog(5))
+                               and ev(_c, gmset, tog(6)) and ev(_c, gmset, tog(7))
+                               and ev(_c, gmset, tog(8)) and not ev(_c, gmset - {disc}, tog(6)))
+            print(f"  SUPERIOR {disc} set={sorted(gmset)} win={tg.get('win_rounds')} score={sc} miss={miss}")
+        superior_ok = superior_ok and hit(superior_union, SUPERIOR_LEGS) == SUPERIOR_LEGS
+        checks.append(("Superior6 optimal x2 (union hits both superior legs; ev-false rank5/no-disc, true rank6/7/8)", superior_ok))
+        # --- optimal Sentinel presets (rank7 + rank8, GrandPathsmanship legs) ---
+        sentinel_ok = True
+        sentinel_union = set()
+        sentinel8_set = None
+        for _sz, _rk in ((7, 7), (8, 8)):
+            disc = "GrandPathsmanship"
+            best = None
+            for fill in itertools.combinations([g for g in GM24 if g != disc], _sz - 1):
+                gmset = {disc} | set(fill)
+                seen = walk(gmset, tog(_rk))
+                sc = score(seen, SENTINEL_LEGS)
+                if best is None or sc > best[0]:
+                    best = (sc, gmset, seen)
+                if len(hit(seen, SENTINEL_LEGS)) == len(SENTINEL_LEGS):
+                    break
+            sc, gmset, seen = best
+            if _sz == 8:
+                sentinel8_set = set(gmset)
+            preset_walks.append((f"sentinel{_sz}-{disc}", set(gmset), dict(tog(_rk)), seen))
+            sentinel_union |= seen
+            miss = [(s, t) for s, t in SENTINEL_LEGS if (s, t) not in hit(seen, SENTINEL_LEGS)]
+            sentinel_ok = sentinel_ok and disc in gmset and len(gmset) == _sz and miss_ok(seen, gmset, tog(_rk), SENTINEL_LEGS)
+            print(f"  SENTINEL{_sz} {disc} set={sorted(gmset)} score={sc} miss={miss}")
+        _gp_set = sentinel8_set if sentinel8_set else {"GrandPathsmanship"}
+        sentinel_ok = (sentinel_ok
+                       and hit(sentinel_union, SENTINEL_LEGS) == SENTINEL_LEGS
+                       and all(not ev(cond_of(s, t)[0], _gp_set, tog(6))
+                               and not ev(cond_of(s, t)[0], _gp_set, tog(5))
+                               for s, t in SENTINEL_LEGS))
+        checks.append(("Sentinel7+8 presets (tog7/tog8 union hits all 8 sentinel legs; ev-false tog6/tog5)", sentinel_ok))
+        # --- optimal Defender8 per-disc presets (defender legs; win9 arm for sect35) ---
+        defender_ok = True
+        defender_union = set()
+        for disc in ("Deliverance", "Bardsmanship", "Elementalism"):
+            legs = [(s, t) for s, t in DEFENDER_LEGS
+                    if disc in gm_tokens(cond_of(s, t)[0])
+                    or ("b24_has_" + disc.lower()) in cond_of(s, t)[0]]
+            best = None
+            for tg in (dict(tog(8), win_rounds=9), tog(8)):
+                for fill in itertools.combinations([g for g in GM24 if g != disc], 7):
+                    gmset = {disc} | set(fill)
+                    seen = walk(gmset, tg)
+                    sc = score(seen, legs)
+                    if best is None or sc > best[0]:
+                        best = (sc, gmset, tg, seen)
+            sc, gmset, tg, seen = best
+            preset_walks.append((f"defender-{disc}", set(gmset), dict(tg), seen))
+            defender_union |= seen
+            miss = [(s, t) for s, t in legs if (s, t) not in hit(seen, legs)]
+            defender_ok = defender_ok and disc in gmset and len(gmset) == 8 and miss_ok(seen, gmset, tg, legs)
+            print(f"  DEFENDER {disc} set={sorted(gmset)} win={tg.get('win_rounds')} score={sc} miss={miss}")
+        defender_ok = defender_ok and hit(defender_union, DEFENDER_LEGS) == DEFENDER_LEGS
+        for s, t in DEFENDER_LEGS:
+            _c = cond_of(s, t)[0]
+            _base = set(gm_tokens(_c))
+            for _low, _d in NEWDISC24.items():
+                if ("b24_has_" + _low) in _c:
+                    _base.add(_d)
+            defender_ok = (defender_ok and ev(_c, _base, tog(8))
+                           and not ev(_c, _base, tog(7)) and not ev(_c, _base, tog(6))
+                           and not ev(_c, _base, tog(5)))
+        checks.append(("Defender8 optimal x3 (union hits all 5 defender legs; ev-false rank7/6/5 even with disc, true rank8 small-set)", defender_ok))
+        # --- rank / tier discrimination (rank read from tog, never from disc count) ---
+        _s5 = {"KaiAlchemy", "MagiMagic", "AnimalMastery", "Telegnosis", "KaiScreen"}
+        _s8 = {"KaiSurge", "KaiAlchemy", "MagiMagic", "AnimalMastery",
+               "Telegnosis", "GrandPathsmanship", "Bardsmanship", "Elementalism"}
+        tier_ok = (ev("b24_is_senior() == 1", _s5, tog(5)) is True
+                   and ev("b24_is_senior() == 1", _s5, tog(6)) is False
+                   and ev("b24_is_superior() == 1", _s5, tog(5)) is False
+                   and ev("b24_is_superior() == 1", _s5, tog(6)) is True
+                   and ev("b24_is_sentinel() == 1", _s8, tog(6)) is False
+                   and ev("b24_is_sentinel() == 1", _s8, tog(7)) is True
+                   and ev("b24_is_defender() == 1", _s8, tog(7)) is False
+                   and ev("b24_is_defender() == 1", _s8, tog(8)) is True
+                   and ev("b24_is_defender() == 1", set(GM24[:8]), tog(5)) is False
+                   and ev("b24_has_gm(Deliverance) == 1 and b24_is_defender() == 1",
+                          {"Deliverance"}, tog(8)) is True
+                   and ev("b24_is_sun_prince() == 1", _s8, tog(8)) is False
+                   and ev("b24_is_sun_prince() == 1", _s8, dict(FULL24, rank_level=15)) is True
+                   and ev("b24_is_sun_prince() == 1 and b24_has_gm(KaiSurge) == 1 "
+                          "and b24_kai_ray_used == 0 and lw_end > 10 and b24_kai_immune == 0",
+                          _s8, dict(tog(8), kai_ray_used=0, kai_immune=0, lw_end=25)) is False)
+        checks.append(("rank discrimination (senior==5 exact, superior>=6/sentinel>=7/defender>=8 via tog rank_level never disc count; sun_prince/kai-ray guard false at rank<=8)", tier_ok))
+        # --- textual helpers (creation locks + textual locks below) ---
+        rules_txt = (book_dir / "rules.ink").read_text(encoding="utf-8")
+
+        def sects_with(frag):
+            return sorted(s for s in knots if frag in chr(10).join(knots[s]))
+
+        def sect_text(s):
+            return chr(10).join(knots[s])
+
+        # --- creation-path wizard locks ---
+        creation_ok = (all(rules_txt.count("~ b24_wiz_completions = %d" % v) == 1 for v in (1, 2, 3))
+                       and rules_txt.count("~ b24_wiz_completions = 0") == 1
+                       and all(rules_txt.count("~ b24_disc_quota = %d" % v) == 1 for v in (6, 7, 8))
+                       and rules_txt.count("~ b24_disc_quota = 5") == 1
+                       and all(rules_txt.count("~ b24_gwm_quota = %d" % v) == 1 for v in (2, 3, 4))
+                       and rules_txt.count("~ b24_gwm_quota = 1") == 1
+                       and all(rules_txt.count("~ b24_rank_level = %d" % v) == 1 for v in (6, 7, 8))
+                       and rules_txt.count("~ b24_rank_level = 5") == 1
+                       and rules_txt.count("~ b24_has_lute = 1") == 1
+                       and "VAR b24_rank_level = 5" in rules_txt
+                       and "VAR b24_wiz_completions = 0" in rules_txt
+                       and "VAR b24_disc_quota = 5" in rules_txt
+                       and "VAR b24_gwm_quota = 1" in rules_txt
+                       and edges.get(1) == [(207, None)])
+        checks.append(("creation wizard locks (wiz_completions 1/2/3 + disc_quota 6/7/8 + gwm_quota 2/3/4 + rank_level 6/7/8 x1ea, reset completions0/disc5/gwm1/rank5 x1ea, lute kit x1, VAR defaults, sect1->207 only)", creation_ok))
+        # --- route presets ---
+        def route(name, gmset, tog, legs):
+            seen = reg(name, gmset, tog)
+            h = hit(seen, legs)
+            ok = h == legs
+            print(f"  ROUTE {name} visited={len(seen)} hit={len(h)}/{len(legs)}")
+            return ok
+
+        bow_best = None
+        bow_found = False
+        for _sz in (5, 6, 7, 8):
+            for _wr in (3, 9):
+                _tg_b = dict(tog(_sz), win_rounds=_wr)
+                for _combo in itertools.combinations(GM24, _sz):
+                    _seen_b = walk(set(_combo), _tg_b)
+                    _sc_b = score(_seen_b, BOW_LEGS)
+                    if bow_best is None or _sc_b > bow_best[0]:
+                        bow_best = (_sc_b, set(_combo), _seen_b, _tg_b)
+                    if len(hit(_seen_b, BOW_LEGS)) == len(BOW_LEGS):
+                        bow_found = True
+                        break
+                if bow_found:
+                    break
+            if bow_found:
+                break
+        _bsc, bow_set, _bow_seen_best, _bow_tog = bow_best
+        bow_seen_gm = reg("bow-optimal", bow_set, _bow_tog)
+        bow_ok = hit(bow_seen_gm, BOW_LEGS) == BOW_LEGS
+        bow_ok = bow_ok and ev(BOWGATE24, set(), {"bow": 1, "has_quiver": 1, "arrows": 1})
+        bow_ok = bow_ok and not ev(BOWGATE24, set(), {"bow": 1, "has_quiver": 1, "arrows": 0})
+        bow_ok = bow_ok and not ev(BOWGATE24, set(), {"bow": 1, "has_quiver": 0, "arrows": 6})
+        bow_ok = bow_ok and not ev(BOWGATE24, set(), {"bow": 0, "has_quiver": 1, "arrows": 6})
+        print(f"  ROUTE bow-strict visited={len(bow_seen_gm)} hit={len(hit(bow_seen_gm, BOW_LEGS))}/5 (ev arrows0/quiver0/bow0 splits)")
+        checks.append(("bow strict x5 (optimal legal search sizes 5-8 x win3/9, sect35 arm needs win9; ev arrows0/quiver0/bow0 splits false)", bow_ok))
+        gold_ok = route("gold50", set(), {"gold": 50}, GOLD_LEGS)
+        gold_ok = gold_ok and not ev("gold >= 10", set(), {"gold": 9}) and ev("gold >= 10", set(), {"gold": 10})
+        checks.append(("gold gates x2 sect legs (gold50 route hit-all; ev >=10 split 9/10)", gold_ok))
+        _item_base = senior_best["GrandNexus"][0] if "GrandNexus" in senior_best else {"GrandNexus"}
+        item_ok = route("item-full", _item_base, tog(5), ITEM_LEGS)
+        item_ok = item_ok and not ev(cond_of(40, 87)[0], set(), {}) and ev(cond_of(40, 87)[0], set(), tog(5))
+        item_ok = item_ok and not ev("b24_has_red_vial == 1", set(), {}) and ev("b24_has_red_vial == 1", set(), tog(5))
+        checks.append(("item toggles x17 (FULL+GrandNexus set route: tray x10 incl sect40 arm via 319->297, hub175 vials, keys/chalice/phosphor; ev-false untoggled)", item_ok))
+        hub_ok = True
+        for _vial, _leg in (("has_red_vial", (175, 182)), ("has_blue_vial", (175, 136)), ("has_yellow_vial", (175, 154))):
+            _tg_h = dict(tog(5))
+            for _v in ("has_red_vial", "has_blue_vial", "has_yellow_vial"):
+                _tg_h[_v] = 1 if _v == _vial else 0
+            hub_ok = hub_ok and route(f"hub175-{_vial}", set(), _tg_h, [_leg]) and 209 in preset_walks[-1][3]
+        _tg_h0 = dict(tog(5))
+        for _v in ("has_red_vial", "has_blue_vial", "has_yellow_vial"):
+            _tg_h0[_v] = 0
+        hub_ok = hub_ok and route("hub175-decline", set(), _tg_h0, [(175, 75)]) and 209 in preset_walks[-1][3]
+        checks.append(("hub175 vial routes x3 + decline (exactly-one-vial tog hits 182/136/154 + 209; all-zero tog hits decline 75 + 209)", hub_ok))
+        base_set = {"AnimalMastery", "Assimilance", "Bardsmanship", "Deliverance",
+                    "Elementalism", "GrandNexus", "KaiAlchemy", "MagiMagic"}
+        winlow_tog = dict(tog(8), win_rounds=3)
+        winhigh_tog = dict(tog(8), win_rounds=9)
+        eq_tog = dict(tog(8))
+        eloss_hi_tog = dict(tog(8), eloss=2, lloss=1)
+        lloss_hi_tog = dict(tog(8), lloss=2, eloss=1)
+        outcome_ok = route("win-low", base_set, winlow_tog,
+                           [(52, 187), (160, 187), (299, 13)])
+        outcome_ok = outcome_ok and route("win-high", base_set, winhigh_tog,
+                                          [(52, 35), (160, 35), (299, 174)])
+        outcome_ok = outcome_ok and route("sect80-eq", base_set, eq_tog, [(80, 64)])
+        outcome_ok = outcome_ok and route("sect80-eloss-gt", base_set, eloss_hi_tog, [(80, 64)])
+        outcome_ok = outcome_ok and route("sect80-lloss-gt", base_set, lloss_hi_tog, [(80, 111)])
+        outcome_ok = outcome_ok and ev(cond_of(52, 187)[0], base_set, dict(tog(8), win_rounds=5))
+        outcome_ok = outcome_ok and not ev(cond_of(52, 187)[0], base_set, dict(tog(8), win_rounds=6))
+        outcome_ok = outcome_ok and ev(cond_of(299, 13)[0], base_set, dict(tog(8), win_rounds=4))
+        outcome_ok = outcome_ok and not ev(cond_of(299, 13)[0], base_set, dict(tog(8), win_rounds=5))
+        outcome_ok = outcome_ok and not ev(cond_of(80, 64)[0], base_set, lloss_hi_tog)
+        outcome_ok = outcome_ok and ev(cond_of(80, 64)[0], base_set, eloss_hi_tog)
+        _winhigh_seen = preset_walks[-3][3] if len(preset_walks) >= 3 else set()
+        for _n, _g, _t, _s in preset_walks:
+            if _n == "win-high":
+                _winhigh_seen = _s
+        outcome_ok = outcome_ok and hit(_winhigh_seen, [(174, 321), (174, 201), (35, 316)]) == [(174, 321), (174, 201), (35, 316)]
+        checks.append(("combat-outcome routes x8 (win-low/win-high on Defender8 base + sect80 eq/eloss-gt/lloss-gt partitions; ev win 5v6/4v5 splits; win-high arm hits 174/35-source legs)", outcome_ok))
+        _neither_base = {"KaiAlchemy", "MagiMagic", "AnimalMastery", "Telegnosis", "GrandNexus"}
+        for _n, _g, _t, _s in preset_walks:
+            if _n.startswith("senior-") and "KaiSurge" not in _g and "KaiScreen" not in _g:
+                _neither_base = set(_g)
+                break
+        neither_ok = route("neither-none", _neither_base, tog(5), NEITHER_LEGS)
+        for _gm in (set(), {"KaiSurge"}, {"KaiScreen"}, {"KaiSurge", "KaiScreen"}):
+            for _src in (140, 221):
+                _e256 = ev(cond_of(_src, 256)[0], _gm, {})
+                _e349 = ev(cond_of(_src, 349)[0], _gm, {})
+                neither_ok = neither_ok and (_e256 != _e349) and (_e256 == (not _gm))
+        checks.append(("neither partition (Senior5 w/o KaiSurge/KaiScreen hits 140/221->256; exactly-one-of 256/349 per origin across surge/screen/both/none)", neither_ok))
+        # --- textual locks ---
+        danger321_ok = (sects_with("~ roll321 = roll321 + (b24_rank_level - 5)") == [321]
+                        and "- roll321 <= 6:" in sect_text(321)
+                        and edges.get(321) == [(275, None), (306, None)]
+                        and [t for t, _c in edges.get(297, [])] == [40, 248]
+                        and [t for t, _c in edges.get(148, [])] == [280, 248]
+                        and [t for t, _c in edges.get(158, [])] == [221, 26]
+                        and [t for t, _c in edges.get(319, [])] == [297, 148]
+                        and cond_of(319, 297) == ["b24_has_gm(GrandNexus) == 1"]
+                        and (148, None) in edges.get(319, []))
+        checks.append(("danger321 mod/band (roll+rank-5, <=6->275 else->306) + puzzle edges 297->40/148->280/158->221/319->297 gated + 319->148 complement", danger321_ok))
+        hub175_txt_ok = (sects_with("~ b24_survive_rounds = 3") == [75, 136, 154, 182]
+                         and sects_with("~ b24_has_red_vial = 0") == [182]
+                         and sects_with("~ b24_has_blue_vial = 0") == [136]
+                         and sects_with("~ b24_has_yellow_vial = 0") == [154]
+                         and sects_with("~ b24_has_red_vial = 1") == [256, 349]
+                         and sects_with("~ b24_has_blue_vial = 1") == [256, 349]
+                         and sects_with("~ b24_has_yellow_vial = 1") == [256, 349]
+                         and [t for t, _c in edges.get(175, [])] == [182, 136, 154, 75])
+        checks.append(("hub175 textual (survive_rounds=3 sects 75/136/154/182, vial erase red182/blue136/yellow154 + takes [256,349] x3, decline 75 keeps vials)", hub175_txt_ok))
+        imm_ok = (sects_with("~ b24_kai_immune = 1") == [4, 29, 68, 75, 154, 182, 206, 317]
+                  and sects_with("~ b24_allbutkai_immune = 1") == [136])
+        _imm_mb1 = []
+        for s in knots:
+            m = re.search(r'->\s*combat\w*\("[^"]*",\s*\d+,\s*\d+,\s*\d+,\s*\d+,\s*(\d+)', sect_text(s))
+            if m is not None and m.group(1) == "1":
+                _imm_mb1.append(s)
+            if s in (92, 264, 282):
+                imm_ok = imm_ok and m is not None and m.group(1) == "0" and "~ b24_kai_immune = 1" not in sect_text(s)
+        imm_ok = imm_ok and _imm_mb1 == [4, 29, 68, 75, 136, 154, 161, 182, 206, 299, 317]
+        checks.append(("immunity families (kai_immune setters x8, allbutkai [136], immune_mb==1 args x11, shadow 92/264/282 immune arg0)", imm_ok))
+        blob24 = chr(10).join(sect_text(s) for s in knots)
+        got_deltas24 = {}
+        for s in knots:
+            vs = re.findall(r"b24_kai_named_delta\s*=\s*(-?\d+)", sect_text(s))
+            if vs:
+                got_deltas24[s] = [int(x) for x in vs]
+        named_ok = (got_deltas24 == {4: [1, 2], 24: [1, 2], 29: [1, 2], 52: [1, 2], 68: [1, 2],
+                                       73: [1, 2], 75: [2, 2], 84: [1, 2], 92: [2, 2], 126: [1, 2],
+                                       136: [2, 2], 154: [2, 2], 160: [1, 2], 161: [1, 2],
+                                       182: [2, 2], 206: [1, 2], 217: [1, 2], 245: [2, 2],
+                                       264: [2, 2], 277: [1, 2], 282: [2, 2], 299: [1],
+                                       304: [1, 2], 317: [1, 2]}
+                    and sects_with('b24_kai_weapon == "Spawnsmite"') == [4, 24, 29, 52, 68, 73, 84, 126, 160, 161, 206, 217, 277, 299, 304, 317]
+                    and sects_with('b24_kai_weapon == "Kaistar"') == [24, 52, 73, 75, 84, 92, 126, 136, 154, 160, 161, 182, 217, 245, 264, 277, 282, 304]
+                    and sects_with('b24_kai_weapon == "Alema"') == [75, 92, 136, 154, 182, 264, 282]
+                    and sects_with('b24_kai_weapon == "Illuminatus"') == [4, 29, 68, 206, 245, 317]
+                    and all(blob24.count('b24_kai_weapon == "%s"' % w) == 0
+                            for w in ("Raumas", "Valiance", "Magnara", "Sunstrike",
+                                      "Ulnarias", "Firefall")))
+        checks.append(("Kai Weapon named triggers only (Spawnsmite+1/Kaistar+2/Alema+2/Illuminatus+2 sect lists + delta dict exact; other six 0)", named_ok))
+        _ign_rounds = {}
+        for s in knots:
+            vs = re.findall(r"b24_ignore_rounds = (-?\d+)", sect_text(s))
+            if vs:
+                _ign_rounds[s] = [int(x) for x in vs]
+        _cs_mods = {}
+        for s in knots:
+            vs = re.findall(r"b24_combat_cs_mod = (-?\d+)", sect_text(s))
+            if vs:
+                _cs_mods[s] = [int(x) for x in vs]
+        shape_ok = (sects_with("~ b24_force_unarmed = 1") == [101, 312]
+                    and sects_with("~ b24_ignore_eloss_rounds = 2") == [101, 265, 312]
+                    and sects_with("~ b24_eloss_half = 1") == [53]
+                    and _ign_rounds == {9: [2], 138: [2], 185: [2], 206: [4], 211: [2]}
+                    and _cs_mods == {75: [-3], 92: [3], 136: [-3], 154: [-7], 182: [3], 264: [3], 282: [3]}
+                    and sects_with("~ b24_cs_mod_value") == [])
+        checks.append(("combat shapes (force_unarmed [101,312] not 265, ignore_eloss=2 [101,265,312], eloss_half [53], ignore_rounds 9/138/185/211=2+206=4, cs_mod dict, timed cs_mod_value chunk setters 0)", shape_ok))
+        meal_ok = (sects_with("= b24_require_meal()") == [37, 43, 78, 95, 99, 121, 153, 188, 189, 216, 220, 235, 255, 266, 275, 302, 306, 324, 333]
+                   and sects_with("= b24_require_meal_forced()") == [13, 63, 162, 194]
+                   and all(sect_text(s).count("= b24_require_meal()") == 1
+                           for s in (37, 43, 78, 95, 99, 121, 153, 188, 189, 216, 220, 235, 255, 266, 275, 302, 306, 324, 333)))
+        checks.append(("meals x23 (require_meal x19 GH-exempt + forced x4 sects13/63/162/194)", meal_ok))
+        pay_amts24 = {}
+        for s in knots:
+            aa = re.findall(r"b24_pay_gold\(([^)]*)\)", sect_text(s))
+            if aa:
+                pay_amts24[s] = aa
+        gain_amts24 = {}
+        for s in knots:
+            aa = re.findall(r"b24_gain_gold\(([^)]*)\)", sect_text(s))
+            if aa:
+                gain_amts24[s] = aa
+        gold_txt_ok = (pay_amts24 == {45: ["10"], 203: ["10"], 234: ["b24_lodging_gc"],
+                                      237: ["1", "3", "3", "5", "6", "6", "6", "7", "7", "9", "10"]}
+                       and gain_amts24 == {}
+                       and len(re.findall(r"\+\s*\{([^}]*)\}", sect_text(237))) == 11
+                       and "~ b24_has_bow = 1" in sect_text(237)
+                       and [t for t, _c in edges.get(237, [])] == [147])
+        checks.append(("gold pays {45/203:[10], 234:[lodging], 237:[1,3,3,5,6,6,6,7,7,9,10]} + chunk gains 0 + shop237 buys x11 conds/bow-setter/sole sect edge 147", gold_txt_ok))
+        bow_txt_ok = (sects_with("b24_use_arrow()") == [6, 238, 242, 262, 291, 293]
+                      and "b24_has_quiver == 1 and b24_arrows < 6" in sect_text(66)
+                      and "~ b24_arrows = 6" in sect_text(66))
+        checks.append(("bow textual (use_arrow sects [6,238,242,262,291,293] + sect66 replenish quiver/arrows<6 -> arrows=6)", bow_txt_ok))
+        inert_ok = (sects_with("b24_offer_alether") == []
+                    and sects_with("b24_gear_confiscated") == [])
+        checks.append(("Alether offers 0 + gear_confiscated chunk setters 0 (inert parity: B24 has no Alether/confiscation)", inert_ok))
+        ray_guard = ("+ { b24_is_sun_prince() == 1 and b24_has_gm(KaiSurge) == 1"
+                     " and b24_kai_ray_used == 0 and lw_end > 10 and b24_kai_immune == 0 }")
+        ray_ok = (rules_txt.count(ray_guard) == 3
+                  and rules_txt.count("foe_end = foe_end - 15") == 3
+                  and rules_txt.count("[Use Kai-ray.]") == 3)
+        checks.append(("kai-ray guard x3 clones in rules (unreachable at ranks <=8: sun_prince>=15)", ray_ok))
+        danger_ok = all(all(t in [tg for tg, _c in edges.get(s, [])] for t in (229, 134))
+                        for s in (46, 116, 243))
+        checks.append(("danger suffixes sects46/116/243 legs to 229/134 present", danger_ok))
+        # --- ALL-ON ceiling (illegal 16-disc rank8 set, win9/eloss-gt presets) ---
+        allon_tog = dict(tog(8), win_rounds=9, lloss=2, eloss=1)
+        allon_seen = walk(set(GM24), allon_tog)
+        gated_all = [(s, t) for s, c, t in gated]
+        allon_miss = [(s, t) for s, t in gated_all if (s, t) not in hit(allon_seen, gated_all)]
+        allon_expect_miss = [(52, 187), (80, 64), (140, 256), (160, 187), (221, 256), (299, 13)]
+        allon_ok = (350 in allon_seen and allon_miss == allon_expect_miss
+                    and all(not ev(cond_of(s, t)[0], set(GM24), allon_tog)
+                            for s, t in allon_miss))
+        checks.append((f"all-on ceiling visited={len(allon_seen)} miss={allon_miss} (win-low arms x3 + sect80 eloss>=lloss leg x1 + neither x2 ev-false at win9/lloss-gt presets; 350 in)", allon_ok))
+        print(f"  ALLON visited={len(allon_seen)} gatedMiss={allon_miss}")
+        # --- VICTORY searches (all Senior5 + Superior6 + Sentinel7 + Defender8 combos) ---
+        vict_hits = []
+        for _sz, _rk in ((5, 5), (6, 6), (7, 7), (8, 8)):
+            _cnt = 0
+            for combo in itertools.combinations(GM24, _sz):
+                if 350 in walk(set(combo), tog(_rk)):
+                    _cnt += 1
+            vict_hits.append(_cnt)
+        vict5, vict6, vict7, vict8 = vict_hits
+        checks.append((f"victory350 searches hits={vict5}/4368 Senior5 + {vict6}/8008 Superior6 + {vict7}/11440 Sentinel7 + {vict8}/12870 Defender8", (vict5, vict6, vict7, vict8) == (4368, 8008, 11440, 12870)))
+        print(f"  VICTORY senior5 combos={vict5}/4368 superior6 combos={vict6}/8008 sentinel7 combos={vict7}/11440 defender8 combos={vict8}/12870")
+        # --- legal union completeness + terminals ---
+        legal_seen = set()
+        for _n, _g, _t, _s in preset_walks:
+            legal_seen |= _s
+        legal_hit = set(hit(legal_seen, gated_all))
+        exist_seen = set(knots.keys())
+        term_via = {}
+        for t in TERMINALS7:
+            for _n, _g, _t, _s in preset_walks:
+                if t in _s:
+                    term_via[t] = _n
+                    break
+        print(f"  LEGAL-UNION visited={len(legal_seen)} gatedHit={len(legal_hit)}/{len(gated_all)} miss={sorted(set(gated_all) - legal_hit)}")
+        for t in TERMINALS7:
+            print(f"  TERMINAL sect{t} via {term_via.get(t, 'UNCOVERED')}")
+        checks.append(("legal union == 350 nodes + gated101 complete + all 7 terminals covered",
+                       legal_seen == exist_seen and legal_hit == set(gated_all)
+                       and all(t in legal_seen for t in TERMINALS7)))
+        ok = all(v for _, v in checks)
+        for name, v in checks:
+            if not v:
+                print(f"  check {name}: FAIL")
+        print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (census101 + null + senior5/defender8-plain x11 + newdisc + superior6 + sentinel7/8 + defender8 + creation/rank locks + bow/gold/item/hub/outcome/neither routes + textual locks + all-on + victory + legal-union)")
+        return ok
+
     rnt_pass, rnt_total = rnt_unit_test()
     directed_kind = cfg.get("directed_test", "none")
     if directed_kind == "b01_21_312":
@@ -5870,6 +6666,9 @@ def main():
     elif directed_kind == "directed_b23":
         directed_ok = directed_b23()
         print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK23={'OK' if directed_ok else 'FAIL'}")
+    elif directed_kind == "directed_b24":
+        directed_ok = directed_b24()
+        print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK24={'OK' if directed_ok else 'FAIL'}")
     elif directed_kind == "b19_gm":
         directed_ok = directed_b19()
         print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_BOOK19_GM={'OK' if directed_ok else 'FAIL'}")

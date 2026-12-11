@@ -439,6 +439,24 @@
           "extractTo": "23 - Mydnights Hero/xhtml"
         }
       ]
+    },
+    {
+      "id": "24",
+      "title": "Book 24: Rune War",
+      "lastUpdateTime": "2026-12-11T15:21:13Z",
+      "outputInk": "book24/build/full/book24_full.ink",
+      "outputName": "lonewolf24",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/24rw.epub",
+          "dest": "24 - Rune War/24rw.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/24rw/24rw.zip",
+          "dest": "24 - Rune War/24rw.xhtml.zip",
+          "extractTo": "24 - Rune War/xhtml"
+        }
+      ]
     }
   ]
 }

@@ -135,14 +135,13 @@ VAR b29_has_samor_queen = 0 // Samor Queen (Special counted; record sect15 win /
 VAR b29_has_wardstone = 0 // Wardstone (Special counted; exchange sect128 / buy sect241 20GC; foe-CS-vs-Undead print is P5 reader)
 VAR b29_has_consulate_pass = 0 // Consulate Pass (Special counted; record sect36; shown sect231 retained; gates sects155/212/289)
 VAR b29_has_eye = 0 // Eye of Agarash (Special counted; record sect192 discard-if-max; cannot-discard-for-Ring sect72; handover sect350; drain-cap readers sects20/46/86/134/235/236/275/287 coded P2, combat drains P5)
-VAR b29_has_kenga_ring = 0 // Kenga Ring (Special counted; optional take sect72 discard-if-max; drain-reduce flag b29_ring_active set sect72)
+VAR b29_has_kenga_ring = 0 // Kenga Ring (Special counted; optional take sect72 discard-if-max; per-drain pick coded in drain readers)
 // Weapon adjunct (counts in b29_weapons_total; +1CS / undead-x2 / first-use-3 prints are P5 readers):
 VAR b29_has_kirusami = 0 // Kirusami (Weapon adjunct recorded in Weapons section per sect125 print; take sect125; gates sects130/140/160)
 VAR b29_kirusami_enhanced = 0 // R1(B29): sect119 transmutation (undead x3; round-1 cost 4; wizard/gear resets 0)
 VAR b29_last_starve = 3 // Actual END lost on last starved meal (sect-side print)
 VAR b29_lost_item = "" // Item name set by lose helpers (sect-side loud prints)
 VAR b29_wager = 0 // Wager stake stash (set at confirm sects62/114/291/314; cleared at payout/lose sects5/12/41/132/147/187/320)
-VAR b29_ring_active = 0 // Kenga Ring drain-reduce armed (set sect72 on RNT 6-9; consumed by next P2 drain sect; combat drains read at P5)
 VAR b29_armoury_page = 0 // P2(B29): sect344 armoury tunnel page (0 LIST weapons / 1 adjuncts+specials; visibility paging)
 VAR b29_shop13_page = 0 // R1(B29): sect13 shop buy paging (page0 buys 0-3 / page1 buys 4-6; menu<=8)
 VAR b29_shop45_page = 0 // R1(B29): sect45 shop buy paging (page0 buys 0-3 / page1 buys 4-6; menu<=8)
@@ -1550,7 +1549,6 @@ VAR b29_imp_kai_alchemy = 0
 ~ b29_last_starve = 3
 ~ b29_lost_item = ""
 ~ b29_wager = 0
-~ b29_ring_active = 0
 ~ b29_armoury_page = 0
 ~ b29_shop13_page = 0
 ~ b29_shop45_page = 0
@@ -2738,7 +2736,7 @@ VAR b29_imp_kai_alchemy = 0
 { b29_rank_level >= 13:
 {""}**Rank Kai Grand Master Grand Thane.**
 }
-{ b29_rank_level >= 12:
+{ b29_rank_level == 12:
 {""}**Rank Kai Grand Master Sun Thane.**
 }
 { b29_rank_level == 11:
@@ -2800,7 +2798,7 @@ VAR b29_imp_kai_alchemy = 0
 { b29_rank_level >= 13:
 {""}**Picked {b29_disc_quota}: {grand_master}. Rank Kai Grand Master Grand Thane.**
 }
-{ b29_rank_level >= 12:
+{ b29_rank_level == 12:
 {""}**Picked {b29_disc_quota}: {grand_master}. Rank Kai Grand Master Sun Thane.**
 }
 { b29_rank_level == 11:
@@ -3101,7 +3099,7 @@ VAR b29_imp_kai_alchemy = 0
 { b29_rank_level >= 13:
 {""}**Rank Kai Grand Master Grand Thane.**
 }
-{ b29_rank_level >= 12:
+{ b29_rank_level == 12:
 {""}**Rank Kai Grand Master Sun Thane.**
 }
 { b29_rank_level == 11:
@@ -3135,7 +3133,7 @@ VAR b29_imp_kai_alchemy = 0
 { b29_rank_level >= 13:
 {""}**Rank Kai Grand Master Grand Thane.**
 }
-{ b29_rank_level >= 12:
+{ b29_rank_level == 12:
 {""}**Rank Kai Grand Master Sun Thane.**
 }
 { b29_rank_level == 11:

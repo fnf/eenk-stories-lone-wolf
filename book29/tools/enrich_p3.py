@@ -17,7 +17,7 @@ CS 25+c..34+c, END 30+2c..39+2c, rank_level 5+c (top c=8:
 13 discs, CS 33-42, END 46-55). Form mirrors B29 P3 (see that
 file + decisions); B29 adaptations: completions max 8 and the
 Grand Thane tier (imprvdsc + sync re-assert + rank prints),
-B29 P2 state resets censused from rules.ink (54 b29_* VARs),
+B29 P2 state resets censused from rules.ink (53 b29_* VARs),
 meal sect55 only (GH source intersection x0; hunted print is
 helper-uniform), generic Curing tick on every healing(0) knot
 (heal-cost sects x0, source census).
@@ -104,7 +104,7 @@ KAI_WEAPONS = [
     ("Broadsword", "Firefall"),
 ]
 
-# P2 b29_* VAR census (rules.ink P2 region, declaration order x54;
+# P2 b29_* VAR census (rules.ink P2 region, declaration order x53;
 # fail-loud in _p2_var_census -- the wizard reset partition is
 # generated from this census, never hand-listed).
 P2_B29_VARS = [
@@ -120,7 +120,7 @@ P2_B29_VARS = [
     "b29_has_tracker_gem", "b29_has_samor_queen", "b29_has_wardstone",
     "b29_has_consulate_pass", "b29_has_eye", "b29_has_kenga_ring",
     "b29_has_kirusami", "b29_kirusami_enhanced", "b29_last_starve", "b29_lost_item", "b29_wager",
-    "b29_ring_active", "b29_armoury_page", "b29_shop13_page", "b29_shop45_page",
+    "b29_armoury_page", "b29_shop13_page", "b29_shop45_page",
     "b29_shop245_page", "b29_stock258_laumspur",
     "b29_stock336_laumspur", "b29_stock199_laumwort", "b29_stock199_laumspur",
     "b29_stock199_oxydine", "b29_stock199_alether", "b29_stock199_malavan",
@@ -459,7 +459,7 @@ def _can_undo(list_var, name):
 def _rank_prints(prefix=""):
     q = chr(34) * 2
     out = [prefix + "{ b29_rank_level >= 13:", prefix + "{" + q + "}**Rank Kai Grand Master Grand Thane.**", prefix + "}"]
-    out += [prefix + "{ b29_rank_level >= 12:", prefix + "{" + q + "}**Rank Kai Grand Master Sun Thane.**", prefix + "}"]
+    out += [prefix + "{ b29_rank_level == 12:", prefix + "{" + q + "}**Rank Kai Grand Master Sun Thane.**", prefix + "}"]
     out += [prefix + "{ b29_rank_level == 11:", prefix + "{" + q + "}**Rank Kai Grand Master Sun Lord.**", prefix + "}"]
     out += [prefix + "{ b29_rank_level == 10:", prefix + "{" + q + "}**Rank Kai Grand Master Sun Knight.**", prefix + "}"]
     for lvl, nm in ((9, "Guardian"), (8, "Defender"), (7, "Sentinel")):
@@ -817,7 +817,7 @@ def build_wizard_block():
           "- (vet_disc_review)",
           "~ b29_sync_new_discs()"]
     L += ["{ b29_rank_level >= 13:", '{"\"}**Picked {b29_disc_quota}: {grand_master}. Rank Kai Grand Master Grand Thane.**', "}",
-          "{ b29_rank_level >= 12:", '{"\"}**Picked {b29_disc_quota}: {grand_master}. Rank Kai Grand Master Sun Thane.**', "}",
+          "{ b29_rank_level == 12:", '{"\"}**Picked {b29_disc_quota}: {grand_master}. Rank Kai Grand Master Sun Thane.**', "}",
           "{ b29_rank_level == 11:", '{"\"}**Picked {b29_disc_quota}: {grand_master}. Rank Kai Grand Master Sun Lord.**', "}",
           "{ b29_rank_level == 10:", '{"\"}**Picked {b29_disc_quota}: {grand_master}. Rank Kai Grand Master Sun Knight.**', "}",
           "{ b29_rank_level == 9:", '{"\"}**Picked {b29_disc_quota}: {grand_master}. Rank Kai Grand Master Guardian.**', "}",
@@ -1289,7 +1289,7 @@ def audit_rules(errors):
         if {v for _d, v in _lst} - set(IMP_VARS):
             errors.append(f"{_nm} vars outside IMP_VARS")
     for need in ("{ b29_rank_level >= 6:", "{ b29_rank_level >= 13:",
-                 "{ b29_rank_level >= 12:", "{ b29_rank_level == 11:",
+                 "{ b29_rank_level == 12:", "{ b29_rank_level == 11:",
                  "function b29_require_meal", "function b29_gain_gold",
                  "function b29_pay_gold",
                  "function b29_curing_tick", "{ b29_curing_used >= 10:",

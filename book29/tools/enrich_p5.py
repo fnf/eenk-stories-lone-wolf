@@ -112,17 +112,28 @@ resets at entry; B27 form):
 - sects66/265: win <=3 ->313; still engaged at round 4 start ->
   aborted exit (b29_abort_after_rounds=3) ->49.
 - sects157/324: single-round combats (abort_after=1); legs by
+
   combat_result + b29_win_rounds==1 (kill) and round-1 loss
+
   comparison b29_r1_lloss vs b29_r1_eloss recorded by the clone.
+
 - sects48/194 (R3): doomwolf single-round combats
+
   (abort_after=1); source prints kill-outright OR
   lower player loss -> win leg (48->141 / 194->283), higher
+
   player loss -> lose leg (48->32 / 194->315), with NO
+
   equal-loss leg printed; coded in the exact sects157/324
+
   form (win+win_rounds==1 / aborted lloss<=eloss -> win leg /
+
   aborted lloss>eloss -> lose leg). Equal losses with the
+
   doomwolf alive are unstated in source: R3 ruling adopts
+
   <= -> win leg (157-mirror partition, not-more = win-side),
+
   recorded in decisions.log r3-doomwolf.
 - First-round-of-combat forms x0 beyond the censused set;
   capped-loss forms x0 bookwide in combat41 (asserted).
@@ -386,18 +397,25 @@ def _entry_loss_block(sid, n):
 
 
 def _eye_block(sid, n, guard, death_routing):
-    """P2 Eye-drain shape (Kai-screen cap 1 + Ring -1), guarded."""
+    """P2 Eye-drain shape (Kai-screen cap 1 + Ring per-drain pick), guarded."""
     d = "drain%d" % sid
     out = ("// P5: Eye drain coded below (Kai-screen cap 1 per sect192 "
-           "print; Kenga Ring -1 armed consumption; loud actual)\n"
+           "print; Kenga Ring per-drain pick 6-9 reduces 1; loud actual)\n"
            + "~ temp %s = %d\n" % (d, n)
            + "{ %s:\n" % guard
            + "    { %s and %s > 1:\n" % (KSCREEN, d)
            + "        ~ %s = 1\n" % d
            + "    }\n"
-           + "    { b29_ring_active == 1 and %s > 0:\n" % d
-           + "        ~ %s = %s - 1\n" % (d, d)
-           + "        ~ b29_ring_active = 0\n"
+           + "    { b29_has_kenga_ring == 1 and %s > 0:\n" % d
+           + "        ~ temp rring%d = roll_rnt()\n" % sid
+           + "        {\"\"}**You pick {rring%d}.**\n" % sid
+           + "        { rring%d >= 6:\n" % sid
+           + "            ~ %s = %s - 1\n" % (d, d)
+           + "            {\"\"}**Kenga Ring reduces the drain by 1 ENDURANCE.**\n"
+           + "        }\n"
+           + "        { rring%d <= 5:\n" % sid
+           + "            {\"\"}**Kenga Ring has no effect.**\n"
+           + "        }\n"
            + "    }\n"
            + "    ~ lw_end = lw_end - %s\n" % d
            + "    ~ check_death()\n")
@@ -651,7 +669,7 @@ WIN_LEGS = {
            "**Win this combat in 6 rounds or less.** -> sect312\n"),
           ("+ [Do not continue.] **Do not continue.** -> sect50\n",
            "+ {combat_result == \"win\" and b29_win_rounds >= 7} "
-           "[Do not continue.] **Do not continue.** -> sect50\n")],
+           "[Win this combat in 7 rounds or more.] **Win this combat in 7 rounds or more.** -> sect50\n")],
     101: [("+ [Win your fight against the raging waters of the "
            "estuary in 6 rounds or less.] "
            "**Win your fight against the raging waters of the "
@@ -1617,7 +1635,8 @@ def main():
     p5_region = ""
     if RULES_BEGIN in rules and RULES_END in rules:
         _b5 = rules.index(RULES_BEGIN)
-        p5_region = rules[_b5:rules.index(RULES_END, _b5)]
+        _e5 = rules.find(RULES_END, _b5)
+        p5_region = rules[_b5:_e5] if _e5 >= 0 else ""
     err(bool(p5_region), "rules.ink P5 region missing")
     for var in P5_VARS:
         err(rules.count("VAR %s = " % var) == 1,
@@ -1771,10 +1790,11 @@ def main():
         "sect100 Kai-blast foe_end_delta setter want [100] only")
     err(tables.get(100, "").count("roll_rnt()") == 1
         and setter_sids("roll_rnt()") == sorted(
-            [18, 37, 38, 57, 72, 75, 81, 88, 91, 100, 117, 120, 145,
-             159, 169, 185, 189, 200, 210, 211, 228, 234, 290, 323,
-             333, 339]),
-        "roll_rnt sects want RNT26 incl sect100 blast roll x1")
+            [18, 20, 28, 29, 37, 38, 42, 46, 57, 75, 81, 86, 88, 91, 100,
+             117, 120, 134, 136, 145, 150, 151, 159, 169, 174, 185, 189,
+             200, 207, 210, 211, 228, 234, 235, 236, 260, 275, 287, 290,
+             304, 323, 333, 339, 340]),  # R4 coded44 (sect72 roll relocated per-drain)
+        "roll_rnt sects want coded44 incl sect100 blast roll x1 (R4)")
     err("+ { b29_has_gm(KaiSurge) == 1 and b29_is_sun_lord() == 1 } "
         "[Use Kai-blast.]" in tables.get(100, ""),
         "sect100 blast leg gate exact drift")

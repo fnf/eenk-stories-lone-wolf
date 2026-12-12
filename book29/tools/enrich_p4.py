@@ -174,7 +174,6 @@ FACTUAL_DEATH_LEGS = set()
 NOTICE_MAP = {}
 NOTICE_TEXT = ""
 
-GATED_DEATH_HELD = set()
 DIRECT_GAMEOVER_CHOICES = []
 ALL_DEATH_CHOICE_KNOTS = []
 
@@ -287,8 +286,6 @@ DISC_SIBLINGS_HELD = {
     74: [(24, "b29_has_gm(MagiMagic) == 1")],
 }
 
-NOTICE_SIBLINGS_HELD = {}
-
 GWM_BOW_SECTS = [18, 91, 159, 189, 211, 234, 333]
 
 # ---------------------------------------------------------------- media
@@ -332,7 +329,7 @@ def rules_pass(errors):
     if "firing spends P4 (wish legs x12 open)" in text:
         text = text.replace("firing spends P4 (wish legs x12 open)",
                             "firing spends P4 (helpers below)")
-    if "=== function b29_use_arrow() ===" not in text:
+    if BOW_HELPERS not in text:
         _knot = text.find("=== function b29_weapons_total() ===")
         pos = text.find(WEAPONS_TOTAL_LINE, _knot) if _knot >= 0 else -1
         if pos < 0:
@@ -469,6 +466,9 @@ def danger_pass(errors):
             for sid, _s, _e in spans:
                 out.append(knots[sid])
             write_text(p, "".join(out))
+    _cov = set(patched) | set(skipped)
+    if not set(DANGER_MAP) <= _cov:
+        errors.append(f"p4-danger: sects not covered by danger pass: {sorted(set(DANGER_MAP) - _cov)}")
     return patched, skipped
 
 
@@ -784,22 +784,10 @@ def insert_pass(errors):
             for sid, _s, _e in spans:
                 out.append(knots[sid])
             write_text(p, "".join(out))
+    _cov = set(patched) | set(skipped)
+    if not set(INSERT_MAP) <= _cov:
+        errors.append(f"p4-insert: sects not covered by insert pass: {sorted(set(INSERT_MAP) - _cov)}")
     return patched, skipped, copied
-
-
-def prose_before_image(knot, fname):
-    """Count non-code prose lines before the `fname` IMAGE line."""
-    cnt = 0
-    for ln in knot.splitlines():
-        s = ln.strip()
-        if s == f"# IMAGE: {fname}":
-            return cnt
-        if not s:
-            continue
-        if s.startswith(("~", "{", "}", "-", "+", "#", "/", "->", "=", "**")):
-            continue
-        cnt += 1
-    return None
 
 
 def choice_line(knot, tgt):

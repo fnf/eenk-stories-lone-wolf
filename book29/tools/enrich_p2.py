@@ -59,7 +59,6 @@ KSCREEN = "b29_has_gm(KaiScreen) == 1"
 ANIMAL = "b29_has_gm(AnimalMastery) == 1"
 ELEM = "b29_has_gm(Elementalism) == 1"
 GWMBOW = "b29_gwm_bow() == 1"
-SUP = "b29_is_superior() == 1"
 SEN = "b29_is_sentinel() == 1"
 DEF = "b29_is_defender() == 1"
 GUA = "b29_is_guardian() == 1"
@@ -80,7 +79,6 @@ EXPECTED_EVDEFER = [9, 204, 274, 332, 343]
 EXPECTED_IMMUNE = [100, 121, 256]
 EXPECTED_DRAIN = {20: 3, 29: 5, 42: 4, 46: 3, 86: 5, 134: 5, 136: 3,
                   151: 6, 235: 2, 236: 5, 260: 4, 275: 1, 287: 5, 340: 2}
-EXPECTED_GAIN = {179: (3, 5), 223: 3, 240: 1, 305: 10, 322: 1, 337: 1}
 EXPECTED_DRAFT_BANDS = {
     18: [(6, 235), (None, 219)],
     159: [(5, 66), (None, 234)],
@@ -185,14 +183,21 @@ def _gain_full(sid):
 
 def _drain(sid, n):
     d = "drain%d" % sid
-    return ("// P2: Eye drain coded below (Kai-screen cap 1 per sect192 print; Kenga Ring -1 armed sect72 consumed here; loud actual + death routing)\n"
+    return ("// P2: Eye drain coded below (Kai-screen cap 1 per sect192 print; Kenga Ring per-drain pick sect72 whenever print: 6-9 reduces this drain by 1, 0-5 no effect; loud actual + death routing)\n"
             + "~ temp %s = %d\n" % (d, n)
             + "{ %s and %s > 1:\n" % (KSCREEN, d)
             + "    ~ %s = 1\n" % d
             + "}\n"
-            + "{ b29_ring_active == 1 and %s > 0:\n" % d
-            + "    ~ %s = %s - 1\n" % (d, d)
-            + "    ~ b29_ring_active = 0\n"
+            + "{ b29_has_kenga_ring == 1 and %s > 0:\n" % d
+            + "    ~ temp rring%d = roll_rnt()\n" % sid
+            + "    {\"\"}**You pick {rring%d}.**\n" % sid
+            + "    { rring%d >= 6:\n" % sid
+            + "        ~ %s = %s - 1\n" % (d, d)
+            + "        {\"\"}**Kenga Ring reduces the drain by 1 ENDURANCE.**\n"
+            + "    }\n"
+            + "    { rring%d <= 5:\n" % sid
+            + "        {\"\"}**Kenga Ring has no effect.**\n"
+            + "    }\n"
             + "}\n"
             + "~ lw_end = lw_end - %s\n" % d
             + "~ check_death()\n"
@@ -294,11 +299,6 @@ def _loud_total(sid, mods, conv10, note, floor0=True):
             + "}\n")
     return out
 
-
-def _hand_rnt(code):
-    return ("regex", r"// TODO\(hand-rnt\)\n(?:\+ [^\n]*\n)+", code)
-
-
 def _administer(sid, var, label):
     was = "was%d" % sid
     return ("~ temp %s = %s\n" % (was, var)
@@ -325,11 +325,11 @@ def _take_pack(var, label):
 
 
 def _take_dose(var, label):
-    return ("{ pack_used() < pack_cap:\n"
+    return ("{ %s > 0 or pack_used() < pack_cap:\n" % var
             + "    ~ %s = %s + 1\n" % (var, var)
             + "    {\"\"}**Took %s. %s doses: {%s}.**\n" % (label, label, var)
             + "}\n"
-            + "{ pack_used() >= pack_cap:\n"
+            + "{ %s == 0 and pack_used() >= pack_cap:\n" % var
             + "    {\"\"}**No room in Backpack for the %s.**\n" % label
             + "}\n")
 
@@ -435,6 +435,9 @@ def _shop_tunnel(sid, items, sell_price, note, page=False, karmo=False):
                 + "    { %s == 1:\n" % sold
                 + "        {\"\"}**Sold {b29_lost_item}.**\n"
                 + "    }\n"
+                + "    { %s == 0:\n" % sold
+                + "        {\"\"}**Nothing to sell.**\n"
+                + "    }\n"
                 + "    { %s == 1:\n" % sold
                 + "        ~ temp %s = b29_gain_gold(%d)\n" % (gained, sell_price)
                 + "        {\"\"}**Gained {%s} %s. Pouch: {gold}/50 Gold Crowns.**\n" % (gained, _gc_unit(sell_price))
@@ -491,6 +494,9 @@ def _tunnel105():
             + "    ~ temp sold105 = b29_sell_one_dose()\n"
             + "    { sold105 == 1:\n"
             + "        {\"\"}**Sold {b29_lost_item}.**\n"
+            + "    }\n"
+            + "    { sold105 == 0:\n"
+            + "        {\"\"}**Nothing to sell.**\n"
             + "    }\n"
             + "    { sold105 == 1:\n"
             + "        ~ temp gain105 = b29_gain_gold(2)\n"
@@ -569,7 +575,7 @@ def _tunnel344():
             + "    ~ b29_has_quiver = 1\n"
             + "    {\"\"}**Took Quiver (Special Item).**\n"
             + "    -> take344\n")
-    out += ("+ { b29_armoury_page == 1 and b29_arrows < 12 } [Fill your Quiver with Arrows.] **Fill your Quiver with Arrows.** ->\n"
+    out += ("+ { b29_armoury_page == 1 and b29_has_quiver == 1 and b29_arrows < 12 } [Fill your Quiver with Arrows.] **Fill your Quiver with Arrows.** ->\n"
             + "    ~ temp bef344 = b29_arrows\n"
             + "    ~ b29_arrows = 12\n"
             + "    {\"\"}**Took {12 - bef344} Arrows. Arrows: {b29_arrows}.**\n"
@@ -643,11 +649,6 @@ def _wager_tunnel(sid, note, box_gather=False):
 # R1(B29): former _karmo_code shop-exit auto-consume/roll DELETED
 # (source has no exit roll); consume lives in the _shop_tunnel
 # karmo_drink stitch (doses>0 Drink leg, roll+loss+doubling flag).
-
-
-def _bare_verified(sid):
-    return _hdr(sid, "draft silent RNT bands verified partition-exact at census (bare rolls 0-9, no modifiers in source)")
-
 
 # ---- gate-only families (wish legs; complements kept open) ----
 def _gate_patch(sid, pairs, note):
@@ -943,9 +944,23 @@ PATCHES = {
            + "{\"\"}**Paid {paid209} Gold Crowns. Pouch: {gold}/50 Gold Crowns.**\n")],
     # ---- wager chain A/B/C ----
     62: [("str", T_GOLD + T_ITEM,
-          _wager_tunnel(62, "wager stake coded below (stepper tunnel B02 form, stake VAR b29_wager, deduct loud at confirm; correct ->12 pays double, incorrect ->132 loses stake; no-wager/leave choices kept below)"))],
+          _wager_tunnel(62, "wager stake coded below (stepper tunnel B02 form, stake VAR b29_wager, deduct loud at confirm; correct ->12 pays double, incorrect ->132 loses stake; no-wager/leave choices kept below)")),
+         ("str", "+ [You now leave the inn.] **You now leave the inn.** -> sect59\n",
+          "+ [You now leave the inn.] **You now leave the inn.** ->\n"
+          + "    { b29_wager > 0:\n"
+          + "        {\"\"}**Lost wager {b29_wager} Gold Crowns.**\n"
+          + "    }\n"
+          + "    ~ b29_wager = 0\n"
+          + "    -> sect59\n")],
     314: [("str", T_GOLD + T_ITEM,
-           _wager_tunnel(314, "wager stake coded below (stepper tunnel B02 form, stake VAR b29_wager, deduct loud at confirm; correct ->12 pays double, incorrect ->132 loses stake; no-wager/leave choices kept below)"))],
+           _wager_tunnel(314, "wager stake coded below (stepper tunnel B02 form, stake VAR b29_wager, deduct loud at confirm; correct ->12 pays double, incorrect ->132 loses stake; no-wager/leave choices kept below)")),
+          ("str", "+ [You now leave the inn.] **You now leave the inn.** -> sect59\n",
+           "+ [You now leave the inn.] **You now leave the inn.** ->\n"
+           + "    { b29_wager > 0:\n"
+           + "        {\"\"}**Lost wager {b29_wager} Gold Crowns.**\n"
+           + "    }\n"
+           + "    ~ b29_wager = 0\n"
+           + "    -> sect59\n")],
     114: [("str", T_GOLD + T_ITEM,
            "// P2: loan coded below (lend-3GC-if-none sentence actual-loud before wager tunnel)\n"
            + "{ gold == 0:\n"
@@ -1060,8 +1075,12 @@ PATCHES[347] = [("str", T_MEAL + T_ITEM,
 for _sid in (38, 200, 339):
     assert _sid not in PATCHES, _sid
     _eat = _eat_meal_code(_sid) if _sid == 38 else ""
+    _pay200 = ("// R4(B29): entry pay coded below (retrieve-3GC-from-belt-pouch/hand sentence at knot head, actual-loud before shop tunnel; sisters sects38/339 carry no intro amount per source census)\n"
+               + "~ temp paid200 = b29_pay_gold(3)\n"
+               + "{\"\"}**Paid {paid200} Gold Crowns. Pouch: {gold}/50 Gold Crowns.**\n") if _sid == 200 else ""
     PATCHES[_sid] = [("str", T_GOLD + T_ITEM + T_LINK,
                       ("// P2: Meal consume coded below (retrieve-a-Meal-from-Backpack sentence; guarded, loud)\n" + _eat if _sid == 38 else "")
+                      + _pay200
                       + _shop_tunnel(_sid, [("dose", "Laumspur", 5, "b29_laumspur_doses"),
                                             ("dose", "Tazheng", 6, "b29_tazheng_doses"),
                                             ("dose", "Tincture of Sabito Root", 8, "b29_sabito_doses"),
@@ -1074,17 +1093,10 @@ PATCHES[72] = [("regex",
                 "// P2: FP gold (gold signet-ring scenery, no pouch txn in source)\n"
                 + "// P2: Kenga Ring take coded below (record-as-Special + discard-if-max sentences, Eye cannot-discard per print; optional take)\n"
                 + _tunnel72_ring()
-                + "// P2: ring drain-reduce coded below (loud pick retained; RNT 6-9 arms -1 next drain if Ring held, 0-5 no effect)\n"
-                + "~ temp roll72 = roll_rnt()\n"
-                + "{\"\"}**You pick {roll72}.**\n"
-                + "~ b29_ring_active = 0\n"
-                + "{ roll72 >= 6 and b29_has_kenga_ring == 1:\n"
-                + "    ~ b29_ring_active = 1\n"
-                + "    {\"\"}**Kenga Ring reduces the next energy drain by 1 ENDURANCE.**\n"
-                + "}\n"
-                + "{ roll72 <= 5:\n"
-                + "    {\"\"}**Kenga Ring has no effect.**\n"
-                + "}\n")]
+                + "// P2: Kenga Ring per-drain pick coded in drain readers (sect72 whenever print; no sect72 roll)\n"),
+               ("str",
+                "~ temp roll = roll_rnt()\n**You pick {roll}.**\n",
+                "// P2: draft sect72 entry roll removed (R4: ring picks are per-drain at drain sects)\n")]
 
 # ---- silent band sects with source mods (draft roll blocks corrected) ----
 PATCHES[18] = [_hdr(18, "silent RNT bands coded below (GWM-Bow+3 mod per source; draft bare bands corrected)"),
@@ -1529,7 +1541,12 @@ _FRAG_CHECKS = (
     (91, "roll91 + 3"), (189, "roll189 + 5"), (290, "roll290 - 1"),
     (37, "loss37 < 0"), (323, "loss323 + 2"), (145, "loss145 = 7"),
     (57, "b29_lose_one_pack()"), (75, "slot75"),
-    (72, "b29_ring_active = 1"), (72, "take72)"),
+    (72, "per-drain pick"), (72, "take72)"), (72, "draft sect72 entry roll removed"),
+    (200, "paid200 = b29_pay_gold(3)"), (86, "rring86 = roll_rnt()"),
+    (186, "b29_laumspur_doses > 0 or pack_used() < pack_cap"),
+    (288, "b29_laumspur_doses > 0 or pack_used() < pack_cap"),
+    (344, "b29_has_quiver == 1 and b29_arrows < 12"),
+    (62, "Lost wager {b29_wager} Gold Crowns"), (314, "Lost wager {b29_wager} Gold Crowns"),
     (55, "b29_require_meal(3)"), (347, "b29_eat_meal()"),
     (13, "shop13)"), (13, "b29_pay_gold(2)"), (71, "shop71)"),
     (105, "b29_sell_one_dose()"), (105, "b29_gain_gold(20)"),
@@ -1731,6 +1748,8 @@ def _check_source(errors):
         errors.append("sect291 source min-bet census mismatch")
     if "30 ren" not in plain[114] or "double" not in plain[114]:
         errors.append("sect114 source loan/wager census mismatch")
+    if not re.search(r"retrieve 3 gold crowns from your belt pouch", plain[200]):
+        errors.append("sect200 source entry-pay census mismatch")
     if "100 ren" not in plain[110] or "10 gold crowns" not in plain[110]:
         errors.append("sect110 source wager-condition census mismatch")
     if "erase 10 gold crowns" not in plain[172] or "erase 10 gold crowns" not in plain[33]:
@@ -1878,6 +1897,47 @@ def _r1_rename_pass(errors):
     return counts
 
 
+def _r4_rename_pass(errors):
+    # R4(B29): elliptical bow-complement labels named (sole-pair
+    # complements of the Fire your Bow gated legs; paired-side
+    # validation, <=85). Idempotent: renamed legs no longer match.
+    pairs = {99: ("Choose not to use it.", "Choose not to fire your Bow."),
+             104: ("Should decide not to use it.", "Should decide not to fire your Bow."),
+             177: ("Should decide not to use it.", "Should decide not to fire your Bow.")}
+    counts = {"bowcomp": 0}
+    for fname in CHUNKS:
+        pth = FULL / fname
+        text = read_text(pth)
+        _head, spans = split_knots(text)
+        knots = {sid: text[s:e] for sid, s, e in spans}
+        dirty = False
+        for sid, (old, new) in pairs.items():
+            if sid not in knots:
+                continue
+            knot = knots[sid]
+            if "[%s]" % new in knot:
+                continue
+            if knot.count("[%s]" % old) != 1 or knot.count("**%s**" % old) != 1:
+                errors.append(f"sect{sid} R4 rename paired-side drift: {old}")
+                continue
+            if len(new) > 85:
+                errors.append(f"sect{sid} R4 rename label >85: {new}")
+                continue
+            knots[sid] = (knot.replace("[%s]" % old, "[%s]" % new)
+                          .replace("**%s**" % old, "**%s**" % new))
+            counts["bowcomp"] += 1
+            dirty = True
+        if dirty:
+            out = [_head]
+            for sid2, _s, _e in spans:
+                out.append(knots[sid2])
+            write_text(pth, "".join(out))
+    if counts["bowcomp"] not in (0, 3):
+        errors.append(f"R4 rename count bowcomp={counts['bowcomp']} (want 3 or 0 idempotent)")
+    print(f"p2-r4-rename: {counts}")
+    return counts
+
+
 def main():
     errors = []
     _check_source(errors)
@@ -1897,7 +1957,11 @@ def main():
     print(f"p2: skipped={len(skipped)} sects {sorted(skipped)}")
     sp, ss = split_pass(errors)
     print(f"p2-split: patched={sp} skipped={ss}")
+    if set(sp) | set(ss) != set(SPLIT_TARGETS):
+        errors.append("p2-split: sect census drift (want SPLIT_TARGETS union=%s, got patched=%s skipped=%s)"
+                      % (sorted(SPLIT_TARGETS), sorted(set(sp)), sorted(set(ss))))
     _r1_rename_pass(errors)
+    _r4_rename_pass(errors)
     tables = _load_knots()
     for _sid, _need in _FRAG_CHECKS:
         if _need not in tables.get(_sid, ""):

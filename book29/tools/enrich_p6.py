@@ -53,14 +53,14 @@ wins on conflict):
   empty), cover 480x800.
 - Wizard tiers: completions 0-8 quotas/bounds tilde assigns
   x1ea in rules; rank helpers >=6..>=13 counts; Back-chain
-  x26 single-line in order (R1 Back-to-first multi-line locked separately; bold census x28 in p3); VAR coverage 136/136 written in reset span.
+  x26 single-line in order (R1 Back-to-first multi-line locked separately; bold census x28 in p3); VAR coverage 135/135 written in reset span (R4: b29_ring_active removed).
 - Signals: 28-signal ingest column sums exact (SIGNALS28,
   header order == book.json signals); rnt signal == RNT26.
 - TODO 0 in chunks.
-- qa_config FINAL locks (QA-GATE): expects 41/41/26 + lists,
+- qa_config FINAL locks (QA-GATE): expects 41/41/44 coded + lists,
   orphan [], danger {}, notice {35: ...}, mech allows
   [50,119,329]/[], readability_allow [347], readability_focus
-  [], rnt skips [120,185]/[]/loop [100], directed
+  [], rnt skips [120,185]/[]/loop [100,260], directed
   "directed_b29", MC on (mc_expect exact, mc_allow_midlow
   FAILMID list, timeouts True, all other check flags False,
   helm 0/0).
@@ -113,6 +113,8 @@ RNT_MIXED = [120]
 RNT_LOUD = [37, 38, 57, 72, 75, 81, 88, 117, 145, 185, 200, 210,
             323, 339]
 RNT_BLAST = [100]
+CODED_DRAIN_ROLL = [20, 28, 29, 42, 46, 86, 134, 136, 150, 151, 174, 207,
+                    235, 236, 260, 275, 287, 304, 340]
 RNTDIVS = {18: [235, 219], 37: [20], 38: [144], 57: [190], 72: [293], 75: [190], 81: [20], 88: [99], 91: [331, 134], 100: [312, 50], 117: [20], 120: [281, 306, 6], 145: [162], 159: [66, 234], 169: [37, 81, 117], 185: [126, 251], 189: [121, 198], 200: [144], 210: [162], 211: [307, 23], 228: [35, 182], 234: [131, 243], 290: [206, 129], 323: [101], 333: [109, 217], 339: [144]}
 RNT_BANDS = {18: [6], 91: [5], 120: [5], 159: [5], 169: [2, 6],
              189: [5], 211: [5], 228: [4], 234: [5], 290: [4],
@@ -334,6 +336,7 @@ def main():
     chk(len(tables) == 350 and sorted(tables) == list(range(1, 351)),
         f"knot census {len(tables)} (want 350 sects 1..350)")
     occ_edges = sum(len(v) for v in edges.values())
+    # parser occ (3-line pending window) vs raw ->sect occ: census-definition diff only (R4 note; both BFS 350)
     chk(occ_edges == 549, f"sect divert occ {occ_edges} (want 549; R3 +2 doomwolf legs)")
     seen, stack = {1}, [1]
     while stack:
@@ -525,14 +528,16 @@ def main():
 
     # --- RNT26 -----------------------------------------------------------------
     roll_sects = sorted(s for s in sblob if "roll_rnt()" in sblob[s])
-    chk(roll_sects == RNT_ALL, f"roll_rnt census drift {roll_sects} (want RNT26)")
+    _coded_roll = sorted((set(RNT_ALL) - {72}) | set(CODED_DRAIN_ROLL))
+    chk(roll_sects == _coded_roll, f"roll_rnt census drift {roll_sects} (want coded44: source26 minus sect72 entry roll plus 19 per-drain ring-roll sects)")
     chk(sorted(RNT_SILENT + RNT_MIXED + RNT_LOUD + RNT_BLAST) == RNT_ALL
         and len(RNT_SILENT) == 10 and len(RNT_MIXED) == 1
         and len(RNT_LOUD) == 14 and len(RNT_BLAST) == 1,
         "silent10/mixed1/loud14/blast1 partition drift (want 26 disjoint)")
+    for sid in _coded_roll:
+        chk(sblob[sid].count("roll_rnt()") == 1,
+            f"sect{sid} roll_rnt() call count drift (want x1 coded44)")
     for sid in RNT_ALL:
-        chk(sblob[sid].count("roll_rnt()") == (2 if sid == 72 else 1),
-            f"sect{sid} roll_rnt() call count drift (want x2 sect72 else x1)")
         chk([int(x) for x in DIV.findall(sblob[sid])] == RNTDIVS[sid],
             f"sect{sid} RNT diverts drift (want {RNTDIVS[sid]})")
     for sid, want_bands in sorted(RNT_BANDS.items()):
@@ -542,10 +547,16 @@ def main():
         if sid != 72:
             chk(not re.findall(r"roll\d*\s*<=\s*\d+", sblob[sid]),
                 f"loud sect{sid} band present (want 0: picked-number form)")
-    chk("{ roll72 >= 6 and b29_has_kenga_ring == 1:" in sblob[72]
-        and "~ b29_ring_active = 1" in sblob[72]
-        and "{ roll72 <= 5:" in sblob[72],
-        "sect72 ring frag drift (want >=6 arm / <=5 no-effect)")
+    chk("roll_rnt()" not in sblob[72] and "b29_ring_active" not in sblob[72]
+        and "draft sect72 entry roll removed" in tables[72],
+        "sect72 ring frag drift (want no entry roll/arm, per-drain coded)")
+    for sid in CODED_DRAIN_ROLL:
+        chk(("~ temp rring%d = roll_rnt()" % sid) in sblob[sid]
+            and ("{ rring%d >= 6:" % sid) in sblob[sid]
+            and ("{ rring%d <= 5:" % sid) in sblob[sid],
+            f"sect{sid} R4 per-drain ring frag drift (want rring roll + >=6 reduce / <=5 no-effect)")
+    chk(blob.count("b29_ring_active") == 0,
+        "ring_active residue present (want 0; VAR + readers removed R4)")
     for sid, frags in sorted(RNT_MODS.items()):
         chk(all(f in sblob[sid] for f in frags),
             f"sect{sid} RNT mod frags drift (want {frags})")
@@ -756,6 +767,26 @@ def main():
         and "~ temp paid241 = b29_pay_gold(20)" in sblob[241]
         and "~ b29_has_wardstone = 1" in sblob[241],
         "Wardstone chain drift (want gate225 gold>=20 + pay20 sect241)")
+    chk("~ temp paid200 = b29_pay_gold(3)" in sblob[200]
+        and 0 <= sblob[200].find("~ temp paid200 = b29_pay_gold(3)")
+        < sblob[200].find("- (shop200)"),
+        "sect200 entry-pay drift (want paid200=3 before shop tunnel)")
+    chk(all("{ b29_laumspur_doses > 0 or pack_used() < pack_cap:" in sblob[s] for s in (186, 288)),
+        "sects186/288 dose-take drift (want existing-slot allowance at pack-full)")
+    chk("{ b29_armoury_page == 1 and b29_has_quiver == 1 and b29_arrows < 12 }" in sblob[344],
+        "sect344 arrow-fill drift (want quiver gate)")
+    chk(all("Lost wager {b29_wager} Gold Crowns." in sblob[s] for s in (62, 314)),
+        "sects62/314 wager-leave drift (want loud stake loss on leave)")
+    chk("[Choose not to fire your Bow.]" in sblob[99]
+        and "[Should decide not to fire your Bow.]" in sblob[104]
+        and "[Should decide not to fire your Bow.]" in sblob[177]
+        and "[Win this combat in 7 rounds or more.]" in sblob[100]
+        and "[Do not continue.]" not in sblob[100]
+        and "[Choose not to use it.]" not in sblob[99],
+        "R4 label rename drift (want bow complements named x3 + sect100 rounds leg)")
+    chk(rules_clean.count("{ b29_rank_level >= 12:") == 1
+        and rules_clean.count("{ b29_rank_level == 12:") == 4,
+        "rank print drift (want Sun Thane print ==12 only, no GT double-print)")
 
     # --- Media0 ----------------------------------------------------------------------
     p4mod = _load_mod("b29_enrich_p4_p6", HERE / "enrich_p4.py")
@@ -825,7 +856,7 @@ def main():
         and "VAR b29_end_min = 30" in rules_clean,
         "wizard VAR defaults drift")
     for frag, _want in ((6, 1), (7, 1), (8, 1), (9, 1), (10, 1),
-                        (11, 1), (12, 5), (13, 5)):
+                        (11, 1), (12, 1), (13, 5)):  # R4: >=12 prints now ==12 x4 (helper only remains)
         chk(rules_clean.count("{ b29_rank_level >= %d:" % frag) == _want,
             f"rank helper frag >={frag} drift (want x{_want})")
     chk(all(rules_clean.count("function b29_is_%s()" % h) == 1 for h in
@@ -877,9 +908,9 @@ def main():
     _rb = rules.find("=== function b29_sync_new_discs() ===")
     _span = rules[_ra:_rb] if 0 <= _ra < _rb else ""
     _written = {v for v in _declared if f"~ {v} =" in _span}
-    chk(len(_declared) == 136 and _written == _declared,
+    chk(len(_declared) == 135 and _written == _declared,
         f"VAR coverage declared={len(_declared)} written={len(_written)} "
-        f"missing={sorted(_declared - _written)} (want 136/136)")
+        f"missing={sorted(_declared - _written)} (want 135/135)")
 
     # --- Signals28 --------------------------------------------------------------------------
     sig_path = BOOK29 / "ingest_output" / "signals.tsv"
@@ -930,9 +961,9 @@ def main():
 
     # --- qa_config FINAL locks (QA-GATE) -------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 41 and qacfg["expected_combat_blocks"] == 41
-        and qacfg["expected_rnt_knots"] == 26, "qa expects drift (want 41/41/26)")
+        and qacfg["expected_rnt_knots"] == 44, "qa expects drift (want 41/41/44 coded)")
     chk(qacfg["expected_combat_list"] == sorted(COMBAT_TUPLES)
-        and qacfg["expected_rnt_list"] == RNT_ALL, "qa expected lists drift")
+        and qacfg["expected_rnt_list"] == sorted((set(RNT_ALL) - {72}) | set(CODED_DRAIN_ROLL)), "qa expected lists drift")
     chk(qacfg["orphan_allow"] == [], "orphan_allow drift (want [])")
     chk(qacfg["danger_choices"] == {}, "danger_choices drift (want {})")
     chk(qacfg["notice_texts"] == {35: "Without a dose of Tazheng"},
@@ -945,8 +976,8 @@ def main():
         "readability locks drift (want allow[347]/focus[])")
     chk(qacfg["rnt_mix_skip"] == [120, 185]
         and qacfg["rnt_bespoke_skip"] == []
-        and qacfg["rnt_unit_loop_skip"] == [100],
-        "rnt skips drift (want [120,185]/[]/[100])")
+        and qacfg["rnt_unit_loop_skip"] == [100, 260],
+        "rnt skips drift (want [120,185]/[]/[100,260])")
     chk(qacfg["healing_overlap_skip"] == [], "healing_overlap_skip drift (want [])")
     chk(qacfg["directed_test"] == "directed_b29", "directed_test drift (want directed_b29)")
     chk(qacfg["montecarlo_enabled"] is True, "montecarlo_enabled drift (want True)")

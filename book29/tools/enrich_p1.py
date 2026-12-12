@@ -1107,11 +1107,15 @@ def _check_draft(errors, qa, source_adj):
             and list(qa["expected_combat_list"]) != EXPECTED_COMBAT:
         errors.append("qa_config expected_combat_list mismatch")
     if qa.get("expected_rnt_knots") is not None \
-            and qa["expected_rnt_knots"] not in (len(EXPECTED_RNT), 25):
+            and qa["expected_rnt_knots"] not in (len(EXPECTED_RNT), 25, 44):  # R4 coded44 dual-stage
         errors.append(f"qa_config expected_rnt_knots != {len(EXPECTED_RNT)}")
     if qa.get("expected_rnt_list") is not None \
             and list(qa["expected_rnt_list"]) not in (
-                EXPECTED_RNT, [s for s in EXPECTED_RNT if s != 100]):
+                EXPECTED_RNT, [s for s in EXPECTED_RNT if s != 100],
+                [18, 20, 28, 29, 37, 38, 42, 46, 57, 75, 81, 86, 88, 91, 100,
+                 117, 120, 134, 136, 145, 150, 151, 159, 169, 174, 185, 189,
+                 200, 207, 210, 211, 228, 234, 235, 236, 260, 275, 287, 290,
+                 304, 323, 333, 339, 340]):  # R4 coded44 form
         errors.append("qa_config expected_rnt_list mismatch")
     if qa.get("orphan_allow") is not None \
             and list(qa["orphan_allow"]) != EXPECTED_UNREACH_POST:

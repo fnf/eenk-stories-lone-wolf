@@ -177,6 +177,14 @@ until next combat clears active); doc-minors swept md5-neutral
 (verified by C-revert rebuild identical). enrich_p6 checks
 857->862. NO qa_config VALUE CHANGES (expected_rnt 26/combat41/
 MC/danger/notice held; directed comment only).
+R4 (Dec 12): 4-audit review fixes landed in enrich passes + shared
+qa_fuzz directed_b29 lock (decisions.log r4-*): sect200 entry pay3
+coded; sect72 ring per-drain rolls (coded RNT census 26->44,
+loop_skip +260); dose/quiver/sell/wager-leave guards; bow labels
+x3 + sect100 leg named; Sun Thane prints ==12; hardening/dead-code.
+enrich_p6 checks 862->906. qa_config VALUE CHANGES R4 only:
+expected_rnt_knots/list 26->44 coded + loop_skip [100,260]
+(directed census122/MC/danger/notice re-probed unchanged).
 """
 
 QA = {
@@ -205,15 +213,15 @@ QA = {
     "notice_texts": {35: "Without a dose of Tazheng"},  # P5 locked: sect35 entry warning (leg ->253 ungated/unmarked, 0 diverts); decisions p5-danger
     "expected_combat_knots": 41,  # P1 lock (p.combat census, decisions p1-census)
     "expected_combat_blocks": 41,  # P1 lock
-    "expected_rnt_knots": 26,  # P6 amendment (p6-kaiblast-fix): sect100 Kai-blast roll_rnt() x1 is a real roll knot in qa_full RNT census (roll_rnt() search); 25 P2-final + sect100 blast = 26 (see header P6 para)
+    "expected_rnt_knots": 44,  # R4 amendment: coded roll census (source RNT26 minus sect72 entry roll relocated per-drain to 19 drain sects + sect100 blast = 44); see header R4 para
     "expected_combat_list": [2, 23, 28, 48, 51, 54, 60, 66, 70, 83, 100, 101, 109, 116, 118, 121, 131, 150, 157, 158, 161, 174, 194, 195, 207, 222, 230, 242, 256, 257, 262, 265, 268, 296, 304, 307, 319, 324, 328, 342, 347],  # P1 lock
-    "expected_rnt_list": [18, 37, 38, 57, 72, 75, 81, 88, 91, 100, 117, 120, 145, 159, 169, 185, 189, 200, 210, 211, 228, 234, 290, 323, 333, 339],  # P6 amendment: RNT26 incl sect100 blast roll (P2 25 + sect100)
+    "expected_rnt_list": [18, 20, 28, 29, 37, 38, 42, 46, 57, 75, 81, 86, 88, 91, 100, 117, 120, 134, 136, 145, 150, 151, 159, 169, 174, 185, 189, 200, 207, 210, 211, 228, 234, 235, 236, 260, 275, 287, 290, 304, 323, 333, 339, 340],  # R4: coded44 (source26 - sect72 + 19 per-drain ring-roll sects)
     # --- qa_fuzz ---
     "stitch_mode": "basic",
     "negation": False,
     "extra_divs_reachable": True,
     "rnt21_three_stage": False,
-    "rnt_unit_loop_skip": [100],  # P6 amendment: sect100 blast roll sets damage (not sect branching; post-combat legs gated on win_rounds) -- qa_fuzz RNT_UNIT loop-skip form (cf B28 [234])
+    "rnt_unit_loop_skip": [100, 260],  # P6/R4: sect100 blast roll sets damage; sect260 per-drain ring roll is a modifier not a branch (2-div knot) -- qa_fuzz RNT_UNIT loop-skip form (cf B28 [234])
     "rnt_unit_283_detail": False,
     "directed_test": "directed_b29",  # QA-GATE: directed_b29 in qa_fuzz (static conditional reachability, Senior5..GrandThane13 presets modelled on b29_rank_level VAR with b29_is_* >= helpers as coded; census122 = enrich_p6 gated census, R1 +sect243, R3 +sects48/194)
     # --- qa_montecarlo (enabled at QA-GATE phase; inert placeholders at P0) ---

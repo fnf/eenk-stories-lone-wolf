@@ -307,6 +307,13 @@ def main():
     print(f"LEAST visited (sid,hits): {least}")
     print(f"MOST visited (sid,hits): {most}")
     print(f"TERMINAL hits distribution: {dict(sorted(terminal_hits.items()))} total_terminal_hits={sum(terminal_hits.values())}")
+    _dead_terms = sorted(s for s in terminal_hits
+                         if info.get(s, {}).get("txt_has_gameover"))
+    _vivo_terms = sorted(s for s in terminal_hits
+                         if not info.get(s, {}).get("txt_has_gameover"))
+    print(f"TERMINAL split (info only): dead(game_over)={_dead_terms} "
+          f"hits={sum(terminal_hits[s] for s in _dead_terms)} "
+          f"non_dead={_vivo_terms} hits={sum(terminal_hits[s] for s in _vivo_terms)}")
     print(f"SOFTLOCKS count={len(softlocks)} list={softlocks[:20]}")
     print("RNT both-outcomes (walk sampling, info only; gate is RNT_UNIT below):")
     for s in sorted([x for x in knots if info[x]['has_rnt']]):

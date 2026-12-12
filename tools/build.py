@@ -34,8 +34,15 @@ Compiler resolution:
                book01/tools/bin/inklecate_win/inklecate.exe.
                Missing (without --skip-compile) is ERROR exit 1 with
                install guidance -- never WARN-and-exit-0.
-    inkcpp_cl: $INKCPP_CL > PATH. Missing is WARN (bin optional; final
-               .eenk comes from the eenky GUI); a failing run is ERROR.
+    inkcpp_cl: $INKCPP_CL > PATH. Missing is WARN for plain JSON-only
+               builds (bin optional; final .eenk comes from the eenky
+               GUI); a failing run is ERROR. Shipping builds
+               (--with-media/--with-eenk/--cover/--thumbnail) REQUIRE a
+               usable inkcpp_cl: missing is ERROR exit 1, never a stale
+               .bin packaged under a fresh .media. --skip-compile or
+               --skip-compile-bin combined with a shipping flag is
+               likewise ERROR. Shipping runs package_media --check
+               (every inline IMAGE must resolve) before packing.
 
 book.json schema (JSON has no comments -- this docstring is the note):
     id               "01"|"02"|"03"|"04"|"05"|"06"|"07"|"08"|"09"|"10"|"11"|"12"|"13"|"14"|"15"|"16"|"17"|"18"|"19"|"20"|"21"|"22"
@@ -180,12 +187,19 @@ def step_compile(book):
     return 0
 
 
-def step_compile_bin(book):
+def step_compile_bin(book, require=False):
     full = LW_ROOT / ("book" + book) / "build" / "full"
     ink_json = full / ("book" + book + "_full.json")
     ink_bin = full / ("book" + book + "_full.bin")
     cpp = resolve_inkcpp()
     if not usable_binary(cpp):
+        if require:
+            print("ERROR: inkcpp_cl not found but a shipping build "
+                  "(--with-media/--with-eenk) requires a fresh .bin; "
+                  "refusing to package a stale .bin. Set $INKCPP_CL to "
+                  "eenky resources/ink/win/inkcpp_cl.exe (see TOOLCHAIN.md).",
+                  file=sys.stderr)
+            return 1
         print("WARN: inkcpp_cl not found. Get it via eenky "
               "(https://github.com/t0mg/eenky/releases,",
               file=sys.stderr)
@@ -212,6 +226,17 @@ def step_qa(book, cfg):
 
 def step_media(book, cover=None, thumbnail=None, with_eenk=False):
     """Optional .media (+ .eenk) step (package_media.py)."""
+    # Ship-artifact gate: verify every inline IMAGE resolves before
+    # packing (package_media --check exits 1 on any missing local IMAGE).
+    check_cmd = [sys.executable, str(LW_ROOT / "tools" / "package_media.py"),
+                 "--book", book, "--check"]
+    if cover:
+        check_cmd += ["--cover", cover]
+    if thumbnail:
+        check_cmd += ["--thumbnail", thumbnail]
+    rc = run_step("media:check", check_cmd)
+    if rc:
+        return rc
     cmd = [sys.executable, str(LW_ROOT / "tools" / "package_media.py"),
            "--book", book]
     if cover:
@@ -267,7 +292,14 @@ def build_book(book, skip_qa=False, skip_compile=False, skip_bin=False,
                                                     / "prune_checkpoints.py"),
                                                 "--book", book])
         elif step == "compile":
+            shipping = bool(with_media or with_eenk or cover or thumbnail)
             if skip_compile:
+                if shipping:
+                    print("ERROR: --skip-compile cannot be combined with a "
+                          "shipping build (--with-media/--with-eenk): the "
+                          "shipped .bin would not match the current .ink.",
+                          file=sys.stderr)
+                    return 1
                 print("(--skip-compile: Python steps done, "
                       "skipping inklecate/inkcpp_cl)")
                 continue
@@ -277,18 +309,24 @@ def build_book(book, skip_qa=False, skip_compile=False, skip_bin=False,
                       + str(rc) + ")", file=sys.stderr)
                 return rc
             if skip_bin:
+                if shipping:
+                    print("ERROR: --skip-compile-bin cannot be combined "
+                          "with a shipping build (--with-media/"
+                          "--with-eenk): a fresh .bin is required.",
+                          file=sys.stderr)
+                    return 1
                 print("(--skip-compile-bin: skipping inkcpp_cl .bin step)")
                 continue
-            rc = step_compile_bin(book)
+            rc = step_compile_bin(book, require=shipping)
             if rc:
                 return rc
             if not usable_binary(resolve_inkcpp()):
+                if shipping:
+                    print("ERROR: inkcpp_cl missing on a shipping build; "
+                          "refusing to package a stale .bin (see above).",
+                          file=sys.stderr)
+                    return 1
                 print("WARN: skipping header re-stamp (inkcpp_cl missing, stale .bin kept)", file=sys.stderr)
-                if with_media or with_eenk or cover or thumbnail:
-                    rc = step_media(book, cover=cover, thumbnail=thumbnail,
-                                    with_eenk=with_eenk)
-                    if rc:
-                        return rc
                 continue
             # Always re-stamp title header: inkcpp_cl overwrites .bin raw,
             # which used to leave generic "Book01 full" titles on plain
@@ -297,7 +335,7 @@ def build_book(book, skip_qa=False, skip_compile=False, skip_bin=False,
             rc = step_header(book)
             if rc:
                 return rc
-            if with_media or with_eenk or cover or thumbnail:
+            if shipping:
                 rc = step_media(book, cover=cover, thumbnail=thumbnail,
                                 with_eenk=with_eenk)
                 if rc:
@@ -340,7 +378,7 @@ def main(argv=None):
     ap.add_argument("--skip-compile", action="store_true",
                     help="skip inklecate/inkcpp_cl (Python steps + QA only)")
     ap.add_argument("--skip-compile-bin", action="store_true",
-                    help="skip only the inkcpp_cl .bin step")
+                    help="skip only the inkcpp_cl .bin step (ERROR with --with-media/--with-eenk)")
     ap.add_argument("--cover", default=None,
                     help="optional cover image override (implies --with-media)")
     ap.add_argument("--thumbnail", default=None,

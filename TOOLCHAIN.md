@@ -37,6 +37,11 @@ custom cover image for this build (implies `--with-media`).
   `eenk/lib/inkcpp` submodule) — upstream https://github.com/t0mg/eenk.git.
   CLI: `inkcpp_cl -o build/full/book0X_full.bin build/full/book0X_full.json`
   (`Usage: inkcpp_cl <options> <json file>`, `-o` = output file).
+  Play mode: `inkcpp_cl -p <json>` drives the runtime interactively
+  (1-based choices at the `?>` prompt, `-1` writes a `<base>.snap`
+  snapshot, reload with `inkcpp_cl -p <snap> <json>`) — used by
+  `tools/qa/qa_ink_harness.py` on scratch copies only (play mode drops a
+  `.bin` beside the JSON).
 - `eenky` IDE — https://github.com/t0mg/eenky/releases
   One-click compile: open `build/full/book0X_full.ink` in eenky → produces `.eenk`
   (= standard ZIP containing `story.bin` (with 128B eenk header) + `story.media` + `.epdfont`), dithers +
@@ -81,7 +86,7 @@ eenk 562138B; B2 media 669228B/22 bin 531872B eenk 556569B; B3 media
 `build.sh --with-media` re-copies
 PNGs (large via `tools/draft.py` figure capture, B6/B7 small via `bookNN/tools/enrich_p6.py`) and packs `.media` via
 `tools/package_media.py` (eenky GUI no longer required for this step).
-Note: `--with-media` still needs the compiled `.bin` (header stamp); without `inkcpp_cl` (B6 today) use `package_media.py --check` (.bin-free verify) or the eenky GUI one-click `.eenk`.
+Note: `--with-media` still needs the compiled `.bin` (header stamp); shipping builds now REQUIRE a usable `inkcpp_cl` and FAIL (exit 1) instead of packaging a stale `.bin` — and run `package_media.py --check` (every inline IMAGE must resolve) before packing. Plain JSON-only builds without `inkcpp_cl` still WARN and exit 0; `.bin`-free verification remains `package_media.py --check` or the eenky GUI one-click `.eenk`.
 `$SOURCE_DATE_EPOCH` pins header/zip timestamps for byte-identical rebuilds (unset SDE causes .bin header timestamp drift, .json stays deterministic).
 
 ## Rules enforced by generators (do not hand-edit outputs)

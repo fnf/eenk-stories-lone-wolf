@@ -6,6 +6,7 @@ Counts/section-numbers/regexes only. Exit 0 pass, 1 fail, 2 usage/env error.
 
 FAIL (genuine violations, minus explicit per-book ALLOW):
   knots missing, unresolved diverts, orphans excl start/terminals,
+  unreachable_bfs (BFS from sect1 excl start/terminals/orphan_allow),
   choice audit viol_many/dup/long/digits, healing overlap, evade_max,
   RNT partition, mech_untodoed, mech_nodigit (when scanned),
   danger/notice (config-listed death-leg/notice presence),
@@ -105,6 +106,24 @@ def main():
     orphans_excl = [s for s in orphans if s not in (1,) + tuple(terminals) and s not in orphan_allow]
     print(f"ORPHANS excl start/death/terminal+allow{sorted(orphan_allow)}: {orphans_excl}")
     print(f"GATE orphans {fail_tag('orphans', bool(orphans_excl))}")
+
+    # BFS reachability from sect1 over the same divert graph. The
+    # indegree-0 orphans gate above cannot see a disconnected cluster
+    # whose knots divert only to each other. GATE (29-book baseline
+    # clean at introduction: unreachable=0 for every book).
+    _seen = {1}
+    _stack = [1]
+    while _stack:
+        _cur = _stack.pop()
+        for _nxt in diverts_per.get(_cur, []):
+            if _nxt in knots and _nxt not in _seen:
+                _seen.add(_nxt)
+                _stack.append(_nxt)
+    unreachable = sorted(s for s in knots
+                         if s not in _seen and s not in (1,) + tuple(terminals)
+                         and s not in orphan_allow)
+    print(f"BFS_UNREACHABLE count={len(unreachable)} list={unreachable[:40]}")
+    print(f"GATE unreachable_bfs {fail_tag('unreachable_bfs', bool(unreachable))}")
 
     main_p = full / ("book%s_full.ink" % book)
     try:

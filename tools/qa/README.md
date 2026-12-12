@@ -10,6 +10,13 @@ One suite for all books. Per-book differences live in `bookNN/qa_config.py`
   - `qa_fuzz.py` — random-walk reachability + static RNT unit + directed tests
   - `qa_montecarlo.py` — combat Monte Carlo (books 02-21; SKIP for 01)
   - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02-21)
+  - `qa_ink_harness.py` — executable Ink pilot: drives the real compiled
+    runtime via `inkcpp_cl -p` play mode on a scratch copy (seeded/first
+    policies, snapshot/restore equivalence, optional forced-RNT variant).
+    Manual/opt-in only, NOT in any `book.json` qa list yet. Counts/hashes
+    only. Run: `py -3 tools/qa/qa_ink_harness.py --book 01 --steps 300`
+    (add `--rnt 0..9` to force every `roll_rnt()` via a variant compile;
+    snapshot at prompt 25 by default, `--snapshot-at 0` disables).
   - `qa_bfs_crt.py`, `qa_detail.py`, `qa_gaps.py`, `qa_signals.py`,
     `qa_unvisited.py` — book-01 diagnostics, invoke with `--book 01`
   - `_common.py` — path/config/knot/seed helpers (not a gate)
@@ -78,7 +85,9 @@ All scripts print counts/section-numbers/regexes only — never book prose.
 Exit codes: 0 pass (or SKIP), 1 genuine violation, 2 usage/env error.
 
 `qa_full` FAILS on: knots missing, unresolved diverts, orphans excl
-start/terminals, choice-audit violations (many/dup/long/digits), healing
+start/terminals, unreachable_bfs (BFS from sect1 excl
+start/terminals/orphan_allow; baseline clean on all 29 books),
+choice-audit violations (many/dup/long/digits), healing
 overlap, evade_max, RNT partition violations, mech_untodoed (minus ALLOW),
 mech_nodigit (when scanned, minus ALLOW), danger/notice (config-listed),
 readability over-limit (only when the book config marks it gating),
@@ -90,7 +99,8 @@ readability stats, mech suppressed/hits.
 
 `qa_fuzz` FAILS on: walk softlocks, static RNT_UNIT miss, directed-test fail.
 INFO-only: gated/mandatory lists, visit coverage, unvisited sampling,
-walk RNT outcomes, gated-only, combat-branch coverage.
+walk RNT outcomes, gated-only, combat-branch coverage, terminal split
+(dead `game_over` terminals vs victory/other, hit counts).
 
 `qa_montecarlo` FAILS on: parse-count mismatch vs config expects, mid-low
 winrate outside ALLOW, drain/sword/shield/helm/waist advantage failures,

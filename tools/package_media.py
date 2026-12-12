@@ -40,7 +40,8 @@ Usage:
     --output-dir DIR  write .media/.eenk beside the .bin here instead of
                       build/full/ (default: build/full/). The .bin header is
                       still updated in place in build/full/.
-    --check           dry run: report what would be packed, write nothing (.bin-free).
+    --check           dry run: report what would be packed, write nothing
+                      (.bin-free); exit 1 if any local inline IMAGE is missing.
 
 Requires Pillow (``pip install -r requirements.txt``). Inline ``# IMAGE:``
 paths come from the compiled ``.json`` (same regex as eenky); URLs
@@ -354,10 +355,17 @@ def package_book(book, cover=None, thumbnail=None, with_eenk=False,
              cover_path.name if cover_path else "-",
              thumb_path.name if thumb_path else "-"))
     if check:
+        missing = [p for p in inline_paths
+                   if not (full / p).exists()
+                   and not p.startswith(("http://", "https://"))]
         for p in inline_paths:
             print("  IMAGE: %s %s" % (p, "(missing!)"
                   if not (full / p).exists() and not p.startswith(("http://", "https://"))
                   else ""))
+        if missing:
+            print("ERROR: --check found %d missing inline IMAGE(s); "
+                  "shipping build aborted." % len(missing), file=sys.stderr)
+            return 1
         print("(dry run, wrote nothing)")
         return 0
 

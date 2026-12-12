@@ -59,7 +59,7 @@ import zipfile
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27")
 
 # eenky imagePacker.js processImage() defaults.
 REGULAR_MAX_W, REGULAR_MAX_H = 440, 760
@@ -420,7 +420,7 @@ def package_book(book, cover=None, thumbnail=None, with_eenk=False,
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Build .media + .bin header (+ .eenk).")
     ap.add_argument("--book", action="append", default=[],
-                    help="book number 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26 (repeatable)")
+                    help="book number 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27 (repeatable)")
     ap.add_argument("--all", action="store_true", help="all books")
     ap.add_argument("--cover", default=None,
                     help="optional cover image override (JPG/PNG)")
@@ -441,7 +441,7 @@ def main(argv=None):
         ap.error("need --book NN and/or --all")
     for b in books:
         if b not in BOOKS:
-            print("ERROR: unknown --book '%s' (want 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26)" % b,
+            print("ERROR: unknown --book '%s' (want 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27)" % b,
                   file=sys.stderr)
             return 1
     for b in books:

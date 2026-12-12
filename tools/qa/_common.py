@@ -58,7 +58,7 @@ def book_section_count(book_dir, default=350):
 
 
 def add_book_args(ap):
-    ap.add_argument("--book", choices=["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26"], default=None,
+    ap.add_argument("--book", choices=["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27"], default=None,
                     help="book number (resolves Lone Wolf/bookNN)")
     ap.add_argument("--book-dir", default=None,
                     help="explicit book directory (wins over --book)")
@@ -83,7 +83,7 @@ def resolve_book_dir(args, qa_file):
     m = re.match(r"^book(\d\d)$", cwd.name)
     if m and (cwd / "qa_config.py").exists():
         return cwd.resolve()
-    print("ERROR need --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26 or --book-dir", file=sys.stderr)
+    print("ERROR need --book 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27 or --book-dir", file=sys.stderr)
     sys.exit(2)
 
 

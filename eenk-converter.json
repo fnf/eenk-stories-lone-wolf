@@ -493,6 +493,24 @@
           "extractTo": "26 - The Fall of Blood Mountain/xhtml"
         }
       ]
+    },
+    {
+      "id": "27",
+      "title": "Book 27: Vampirium",
+      "lastUpdateTime": "2026-12-12T01:34:22Z",
+      "outputInk": "book27/build/full/book27_full.ink",
+      "outputName": "lonewolf27",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/27v.epub",
+          "dest": "27 - Vampirium/27v.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/27v/27v.zip",
+          "dest": "27 - Vampirium/27v.xhtml.zip",
+          "extractTo": "27 - Vampirium/xhtml"
+        }
+      ]
     }
   ]
 }

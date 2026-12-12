@@ -511,6 +511,24 @@
           "extractTo": "27 - Vampirium/xhtml"
         }
       ]
+    },
+    {
+      "id": "28",
+      "title": "Book 28: The Hunger of Sejanoz",
+      "lastUpdateTime": "2026-12-12T10:22:12Z",
+      "outputInk": "book28/build/full/book28_full.ink",
+      "outputName": "lonewolf28",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/28thos.epub",
+          "dest": "28 - The Hunger of Sejanoz/28thos.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/28thos/28thos.zip",
+          "dest": "28 - The Hunger of Sejanoz/28thos.xhtml.zip",
+          "extractTo": "28 - The Hunger of Sejanoz/xhtml"
+        }
+      ]
     }
   ]
 }

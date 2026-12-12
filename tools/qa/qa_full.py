@@ -250,6 +250,7 @@ def main():
                     "has_graveweed", "has_copper", "has_cube", "has_prism",
                     "has_ever",
                     "b6_",  # P10: B6 gates (bow/arrows/wm/flags; B1-5 safe, no b6_ elsewhere).
+                    "b28_",  # B28 R4: B28 gates (INFO-only; B5/B6 precedent; was count=2 stale).
                 )
             ):
                 gated_knots.append(sid)

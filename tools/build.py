@@ -76,7 +76,7 @@ import sys
 from pathlib import Path
 
 LW_ROOT = Path(__file__).resolve().parent.parent
-BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28")
+BOOKS = ("01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29")
 INKLECATE_FALLBACK = (LW_ROOT / "book01" / "tools" / "bin"
                       / "inklecate_win" / "inklecate.exe")
 
@@ -334,7 +334,7 @@ def build_book(book, skip_qa=False, skip_compile=False, skip_bin=False,
 def main(argv=None):
     ap = Parser(description="Lone Wolf single build orchestrator.")
     ap.add_argument("--book", action="append", default=[],
-                    help="book number 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28 (repeatable)")
+                    help="book number 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29 (repeatable)")
     ap.add_argument("--all", action="store_true", help="all books")
     ap.add_argument("--skip-qa", action="store_true", help="skip QA scripts")
     ap.add_argument("--skip-compile", action="store_true",
@@ -356,7 +356,7 @@ def main(argv=None):
     for b in books:
         if b not in BOOKS:
             print("ERROR: unknown --book '" + str(b)
-                  + "' (want 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28)", file=sys.stderr)
+                  + "' (want 01|02|03|04|05|06|07|08|09|10|11|12|13|14|15|16|17|18|19|20|21|22|23|24|25|26|27|28|29)", file=sys.stderr)
             return 1
     for b in books:
         rc = build_book(b, skip_qa=args.skip_qa,

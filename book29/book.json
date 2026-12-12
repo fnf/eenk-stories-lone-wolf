@@ -1,0 +1,276 @@
+{
+  "author": "Joe Dever",
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "code": "29tsoc",
+  "cover_epub": "29tsoc.epub",
+  "cover_name": "cover.jpg",
+  "cover_src": "cover.jpg",
+  "id": "29",
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "materials_dir": "29 - The Storms of Chai",
+  "number": 29,
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "enrich_p3",
+    "enrich_p4",
+    "enrich_p5",
+    "enrich_p6",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo"
+  ],
+  "section_count": 350,
+  "signal_method_note": "Final (P6/QA-GATE + R1-R3): 28-signal set as scaffolded (same names/keywords/order - Book 29 discipline set: same 16 Grand Master disciplines as Books 23-28 verified). Full 28-signal column sums locked in enrich_p6.py SIGNALS28 (combat136/dis_grand_weaponmastery10/dis_animal_mastery10/dis_deliverance1/dis_assimilance5/dis_grand_huntmastery8/dis_grand_pathsmanship3/dis_kai_surge12/dis_kai_screen15/dis_grand_nexus7/dis_telegnosis1/dis_magi_magic9/dis_kai_alchemy10/dis_curing13/dis_invisibility2/dis_psi_surge5/dis_psi_screen4/dis_divination4/rnt26/meal27/gold47/item138/evade17/death15/sommerswerd0/bow79/shield5/laumspur19). Counts live in enrich_p6.py + decisions.log, not as qa_config keys. Creation config facts (parent-verified vs source gamerulz/equipmnt/discplnz/levels/imprvdsc, exact ladder wizard-verified at P3): Books 21-28 completed range (completions 0-8, 9 veteran paths), CS RNT+25 base (+1 per completion), END RNT+30 base (+2 per completion), +1 Grand Master discipline per completion (quota 5+completions = 5-13), GWM quota 1+completions (max 9); rank_level 5-13, top tier Grand Thane = 13 disciplines (8 improved tiers incl. Grand Thane), formula CS 25+c..34+c / END 30+2c..39+2c (top tier CS33-42/END46-55, ruling A, wizard P3). Equipmnt: pouch RNT+20 cap 50, pick 5 of 10 max 2 Weapons (+ Kai Weapon outside that cap), Quiver 6 arrows, Laumspur 1 dose +4; Kai table x10 identical names/bonuses to Books 27/28 (base +5). Caps: pack 10 / Special 12 / max 2 Weapons (+ Kai Weapon) / pouch 50 Gold Crowns. Currency ruling B at P0: single GC pouch VAR cap 50; Ren maintext word scan at P0 is NOT x0 (digit+Ren x119 in 35 sect files, digit+Gold Crowns x112 - amounts/legs censused P2, conversion NOT coded at P0, no GC-only verdict recorded).",
+  "signals": [
+    {
+      "keywords": [
+        "combat skill",
+        "endurance",
+        "fight",
+        "combat"
+      ],
+      "name": "combat",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand weaponmastery",
+        "weaponmastery"
+      ],
+      "name": "dis_grand_weaponmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "animal mastery"
+      ],
+      "name": "dis_animal_mastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "deliverance"
+      ],
+      "name": "dis_deliverance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "assimilance"
+      ],
+      "name": "dis_assimilance",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand huntmastery",
+        "huntmastery"
+      ],
+      "name": "dis_grand_huntmastery",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "grand pathsmanship",
+        "pathsmanship"
+      ],
+      "name": "dis_grand_pathsmanship",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-surge"
+      ],
+      "name": "dis_kai_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-screen"
+      ],
+      "name": "dis_kai_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "nexus"
+      ],
+      "name": "dis_grand_nexus",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "telegnosis"
+      ],
+      "name": "dis_telegnosis",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "magi-magic"
+      ],
+      "name": "dis_magi_magic",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "kai-alchemy",
+        "alchemy"
+      ],
+      "name": "dis_kai_alchemy",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "curing"
+      ],
+      "name": "dis_curing",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "invisibility"
+      ],
+      "name": "dis_invisibility",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-surge"
+      ],
+      "name": "dis_psi_surge",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "psi-screen"
+      ],
+      "name": "dis_psi_screen",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "divination"
+      ],
+      "name": "dis_divination",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "random number",
+        "pick a number"
+      ],
+      "name": "rnt",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "meal",
+        "meals",
+        "eat",
+        "eats",
+        "eating",
+        "eaten",
+        "ate"
+      ],
+      "name": "meal",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "gold piece",
+        "crown",
+        "belt pouch"
+      ],
+      "name": "gold",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "backpack",
+        "weapon",
+        "special item"
+      ],
+      "name": "item",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "evade",
+        "flee"
+      ],
+      "name": "evade",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "lose all endurance",
+        "death"
+      ],
+      "name": "death",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "sommerswerd"
+      ],
+      "name": "sommerswerd",
+      "word_boundary": false
+    },
+    {
+      "keywords": [
+        "bow",
+        "bows",
+        "arrow",
+        "arrows",
+        "quiver"
+      ],
+      "name": "bow",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "shield",
+        "shields"
+      ],
+      "name": "shield",
+      "word_boundary": true
+    },
+    {
+      "keywords": [
+        "laumspur"
+      ],
+      "name": "laumspur",
+      "word_boundary": true
+    }
+  ],
+  "source_subdir": "xhtml/en/xhtml/lw/29tsoc",
+  "summary_title": "Book 29",
+  "title": "Lone Wolf 29: The Storms of Chai"
+}

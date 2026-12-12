@@ -529,6 +529,24 @@
           "extractTo": "28 - The Hunger of Sejanoz/xhtml"
         }
       ]
+    },
+    {
+      "id": "29",
+      "title": "Book 29: The Storms of Chai",
+      "lastUpdateTime": "2026-12-12T16:00:14Z",
+      "outputInk": "book29/build/full/book29_full.ink",
+      "outputName": "lonewolf29",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/epub/lw/29tsoc.epub",
+          "dest": "29 - The Storms of Chai/29tsoc.epub"
+        },
+        {
+          "url": "https://www.projectaon.org/en/xhtml/lw/29tsoc/29tsoc.zip",
+          "dest": "29 - The Storms of Chai/29tsoc.xhtml.zip",
+          "extractTo": "29 - The Storms of Chai/xhtml"
+        }
+      ]
     }
   ]
 }

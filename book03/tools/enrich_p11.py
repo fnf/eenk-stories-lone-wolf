@@ -128,17 +128,14 @@ def main():
             print("sect32 P11 present, skip")
         else:
             old_init = ("// P10: Kalkoth consume (saved ENDs or full, was2 skips K3)\n"
-                        "~ temp k1_end = kalkoth1_end\n"
-                        "{ k1_end <= 0:\n"
-                        "    ~ k1_end = 35\n"
+                        "{ kalkoth1_end == 0:\n"
+                        "    ~ kalkoth1_end = 35\n"
                         "}\n"
-                        "~ temp k2_end = kalkoth2_end\n"
-                        "{ k2_end <= 0:\n"
-                        "    ~ k2_end = 32\n"
+                        "{ kalkoth2_end == 0:\n"
+                        "    ~ kalkoth2_end = 32\n"
                         "}\n"
-                        "~ temp k3_end = kalkoth3_end\n"
-                        "{ k3_end <= 0:\n"
-                        "    ~ k3_end = 30\n"
+                        "{ kalkoth3_end == 0:\n"
+                        "    ~ kalkoth3_end = 30\n"
                         "}")
             if old_init not in knot:
                 errors.append("sect32 missing init anchor")
@@ -146,61 +143,67 @@ def main():
                 new_init = ("// P10: Kalkoth consume (saved ENDs or full, was2 skips K3)\n"
                             "// P11: -1=dead skip / 0=fresh full / >0=residual (P10 <=0 refought dead)\n"
                             "~ combat_result = \"\" // P11: clear stale (skip-safe heal-post)\n"
-                            "~ temp k1_end = kalkoth1_end\n"
-                            "{ k1_end == 0:\n"
-                            "    ~ k1_end = 35\n"
+                            "{ kalkoth1_end == 0:\n"
+                            "    ~ kalkoth1_end = 35\n"
                             "}\n"
-                            "~ temp k2_end = kalkoth2_end\n"
-                            "{ k2_end == 0:\n"
-                            "    ~ k2_end = 32\n"
+                            "{ kalkoth2_end == 0:\n"
+                            "    ~ kalkoth2_end = 32\n"
                             "}\n"
-                            "~ temp k3_end = kalkoth3_end\n"
-                            "{ k3_end == 0:\n"
-                            "    ~ k3_end = 30\n"
+                            "{ kalkoth3_end == 0:\n"
+                            "    ~ kalkoth3_end = 30\n"
                             "}")
                 knot = knot.replace(old_init, new_init, 1)
+                # tunnel-sweep: sect32 start_end/lost temp->VAR (reads after
+                # offer/combat tunnel returns crash inkcpp_cl)
+                for _o, _n in (("~ temp start_end = lw_end", "~ b3_s32_start_end = lw_end"),
+                             ("{lw_end < start_end:", "{lw_end < b3_s32_start_end:"),
+                             ("~ lost = 1", "~ b3_s32_lost = 1"),
+                             ("{lost == 1:", "{b3_s32_lost == 1:")):
+                    if _o not in knot:
+                        errors.append(f"sect32 tunnel-sweep anchor missing {_o!r}")
+                    knot = knot.replace(_o, _n, 1)
                 # K1/K2/K3 skip wrappers.
                 old_k1 = ("// P5-DONE: offer Alether pre-combat\n"
                           "-> offer_alether ->\n"
-                          "-> combat(\"Kalkoth 1\", 11, k1_end, 0, 0, 0) ->\n"
+                          "-> combat(\"Kalkoth 1\", 11, kalkoth1_end, 0, 0, 0) ->\n"
                           "{\n"
                           "- combat_result == \"dead\" or lw_dead:\n"
                           "    -> game_over\n"
                           "}\n"
                           "-> offer_alether ->\n"
-                          "-> combat(\"Kalkoth 2\", 10, k2_end, 0, 0, 0) ->\n"
+                          "-> combat(\"Kalkoth 2\", 10, kalkoth2_end, 0, 0, 0) ->\n"
                           "{\n"
                           "- combat_result == \"dead\" or lw_dead:\n"
                           "    -> game_over\n"
                           "}\n"
                           "{ kalkoth_was2 == 0:\n"
                           "-> offer_alether ->\n"
-                          "-> combat(\"Kalkoth 3\", 8, k3_end, 0, 0, 0) ->\n"
+                          "-> combat(\"Kalkoth 3\", 8, kalkoth3_end, 0, 0, 0) ->\n"
                           "} // P10: skip K3 if was2")
                 if old_k1 not in knot:
                     errors.append("sect32 missing K-block anchor")
                 else:
                     new_k = ("// P5-DONE: offer Alether pre-combat\n"
                              "// P11: skip dead (-1), fight fresh/residual (P10 always fought)\n"
-                             "{ k1_end != -1:\n"
+                             "{ kalkoth1_end != -1:\n"
                              "-> offer_alether ->\n"
-                             "-> combat(\"Kalkoth 1\", 11, k1_end, 0, 0, 0) ->\n"
+                             "-> combat(\"Kalkoth 1\", 11, kalkoth1_end, 0, 0, 0) ->\n"
                              "{\n"
                              "- combat_result == \"dead\" or lw_dead:\n"
                              "    -> game_over\n"
                              "}\n"
                              "}\n"
-                             "{ k2_end != -1:\n"
+                             "{ kalkoth2_end != -1:\n"
                              "-> offer_alether ->\n"
-                             "-> combat(\"Kalkoth 2\", 10, k2_end, 0, 0, 0) ->\n"
+                             "-> combat(\"Kalkoth 2\", 10, kalkoth2_end, 0, 0, 0) ->\n"
                              "{\n"
                              "- combat_result == \"dead\" or lw_dead:\n"
                              "    -> game_over\n"
                              "}\n"
                              "}\n"
-                             "{ kalkoth_was2 == 0 and k3_end != -1:\n"
+                             "{ kalkoth_was2 == 0 and kalkoth3_end != -1:\n"
                              "-> offer_alether ->\n"
-                             "-> combat(\"Kalkoth 3\", 8, k3_end, 0, 0, 0) ->\n"
+                             "-> combat(\"Kalkoth 3\", 8, kalkoth3_end, 0, 0, 0) ->\n"
                              "} // P11: skip K3 if was2 or dead (P10 was2-only)")
                     knot = knot.replace(old_k1, new_k, 1)
                     data[fn] = data[fn][:s] + knot + data[fn][e:]

@@ -128,10 +128,11 @@ PATCHES = {
            r"// P6: gate Weaponskill+weapon on ->255" "\n"
            r"+ {has_disc(Weaponskill) and LIST_COUNT(weapons) > 0} \1")],
     299: [("regex",
-           r"\+ ([^\n]*?)-> sect118",
+           r"\+ ([^\n]*?)-> sect118\n(\+ [^\n]*?-> sect102)",
            r"// P6: spear give-or-none + keep gate (erase on give)"
            r"\n+ {not (special ? MagicSpear)} \1-> sect118"
            r"\n+ {special ? MagicSpear} [Give Magic Spear] **Give Magic Spear** -> give299"
+           r"\n\2"
            r"\n- (give299)"
            r"\n~ special -= MagicSpear"
            r"\n**Gave Magic Spear.**"

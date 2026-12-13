@@ -383,17 +383,14 @@ def main():
             else:
                 new_init = ("~ temp start_end = lw_end\n"
                             "// P10: Kalkoth consume (saved ENDs or full, was2 skips K3)\n"
-                            "~ temp k1_end = kalkoth1_end\n"
-                            "{ k1_end <= 0:\n"
-                            "    ~ k1_end = 35\n"
+                            "{ kalkoth1_end == 0:\n"
+                            "    ~ kalkoth1_end = 35\n"
                             "}\n"
-                            "~ temp k2_end = kalkoth2_end\n"
-                            "{ k2_end <= 0:\n"
-                            "    ~ k2_end = 32\n"
+                            "{ kalkoth2_end == 0:\n"
+                            "    ~ kalkoth2_end = 32\n"
                             "}\n"
-                            "~ temp k3_end = kalkoth3_end\n"
-                            "{ k3_end <= 0:\n"
-                            "    ~ k3_end = 30\n"
+                            "{ kalkoth3_end == 0:\n"
+                            "    ~ kalkoth3_end = 30\n"
                             "}\n"
                             "// P5-DONE: offer Alether pre-combat")
                 knot = knot.replace(old_init, new_init, 1)
@@ -404,13 +401,13 @@ def main():
                 if old_k1 not in knot or old_k2 not in knot or old_k3 not in knot:
                     errors.append("sect32 missing combat anchors")
                 else:
-                    knot = knot.replace(old_k1, '-> combat("Kalkoth 1", 11, k1_end, 0, 0, 0) ->', 1)
-                    knot = knot.replace(old_k2, '-> combat("Kalkoth 2", 10, k2_end, 0, 0, 0) ->', 1)
+                    knot = knot.replace(old_k1, '-> combat("Kalkoth 1", 11, kalkoth1_end, 0, 0, 0) ->', 1)
+                    knot = knot.replace(old_k2, '-> combat("Kalkoth 2", 10, kalkoth2_end, 0, 0, 0) ->', 1)
                     # K3 was2-gated (skip if prior was 2-foe).
                     # Anchor: "-> offer_alether ->\n-> combat(\"Kalkoth 3\"... " (3rd offer).
                     # Wrap K3 offer+combat in was2==0 block.
                     old_k3block = ("-> offer_alether ->\n"
-                                   "-> combat(\"Kalkoth 3\", 8, k3_end, 0, 0, 0) ->")
+                                   "-> combat(\"Kalkoth 3\", 8, kalkoth3_end, 0, 0, 0) ->")
                     # After K2 replacement, K3 still old; handle both orders.
                     if old_k3block not in knot:
                         # Try with original full (if K3 not yet replaced).
@@ -420,7 +417,7 @@ def main():
                         else:
                             new_k3block = ("{ kalkoth_was2 == 0:\n"
                                            "-> offer_alether ->\n"
-                                           "-> combat(\"Kalkoth 3\", 8, k3_end, 0, 0, 0) ->\n"
+                                           "-> combat(\"Kalkoth 3\", 8, kalkoth3_end, 0, 0, 0) ->\n"
                                            "} // P10: skip K3 if was2")
                             knot = knot.replace(old_k3block2, new_k3block, 1)
                             # Clear after (before lost var).
@@ -433,13 +430,13 @@ def main():
                                      "~ kalkoth2_end = 0\n"
                                      "~ kalkoth3_end = 0\n"
                                      "~ kalkoth_was2 = 0 // P10: consume-clear\n"
-                                     + old_lost), 1)
+                                     + "~ b3_s32_lost = 0\n"), 1)
                                 data[fn] = data[fn][:s] + knot + data[fn][e:]
                                 kalkoth_patched += 1
                     else:
                         new_k3block = ("{ kalkoth_was2 == 0:\n"
                                        "-> offer_alether ->\n"
-                                       "-> combat(\"Kalkoth 3\", 8, k3_end, 0, 0, 0) ->\n"
+                                       "-> combat(\"Kalkoth 3\", 8, kalkoth3_end, 0, 0, 0) ->\n"
                                        "} // P10: skip K3 if was2")
                         knot = knot.replace(old_k3block, new_k3block, 1)
                         old_lost = "~ temp lost = 0"
@@ -451,7 +448,7 @@ def main():
                                  "~ kalkoth2_end = 0\n"
                                  "~ kalkoth3_end = 0\n"
                                  "~ kalkoth_was2 = 0 // P10: consume-clear\n"
-                                 + old_lost), 1)
+                                 + "~ b3_s32_lost = 0\n"), 1)
                             data[fn] = data[fn][:s] + knot + data[fn][e:]
                             kalkoth_patched += 1
 

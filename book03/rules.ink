@@ -4,6 +4,12 @@
 // B3 wizards + combat variants (Sword-gated double) + slot/red/special systems.
 // P14: Alether Drink print + vet_meals pack-aware cap.
 
+// tunnel-sweep: sect32 start_end/lost promoted temp->VAR (temp reads after
+// tunnel returns crash inkcpp_cl 'Could not find variable'; sect32 Kalkoth
+// multi-combat reads these after offer/combat tunnels + conditionals)
+VAR b3_s32_start_end = 0
+VAR b3_s32_lost = 0
+
 === function can_undo7(page) ===
 { LIST_COUNT(disciplines) != 6:
     ~ return 0

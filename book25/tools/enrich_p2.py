@@ -271,6 +271,14 @@ def _pack_cond(var):
     return "has_backpack == 1 and pack_used() < pack_cap and %s == 0" % var
 
 
+# R5/tunnel-sweep (book25): exit branches in _tunnel_pack/_tunnel_special/
+# _tunnel_jars/_tunnel_laumspur/_tunnel_gnallia/_tunnel_loot/_forfeit/
+# _hurl181 formerly ended ->-> (bare tunnel return) in sect knots entered
+# by normal divert -- inkcpp_cl pops an empty frame stack and crashes
+# (B21 R2/B29 R5 class). Exit branches now fall through their "-" gather
+# to the continuation below (next sect divert or weave; no stitch sits
+# below these gathers, and no affected sect/gather is tunnel-called).
+# p6 locks chunk ->-> count == 0. Legit rules.ink tunnels untouched.
 def _tunnel_pack(sid, pairs, leave_label="Leave them"):
     out = "// P2: take tunnel coded below (optional record sentence; pack-space gated; leave returns to knot flow)\n"
     out += "- (take%d)\n" % sid
@@ -280,7 +288,6 @@ def _tunnel_pack(sid, pairs, leave_label="Leave them"):
                 + "    **Took %s (Backpack Item).**\n" % label
                 + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -294,7 +301,6 @@ def _tunnel_special(sid, pairs, leave_label="Leave them"):
                 + "    **Took %s (Special Item).**\n" % label
                 + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -311,7 +317,6 @@ def _tunnel_jars(sid, pairs):
                 + "    **Took %s (2 doses, Backpack). Doses: {%s}.**\n" % (label, var)
                 + "    -> take%d\n" % sid)
     out += ("+ [Take none of the curatives.] **Take none of the curatives.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -327,7 +332,6 @@ def _tunnel_laumspur(sid):
             + "    **Took the Decanter. Gained {laumspur - lg%d} of 2 Potions of Laumspur. Herbs: {laumspur} doses.**\n" % sid
             + "    -> take%d\n" % sid)
     out += ("+ [Leave the Decanter.] **Leave the Decanter.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -344,7 +348,6 @@ def _tunnel_gnallia(sid):
             + "    **Recorded {gn%d} Gnallia Meals. Gnallia: {b25_gnallia_meals}.**\n" % sid
             + "    -> take%d\n" % sid)
     out += ("+ [Keep none of the Gnallia.] **Keep none of the Gnallia.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -403,7 +406,6 @@ def _tunnel_loot(sid, pack_pairs, special_pairs, packlist_pairs, weapons,
                 + "    **Took {gc%d} Gold Crowns. Pouch: {gold}/50 Gold Crowns.**\n" % sid
                 + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -427,7 +429,7 @@ def _forfeit(sid):
                 + "    ~ b25_forfeited_disc = \"%s\"\n" % lab
                 + extra
                 + "    **Forfeited the use of %s for the rest of this mission.**\n" % lab
-                + "    ->->\n")
+                )
     out += "-\n"
     return out
 
@@ -460,14 +462,14 @@ def _hurl181():
         out += ("+ { %s == 1 } [Hurl the %s.] **Hurl the %s.** ->\n" % (var, label, label)
                 + "    ~ %s = 0\n" % var
                 + "    **Hurled the %s at the pillars. Lost %s (Backpack).**\n" % (label, label)
-                + "    ->->\n")
+                )
     jars = (("b25_obhanthor_doses", "Jar of Obhanthor"), ("b25_venell_doses", "Vial of Venell"),
             ("b25_satchwort_doses", "Jar of Satchwort"), ("b25_tortwich_doses", "Vial of Tortwich"))
     for var, label in jars:
         out += ("+ { %s > 0 } [Hurl the %s.] **Hurl the %s.** ->\n" % (var, label, label)
                 + "    ~ %s = 0\n" % var
                 + "    **Hurled the %s at the pillars. Lost %s (Backpack).**\n" % (label, label)
-                + "    ->->\n")
+                )
     # R2(B25): generic pack tokens pruned to Torch -- the only generic LIST
     # token with a B25 setter (add_pack sects109/333); the clone list's other
     # 22 tokens are 0-setter dead legs (Rope/Tinderbox generic legs also
@@ -476,18 +478,18 @@ def _hurl181():
         out += ("+ { pack ? %s } [Hurl the %s (Backpack).] **Hurl the %s (Backpack).** ->\n" % (tok, tok, tok)
                 + "    ~ pack -= %s\n" % tok
                 + "    **Hurled the %s at the pillars. Lost %s (Backpack).**\n" % (tok, tok)
-                + "    ->->\n")
+                )
     out += ("+ { laumspur > 0 } [Hurl the Laumspur doses.] **Hurl the Laumspur doses.** ->\n"
             + "    ~ laumspur = 0\n"
             + "    { pack ? Herbs:\n"
             + "        ~ pack -= Herbs\n"
             + "    }\n"
             + "    **Hurled the Laumspur at the pillars. Lost Laumspur (Backpack).**\n"
-            + "    ->->\n")
+            )
     out += ("+ { meals > 0 } [Hurl a Meal.] **Hurl a Meal.** ->\n"
             + "    ~ meals = meals - 1\n"
             + "    **Hurled a Meal at the pillars. Lost Meal (Backpack).**\n"
-            + "    ->->\n")
+            )
     out += "-\n"
     return out
 

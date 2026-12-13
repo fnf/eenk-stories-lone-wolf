@@ -269,6 +269,12 @@ def _hand_rnt(sid, code):
     return ("regex", r"// TODO\(hand-rnt\)\n(?:\+ [^\n]*\n)+", code)
 
 
+# R5/tunnel-sweep (book27) CRASH FIX: leave branches in _tunnel_pack/
+# _tunnel_dose/_tunnel80/_tunnel311 formerly ended ->-> (bare tunnel
+# return) in sect knots entered by normal divert (no tunnel frame) --
+# inkcpp_cl pop_frame crash (B21 R2/B29 R5 class). Branches now fall
+# through their dash gather to the continuation below. No affected sect
+# is tunnel-called and no stitch sits below these gathers.
 def _tunnel_pack(sid, pairs, leave_label="Take nothing more and leave"):
     out = "// P2: take tunnel coded below (optional record sentence; pack-space gated; leave returns to knot flow)\n"
     out += "- (take%d)\n" % sid
@@ -278,7 +284,6 @@ def _tunnel_pack(sid, pairs, leave_label="Take nothing more and leave"):
                 + "    **Took %s (Backpack Item).**\n" % label
                 + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -292,7 +297,6 @@ def _tunnel_dose(sid, var, label, article_label):
             + "    **Picked %s (%s dose).**\n" % (label, label)
             + "    -> take%d\n" % sid)
     out += ("+ [Pick nothing and leave.] **Pick nothing and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -303,6 +307,13 @@ _LOSE_POOL = (("b27_has_red_key", "Red Key"),
               ("b27_has_flute", "Flute"))
 
 
+# R5/tunnel-sweep (book27) CRASH FIX: the {lost_count>=3} conditional and
+# the lose-no-more exit formerly ended ->-> (tunnel return) -- plain
+# deletion of the conditional would fall through to the lose choices and
+# allow losing >3 items, so it now diverts to lose72_done (the former
+# unnamed dash-continuation gather, now named; lose-no-more falls through
+# it). Sect72 is entered by normal divert (no tunnel frame): bare ->->
+# popped an empty frame stack (B21 R2/B29 R5 class).
 def _tunnel_lose72():
     sid = 72
     out = ("// P2: Claw loss + choice erase coded below (source must-erase sentence: Claw of Naar plus any 3 Backpack Items of your choosing; forced tunnel, leave gated on pool-empty)\n"
@@ -317,7 +328,7 @@ def _tunnel_lose72():
            + "~ b27_lost_count = 0\n"
            + "- (lose72)\n"
            + "{ b27_lost_count >= 3:\n"
-           + "    ->->\n"
+           + "    -> lose72_done\n"
            + "}\n")
     for var, label in _LOSE_POOL:
         out += ("+ { %s == 1 } [Lose the %s.] **Lose the %s.** ->\n" % (var, label, label)
@@ -352,8 +363,7 @@ def _tunnel_lose72():
             + "    **Lost Meal (Backpack).**\n"
             + "    -> lose72\n")
     out += ("+ { b27_has_losable_pack_item() == 0 } [Lose no more items.] **Lose no more items.** ->\n"
-            + "    ->->\n"
-            + "-\n")
+            + "- (lose72_done)\n")
     return out
 
 
@@ -393,7 +403,6 @@ def _tunnel80():
             + "    ~ b27_loot80_page = 0\n"
             + "    -> take80\n")
     out += ("+ [Take nothing more and leave.] **Take nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -439,7 +448,6 @@ def _tunnel311():
             + "    ~ b27_loot311_page = 0\n"
             + "    -> take311\n")
     out += ("+ [Take nothing more and leave.] **Take nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 

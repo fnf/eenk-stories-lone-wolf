@@ -134,6 +134,10 @@ VAR b11_stashed_vashna = 0
 VAR b11_stashed_weapons = ()
 VAR b11_stashed_pack = ()
 VAR b11_stashed_special = ()
+// tunnel-sweep: win_branch save/restore promoted temp->VAR (temp read in an
+// assignment after tunnel return + conditionals crashes inkcpp_cl
+// 'Could not find variable'; sect201 restores lw_cs from this)
+VAR b11_saved201 = 0
 
 === function b11_circle_cs() ===
 ~ temp n = 0

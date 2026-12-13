@@ -145,11 +145,11 @@ land per-phase; enrich_p1 audit-only at P1), `decisions.log`, thin
 precedent).
 
 Pipeline note: `tools/build.py --book 26` passes gen_crt -> ingest
--> draft -> enrich_p1..enrich_p6 (audit-only, 1461 checks at R3) ->
-fix_bold_cond -> compile (JSON 814165B md5 d5d371003af8813d4fb6f13ec2325f71 /
-plain BIN 666448B md5 144d2f041ccf20ebe974e98e943096d5 at R3,
-deterministic x2 + plain restore after snapshot; snapshot BIN
-510eaef0/.media a886adf1 (unchanged)/.eenk 6945b6b5) -> qa_full PASS -> qa_fuzz PASS
+-> draft -> enrich_p1..enrich_p6 (audit-only, 1462 checks at R3 + tunnel-sweep lock) ->
+fix_bold_cond -> compile (JSON 814146B md5 f45176bb06ea28f75e07ff1162e46bd1 /
+plain BIN 666112B md5 0ef840eb58c617dc9f1bc7e15d8c63a9,
+deterministic x2 at tunnel-sweep; R3 finals + snapshot in
+decisions r3-baseline) -> qa_full PASS -> qa_fuzz PASS
 (RNT_UNIT 68/68 + DIRECTED_BOOK26=OK) -> qa_montecarlo PASS
 (ASSERT PASS). First full run had stopped at qa_fuzz RNT_UNIT
 67/68 (sect166 bespoke top band, GH+2-only) -- resolved at QA-GATE

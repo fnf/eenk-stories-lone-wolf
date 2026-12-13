@@ -914,6 +914,15 @@ def main():
     chk(jpeg_dims(FULL / "cover.jpg") == (480, 800),
         "cover.jpg dims drift (want 480x800)")
 
+    # --- R5/tunnel-sweep: tunnel-return crash lock ----------------------
+    # Section knots are entered by normal divert; a bare ->-> (tunnel
+    # return) in a weave branch pops an empty frame stack and crashes
+    # inkcpp_cl at runtime (B21 R2/B29 R5 class). Exit branches now
+    # fall through their "-" gather. Legit tunnels live in rules.ink,
+    # never in section chunks (book19 R5/tunnel-sweep).
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep book19 lock)")
+
     # --- qa_config final locks (item 7) -----------------------------------
     chk(qacfg.get("expected_combat_knots") == 32
         and qacfg.get("expected_combat_blocks") == 32

@@ -77,15 +77,14 @@ PATCHES = {
            "    -> game_over\n"
            "}\n")],
     233: [("regex",
-           r"\+ ([^\n]*?)-> sect37",
+           r"\+ ([^\n]*?)-> sect37\n\+ ([^\n]*?)-> sect148\n(\+ [^\n]*?-> sect292)",
            r"// P4: fares 3/1/0 via stitches (->292 free)"
            r"\n+ {gold >= 3} \1-> pay233a"
+           r"\n+ {gold >= 1} \2-> pay233b"
+           r"\n\3"
            r"\n- (pay233a)"
            r"\n~ add_gold(-3)"
-           r"\n-> sect37"),
-          ("regex",
-           r"\+ ([^\n]*?)-> sect148",
-           r"+ {gold >= 1} \1-> pay233b"
+           r"\n-> sect37"
            r"\n- (pay233b)"
            r"\n~ add_gold(-1)"
            r"\n-> sect148")],
@@ -139,9 +138,10 @@ PATCHES = {
           "~ lw_end = lw_end_max\n"
           "~ add_laumspur_potion(1)")],
     41: [("regex",
-          r"\+ ([^\n]*?)-> sect194",
+          r"\+ ([^\n]*?)-> sect194\n(\+ [^\n]*?-> sect251)",
           r"// P4: sleep +1 capped via stitch (194 multi-inbound)"
           r"\n+ \1-> sleep41"
+          r"\n\2"
           r"\n- (sleep41)"
           r"\n~ lw_end = lw_end + 1"
           r"\n{ lw_end > lw_end_max:"
@@ -170,8 +170,9 @@ PATCHES = {
           "    ~ lw_end = lw_end_max\n"
           "}"),
          ("regex",
-          r"\+ ([^\n]*?)-> sect56",
-          r"+ {gold >= 2} \1-> pay72"
+          r"(\+ [^\n]*?-> sect226\n)\+ ([^\n]*?)-> sect56\n(\+ [^\n]*?-> sect276)",
+          r"\1+ {gold >= 2} \2-> pay72"
+          r"\n\3"
           r"\n- (pay72)"
           r"\n~ add_gold(-2)"
           r"\n-> sect56")],
@@ -217,14 +218,13 @@ PATCHES = {
            "// TODO(mech-gold)",
            "// P4: fares 3/1/0 via stitches (->292 free)"),
           ("regex",
-           r"\+ ([^\n]*?)-> sect37",
+           r"\+ ([^\n]*?)-> sect37\n\+ ([^\n]*?)-> sect148\n(\+ [^\n]*?-> sect292)",
            r"+ {gold >= 3} \1-> pay117a"
+           r"\n+ {gold >= 1} \2-> pay117b"
+           r"\n\3"
            r"\n- (pay117a)"
            r"\n~ add_gold(-3)"
-           r"\n-> sect37"),
-          ("regex",
-           r"\+ ([^\n]*?)-> sect148",
-           r"+ {gold >= 1} \1-> pay117b"
+           r"\n-> sect37"
            r"\n- (pay117b)"
            r"\n~ add_gold(-1)"
            r"\n-> sect148")],
@@ -312,8 +312,9 @@ PATCHES = {
            "// TODO(mech-gold)",
            "// P4: room 1 via stitch (->25 free)"),
           ("regex",
-           r"\+ ([^\n]*?)-> sect314",
+           r"\+ ([^\n]*?)-> sect314\n(\+ [^\n]*?-> sect25)",
            r"+ {gold >= 1} \1-> pay168"
+           r"\n\2"
            r"\n- (pay168)"
            r"\n~ add_gold(-1)"
            r"\n-> sect314")],
@@ -392,9 +393,10 @@ PATCHES = {
            "// TODO(mech-item)",
            "// P4: FP item (Seal shown, assumed held)")],
     226: [("regex",
-           r"\+ ([^\n]*?)-> sect56",
+           r"\+ ([^\n]*?)-> sect56\n(\+ [^\n]*?-> sect276)",
            r"// P4: room pay-gate 2 via stitch (56 multi-inbound)"
            r"\n+ {gold >= 2} \1-> pay226"
+           r"\n\2"
            r"\n- (pay226)"
            r"\n~ add_gold(-2)"
            r"\n-> sect56")],
@@ -567,8 +569,9 @@ PATCHES = {
            "// TODO(mech-gold)",
            "// P4: toll 1 via stitch (->50 free)"),
           ("regex",
-           r"\+ ([^\n]*?)-> sect249",
+           r"\+ ([^\n]*?)-> sect249\n(\+ [^\n]*?-> sect50)",
            r"+ {gold >= 1} \1-> pay339"
+           r"\n\2"
            r"\n- (pay339)"
            r"\n~ add_gold(-1)"
            r"\n-> sect249")],
@@ -579,8 +582,9 @@ PATCHES = {
            r"\+ ([^\n]*?-> sect72)",
            r"+ {gold >= 1} \1"),
           ("regex",
-           r"\+ ([^\n]*?)-> sect56",
+           r"\+ ([^\n]*?)-> sect56\n(\+ [^\n]*?-> sect226)",
            r"+ {gold >= 2} \1-> pay342"
+           r"\n\2"
            r"\n- (pay342)"
            r"\n~ add_gold(-2)"
            r"\n-> sect56")],

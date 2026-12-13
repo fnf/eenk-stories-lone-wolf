@@ -20,6 +20,7 @@ QA = {
     "book": "10",
     "full_json": "book10_full.json",
     "orphan_allow": [30],
+    "state_bfs_allow": [219],  # QA_STATE_BFS ruled-keep closed leg sect219 (decisions.log p2-gates-carry/p2-memory-flags/p13-audit)
     # --- qa_full ---
     "combat_call_re": r"->\s*combat(_win_branch_temp|_win_branch|_rnt_trap|_capped|_surprise|_temp)?\(",
     "capped_re": r"combat_capped\([^,]+,\s*\d+,\s*\d+,\s*(\d+),\s*(\d+),\s*\d+,\s*(\d+)\)",

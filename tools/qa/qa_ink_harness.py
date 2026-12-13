@@ -16,6 +16,17 @@ transcript are checked against invariants (END in 1..max while alive,
 never entered dead, gold/pack within caps, counters non-negative,
 weapons <= 2, no duplicate pack items). Ledger + `--rnt` may combine.
 
+`--boundary CASE` (repeatable) auto-enables `--ledger` and, per case,
+injects probe setters + at most one real helper call at the sect1 head
+only (before the tracker line there, so observation 0 is the post-probe
+state; persistent VARs only, never temps). Oracle: obs0 exact values +
+whole-run crash-freedom. Negative cases report EXPECTED when obs0 shows
+exactly the single expected violation. `--boundary` defaults the play
+policy to `advance`; snapshot/restore is not run in boundary mode.
+Pack cases need pack_used() == LIST_COUNT(pack)+meals (B01/B02); other
+books SKIP. Gold gain fn is detected from the book's rules.ink
+(bNN_gain_* if present, else toolkit add_gold); no qa_config keys.
+
 Output is counts/hashes/exit codes only — NEVER story text.
 Exit 0 pass, 1 harness fail, 2 usage/env error. Stdlib only.
 
@@ -57,6 +68,19 @@ LEDGER_RE = re.compile(
     r";PU(-?\d+);PC(-?\d+);HP(-?\d+);LS(-?\d+);DE(\d+)"
     r";PN(\d+);WN(\d+);SN(\d+);DN(\d+)"
     r";P:([^;]*);W:([^;]*);S:([^;]*);DI:([^;]*);ENDLEDGER")
+
+SECT1_HEADER_RE = re.compile(r"^===+\s*sect1\s*===+\s*$")
+BOUNDARY_CASES = ("end_low_heal", "end_full_noop", "end_clamp",
+                  "end_zero", "end_over", "gold_gain_cap", "gold_floor",
+                  "gold_over", "weapons_add", "weapons_refuse",
+                  "weapons_over", "pack_fill", "pack_over")
+BOUNDARY_NEG_VIOL = {
+    "end_zero": "dead_at_sect_entry",
+    "end_over": "end_over_max",
+    "gold_over": "gold_out_of_range",
+    "weapons_over": "weapons_over_2",
+    "pack_over": "pack_over_cap",
+}
 
 
 def resolve_tool(env_name, path_names, candidates):
@@ -264,9 +288,12 @@ def play_fixed(cpp, json_path, snap_path, n_choices, timeout_s=120):
     return p.returncode, p.stdout, p.stderr
 
 
-def build_variant(book, inklecate, td, rnt_digit=None, ledger=False):
+def build_variant(book, inklecate, td, rnt_digit=None, ledger=False,
+                  boundary_case=None):
     """Scratch tree mirroring LW layout; optional constant roll_rnt()
-    patch and/or LEDGER tracker injection at every sect knot head."""
+    patch and/or LEDGER tracker injection at every sect knot head.
+    boundary_case additionally emits that case's probe setters (+ <=1
+    helper call) at the sect1 head only, before its tracker line."""
     root = pathlib.Path(td) / "lw"
     engine_dst = root / "engine"
     engine_dst.mkdir(parents=True)
@@ -283,13 +310,21 @@ def build_variant(book, inklecate, td, rnt_digit=None, ledger=False):
             lines = ink.read_text(encoding="utf-8").splitlines()
             out_lines = []
             n_injected = 0
+            n_probe = 0
+            probe = (boundary_probe_lines(book, boundary_case)
+                     if boundary_case else [])
             for ln in lines:
                 out_lines.append(ln)
                 if SECT_HEADER_RE.match(ln.strip()):
+                    if boundary_case and SECT1_HEADER_RE.match(ln.strip()):
+                        out_lines.extend(probe)
+                        n_probe += 1
                     out_lines.append(TRACKER_LINE)
                     n_injected += 1
             if n_injected == 0:
                 raise RuntimeError("ledger injection: no sect headers")
+            if boundary_case and n_probe > 1:
+                raise RuntimeError("boundary probe: sect1 heads > 1")
             (full_dst / ink.name).write_text("\n".join(out_lines) + "\n",
                                              encoding="utf-8")
         else:
@@ -329,6 +364,206 @@ def book_gold_cap(book):
     code = "\n".join(line.split("//", 1)[0] for line in text.splitlines())
     caps = [int(m) for m in re.findall(r"gold\s*>\s*(\d+)", code) if int(m) > 0]
     return max(caps) if caps else 50
+
+
+def _gain_fn_name(book):
+    """Book gold-gain helper: bNN_gain_* in rules.ink if present
+    (B23 b23_gain_lune cap200, B24-B29 bNN_gain_gold), else toolkit."""
+    rules = LW_ROOT / ("book" + book) / "rules.ink"
+    try:
+        text = rules.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return "add_gold"
+    names = re.findall(r"=== function (b\d+_gain_\w+)\(n\)", text)
+    pref = "b%d_gain_" % int(book)
+    for name in names:
+        if name.startswith(pref):
+            return name
+    return names[0] if names else "add_gold"
+
+
+def _pack_used_simple(book):
+    """True iff rules.ink pack_used() is exactly LIST_COUNT(pack)+meals
+    (B01/B02 count mode; B03-05 slot mode, B06+ toggle terms -> False)."""
+    rules = LW_ROOT / ("book" + book) / "rules.ink"
+    try:
+        text = rules.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return False
+    m = re.search(r"=== function pack_used\(\) ===\n(.*?)(?=\n=== |\Z)",
+                  text, re.S)
+    if not m:
+        return False
+    body = "\n".join(line.split("//", 1)[0]
+                     for line in m.group(1).splitlines())
+    return "".join(body.split()) == "~returnLIST_COUNT(pack)+meals"
+
+
+def boundary_skip_reason(book, case):
+    """None if the case is runnable on this book, else a short reason."""
+    if case in ("pack_fill", "pack_over") and not _pack_used_simple(book):
+        return "pack_used_not_simple"
+    if case == "gold_floor" and _gain_fn_name(book) != "add_gold":
+        return "gold_floor_toolkit_only"
+    return None
+
+
+def boundary_probe_lines(book, case):
+    """Setter (+ <=1 helper call) lines for the sect1-head probe.
+    Relative values only: END vs live lw_end_max, pack vs live pack_cap,
+    gold vs the python-side book_gold_cap(). Persistent VARs only."""
+    cap = book_gold_cap(book)
+    gain = _gain_fn_name(book)
+    drink = ["~ healing_potion = 1", "~ pack += HealingPotion",
+             "~ drink_healing_potion()"]
+    if case == "end_low_heal":
+        return ["~ lw_dead = 0", "~ lw_end = 1"] + drink
+    if case == "end_full_noop":
+        return ["~ lw_dead = 0", "~ lw_end = lw_end_max"] + drink
+    if case == "end_clamp":
+        return ["~ lw_dead = 0", "~ lw_end = lw_end_max - 2"] + drink
+    if case == "end_zero":
+        return ["~ lw_dead = 0", "~ lw_end = 0", "~ check_death()"]
+    if case == "end_over":
+        return ["~ lw_dead = 0", "~ lw_end = lw_end_max + 1"]
+    if case == "gold_gain_cap":
+        return ["~ gold = %d" % (cap - 1), "~ %s(2)" % gain]
+    if case == "gold_floor":
+        return ["~ gold = 0", "~ add_gold(-1)"]
+    if case == "gold_over":
+        return ["~ gold = %d" % (cap + 1)]
+    if case == "weapons_add":
+        return ["~ weapons = (Axe)", "~ add_weapon(Sword)"]
+    if case == "weapons_refuse":
+        return ["~ weapons = (Axe, Sword)", "~ add_weapon(Dagger)"]
+    if case == "weapons_over":
+        return ["~ weapons = (Axe, Sword, Dagger)"]
+    if case == "pack_fill":
+        return ["~ has_backpack = 1", "~ pack = ()",
+                "~ meals = pack_cap - 1", "~ add_meals(1)",
+                "~ add_pack(Key)"]
+    if case == "pack_over":
+        return ["~ has_backpack = 1",
+                "~ pack = (Rope, Potion, Key, Flask, Scroll, Gem, Amulet, Herbs)",
+                "~ meals = 1"]
+    return []
+
+
+def boundary_expect_ok(case, o, cap):
+    """Exact obs0 field oracle per case (ledger fields only)."""
+    if case == "end_low_heal":
+        return o["end"] == 5 and o["healing"] == 0
+    if case == "end_full_noop":
+        return o["end"] == o["end_max"] and o["healing"] == 1
+    if case == "end_clamp":
+        return o["end"] == o["end_max"] and o["healing"] == 0
+    if case == "end_zero":
+        return o["end"] == 0 and o["dead"] == 1
+    if case == "end_over":
+        return o["end"] == o["end_max"] + 1
+    if case == "gold_gain_cap":
+        return o["gold"] == cap
+    if case == "gold_floor":
+        return o["gold"] == 0
+    if case == "gold_over":
+        return o["gold"] == cap + 1
+    if case == "weapons_add":
+        return o["weap_n"] == 2
+    if case == "weapons_refuse":
+        return o["weap_n"] == 2
+    if case == "weapons_over":
+        return o["weap_n"] == 3
+    if case == "pack_fill":
+        return o["pack_used"] == o["pack_cap"] and o["pack_n"] == 0
+    if case == "pack_over":
+        return (o["pack_n"] == 8 and o["meals"] == 1
+                and o["pack_used"] == 9)
+    return False
+
+
+def _run_boundary(args, cap, cpp):
+    """--boundary driver: one scratch variant + play run per case.
+    Prints one BOUNDARY line per case (counts/fields only)."""
+    inklecate = resolve_inklecate()
+    if not inklecate:
+        print("ERROR: inklecate not found (set $INKLECATE)", file=sys.stderr)
+        return 2
+    policy = args.policy or "advance"
+    any_fail = False
+    with tempfile.TemporaryDirectory() as td:
+        for case in args.boundary:
+            skip = boundary_skip_reason(args.book, case)
+            if skip:
+                print("BOUNDARY book=%s case=%s result=SKIP(%s)"
+                      % (args.book, case, skip))
+                continue
+            case_td = pathlib.Path(td) / ("case_" + case)
+            case_td.mkdir(parents=True, exist_ok=True)
+            try:
+                play_json = build_variant(args.book, inklecate, str(case_td),
+                                          rnt_digit=args.rnt, ledger=True,
+                                          boundary_case=case)
+            except Exception as exc:
+                any_fail = True
+                detail = str(exc).replace(" ", "_")[:80]
+                print("BOUNDARY book=%s case=%s result=FAIL "
+                      "reason=compile_failed detail=%s obs0=none"
+                      % (args.book, case, detail))
+                continue
+            scratch = case_td / "play"
+            scratch.mkdir(exist_ok=True)
+            json_copy = scratch / play_json.name
+            shutil.copyfile(play_json, json_copy)
+            rng = random.Random(args.seed)
+            res = play_interactive(cpp, json_copy, scratch / "play.err",
+                                   policy, rng, args.steps, snapshot_at=None)
+            err_bytes = (scratch / "play.err").stat().st_size
+            obs = parse_ledger(res.stdout)
+            reasons = []
+            if res.timed_out:
+                reasons.append("timeout")
+            if res.rc != 0:
+                reasons.append("play_rc=%s" % res.rc)
+            if err_bytes:
+                reasons.append("stderr_bytes=%d" % err_bytes)
+            if not obs:
+                reasons.append("no_obs0")
+                any_fail = True
+                print("BOUNDARY book=%s case=%s result=FAIL reason=%s "
+                      "obs0=none prompts=%d play_rc=%s"
+                      % (args.book, case, ",".join(reasons),
+                         res.prompts, res.rc))
+                continue
+            o0 = obs[0]
+            vc, _summ = check_ledger([o0], cap)
+            viol0 = dict(sorted(vc.items()))
+            if not boundary_expect_ok(case, o0, cap):
+                reasons.append("obs0_mismatch")
+            neg = BOUNDARY_NEG_VIOL.get(case)
+            if neg:
+                if viol0 != {neg: 1}:
+                    reasons.append("viol0_mismatch")
+                result = "EXPECTED" if not reasons else "FAIL"
+            else:
+                if vc:
+                    reasons.append("viol0")
+                result = "PASS" if not reasons else "FAIL"
+            if result == "FAIL":
+                any_fail = True
+            print("BOUNDARY book=%s case=%s result=%s "
+                  "E=%d EM=%d CS=%d G=%d M=%d PU=%d PC=%d HP=%d LS=%d "
+                  "DE=%d PN=%d WN=%d SN=%d DN=%d prompts=%d play_rc=%s "
+                  "viol0=%s%s"
+                  % (args.book, case, result,
+                     o0["end"], o0["end_max"], o0["cs"], o0["gold"],
+                     o0["meals"], o0["pack_used"], o0["pack_cap"],
+                     o0["healing"], o0["laumspur"], o0["dead"],
+                     o0["pack_n"], o0["weap_n"], o0["spec_n"], o0["disc_n"],
+                     res.prompts, res.rc, viol0 if viol0 else 0,
+                     (" reason=" + ",".join(reasons)) if reasons else ""))
+    print("QA_INK_HARNESS book=%s %s"
+          % (args.book, "FAIL" if any_fail else "PASS"))
+    return 1 if any_fail else 0
 
 
 def _list_tokens(field):
@@ -412,12 +647,18 @@ def main(argv=None):
     ap.add_argument("--steps", type=int, default=300,
                     help="max prompts to drive in the play run (default 300)")
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--policy", choices=("first", "last", "advance", "random"), default="first")
+    ap.add_argument("--policy", choices=("first", "last", "advance", "random"), default=None,
+                    help="default first (advance under --boundary)")
     ap.add_argument("--rnt", type=int, default=None,
                     help="0..9 forces every roll_rnt() to this digit (variant compile)")
     ap.add_argument("--ledger", action="store_true",
                     help="inject LEDGER tracker at every sect head (variant "
                          "compile); check END/gold/pack invariants per entry")
+    ap.add_argument("--boundary", action="append", choices=BOUNDARY_CASES,
+                    default=None, metavar="CASE",
+                    help="boundary probe case (repeatable); auto-enables "
+                         "--ledger, injects setters+<=1 helper call at the "
+                         "sect1 head only, defaults policy to advance")
     ap.add_argument("--snapshot-at", type=int, default=25,
                     help="prompt # at which to snapshot with -1 (0 disables)")
     ap.add_argument("--restore-steps", type=int, default=5)
@@ -428,6 +669,8 @@ def main(argv=None):
     if args.rnt is not None and not (0 <= args.rnt <= 9):
         print("ERROR: --rnt wants 0..9", file=sys.stderr)
         return 2
+    policy = args.policy or ("advance" if args.boundary else "first")
+    ledger = args.ledger or bool(args.boundary)
     cpp = resolve_inkcpp()
     if not cpp:
         print("ERROR: inkcpp_cl not found (set $INKCPP_CL; see TOOLCHAIN.md)",
@@ -440,10 +683,13 @@ def main(argv=None):
               % (src_json, args.book), file=sys.stderr)
         return 2
 
+    if args.boundary:
+        return _run_boundary(args, book_gold_cap(args.book), cpp)
+
     fails = []
     with tempfile.TemporaryDirectory() as td:
         play_json = src_json
-        if args.rnt is not None or args.ledger:
+        if args.rnt is not None or ledger:
             inklecate = resolve_inklecate()
             if not inklecate:
                 print("ERROR: inklecate not found (set $INKLECATE)",
@@ -452,13 +698,13 @@ def main(argv=None):
             try:
                 play_json = build_variant(args.book, inklecate, td,
                                           rnt_digit=args.rnt,
-                                          ledger=args.ledger)
+                                          ledger=ledger)
             except Exception as exc:  # message carries counts/codes only
                 print("ERROR: variant build failed: %s" % exc, file=sys.stderr)
                 return 2
             if args.rnt is not None:
                 print("RNT_VARIANT digit=%d compile_rc=0" % args.rnt)
-            if args.ledger:
+            if ledger:
                 print("LEDGER_VARIANT injected=sect_head compile_rc=0")
         scratch = pathlib.Path(td) / "play"
         scratch.mkdir(exist_ok=True)
@@ -467,7 +713,7 @@ def main(argv=None):
         rng = random.Random(args.seed)
         snap_at = args.snapshot_at if args.snapshot_at and args.snapshot_at > 0 else None
         res = play_interactive(cpp, json_copy, scratch / "play.err",
-                               args.policy, rng, args.steps,
+                               policy, rng, args.steps,
                                snapshot_at=snap_at)
         err_bytes = (scratch / "play.err").stat().st_size
         hist = dict(sorted(res.choice_hist.items()))
@@ -485,7 +731,7 @@ def main(argv=None):
             fails.append("play_stderr_bytes=%d" % err_bytes)
         if res.prompts == 0:
             fails.append("play_no_prompts")
-        if args.ledger:
+        if ledger:
             obs = parse_ledger(res.stdout)
             viol, summ = check_ledger(obs, book_gold_cap(args.book))
             vtxt = dict(sorted(viol.items())) if viol else 0

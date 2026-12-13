@@ -231,7 +231,7 @@ PATCHES = {
     245: [("str",
           '// TODO(temp-mods)\n-> combat("Ciquali", 21, 36, 0, 0, 0) ->',
           '// P1: +2 whole + timed <=4->169 else->309 (win_branch save)\n'
-          '~ temp saved245 = lw_cs\n'
+          '~ b10_saved245 = lw_cs\n'
           '~ lw_cs = lw_cs + 2\n'
           '-> combat_win_branch("Ciquali", 21, 36, 0, 99) ->'),
         ("regex",
@@ -239,13 +239,13 @@ PATCHES = {
           r"\+ \[[^\n]*?-> sect169\n\+ \[[^\n]*?-> sect309\n",
           '{\n'
           '- combat_result == "dead":\n'
-          '    ~ lw_cs = saved245\n'
+          '    ~ lw_cs = b10_saved245\n'
           '    -> game_over\n'
           '- combat_result == "timeout":\n'
-          '    ~ lw_cs = saved245\n'
+          '    ~ lw_cs = b10_saved245\n'
           '    -> sect309\n'
           '}\n'
-          '~ lw_cs = saved245\n'
+          '~ lw_cs = b10_saved245\n'
           '{ b10_win_rounds <= 4:\n'
           '    -> sect169\n'
           '- else:\n'

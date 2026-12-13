@@ -376,6 +376,12 @@ def _shop_tunnel(sid, items, sell_price, note, page=False, karmo=False):
     #   drink in the same visit stays hidden until the next combat
     #   clears the active flag at its exits (roll-lose per dose
     #   still applies across separate visits combats).
+    # R5 CRASH FIX: the leave leg formerly ended ->-> (tunnel return)
+    # in a normal-divert sect knot -- inkcpp_cl pops an empty frame
+    # stack (runtime exception; B21 R2 class, harness sect291).
+    # Non-karmo shops fall through the "-" gather to the continuation
+    # below; karmo shops divert to shop{sid}_done, placed after the
+    # karmo_drink stitch (fallthrough would run the drink code).
     out = ("// P2: %s\n" % note
            + ("~ b29_shop%d_page = 0\n" % sid if page else "")
            + "- (shop%d)\n" % sid)
@@ -453,7 +459,7 @@ def _shop_tunnel(sid, items, sell_price, note, page=False, karmo=False):
                 + "    ~ b29_shop%d_page = 0\n" % sid
                 + "    -> shop%d\n" % sid)
     out += ("+ [Buy nothing more and leave.] **Buy nothing more and leave.** ->\n"
-            + "    ->->\n"
+            + ("    -> shop%d_done\n" % sid if karmo else "")
             + ("- (shop%d_exit)\n" % sid if page else "-\n"))
     if karmo:
         out += ("- (karmo_drink%d)\n" % sid
@@ -472,10 +478,18 @@ def _shop_tunnel(sid, items, sell_price, note, page=False, karmo=False):
                 + "    }\n"
                 + "    ~ b29_karmo_active = 1\n"
                 + "    {\"\"}**Karmo will double your ENDURANCE for the next combat.**\n"
-                + "    -> shop%d\n" % sid)
+                + "    -> shop%d\n" % sid
+                + "- (shop%d_done)\n" % sid)
     return out
 
 
+# R5 CRASH FIX (all sect-knot gathers in this file): exit branches
+# formerly ended ->-> (tunnel return) with no tunnel frame -- crashes
+# inkcpp_cl (minimal repro rc1 pop_frame; fallthrough variant rc0;
+# B21 R2 class, harness sect291). Exit branches now fall through
+# their "-" gather to the continuation below (shop karmo exception:
+# see _shop_tunnel). p6 locks chunk tunnel-return count == 0.
+# Legit tunnel returns in rules.ink/engine untouched.
 def _tunnel105():
     out = ("// P2: buy+sell coded below (buy Oxydine4/Laumspur5/Alether6/Malavan6 GC; sell potion 2GC deterministic dose pool; sell Karmo 20GC gated; leave flow kept below)\n"
            + "- (shop105)\n")
@@ -510,7 +524,6 @@ def _tunnel105():
             + "    {\"\"}**Gained {gain105k} Gold Crowns. Pouch: {gold}/50 Gold Crowns.**\n"
             + "    -> shop105\n")
     out += ("+ [Buy and sell nothing more and leave.] **Buy and sell nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -531,7 +544,6 @@ def _tunnel199():
                 + "    {\"\"}**Took %s. %s doses: {%s}.**\n" % (label, label, var)
                 + "    -> take199\n")
     out += ("+ [Take nothing more and leave.] **Take nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -546,9 +558,8 @@ def _tunnel176():
                 % (var, label, label)
                 + "    ~ %s = %s + 1\n" % (var, var)
                 + "    {\"\"}**Took %s. %s doses: {%s}.**\n" % (label, label, var)
-                + "    ->->\n")
+                )
     out += ("+ [Take none of them.] **Take none of them.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -587,7 +598,6 @@ def _tunnel344():
             + "    ~ b29_armoury_page = 0\n"
             + "    -> take344\n")
     out += ("+ [Take nothing more and leave.] **Take nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -597,7 +607,7 @@ def _tunnel72_ring():
            + "+ { b29_has_kenga_ring == 0 and b29_special_count() < 12 } [Take the Kenga Ring.] **Take the Kenga Ring.** ->\n"
            + "    ~ b29_has_kenga_ring = 1\n"
            + "    {\"\"}**Took Kenga Ring (Special Item).**\n"
-           + "    ->->\n")
+           )
     out += ("+ { b29_has_kenga_ring == 0 and b29_special_count() >= 12 } [Take the Kenga Ring.] **Take the Kenga Ring.** ->\n"
             + "    ~ temp disc72 = b29_lose_one_special()\n"
             + "    { disc72 == 1:\n"
@@ -610,9 +620,8 @@ def _tunnel72_ring():
             + "        ~ b29_has_kenga_ring = 1\n"
             + "        {\"\"}**Took Kenga Ring (Special Item).**\n"
             + "    }\n"
-            + "    ->->\n")
+            )
     out += ("+ [Leave the ring.] **Leave the ring.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -639,10 +648,8 @@ def _wager_tunnel(sid, note, box_gather=False):
             + "    ~ b29_wager = %s\n" % s
             + "    ~ temp paid%d = b29_pay_gold(%s)\n" % (sid, s)
             + "    {\"\"}**Wagered {paid%d} Gold Crowns. Pouch: {gold}/50 Gold Crowns.**\n" % sid
-            + "    ->->\n"
             + "+ [Place no wager.] **Place no wager.** ->\n"
             + "    ~ b29_wager = 0\n"
-            + "    ->->\n"
             + ("- (wager%d_box)\n" % sid if box_gather else "-\n"))
 
 

@@ -190,6 +190,38 @@ def main():
         errors.append("cover.jpg missing in build/full (want draft EPUB 480x800)")
     elif cover.stat().st_size < 50000:
         errors.append(f"cover.jpg too small {cover.stat().st_size}B (want ~193KB 480x800)")
+    # --- tunnel-sweep: temp-in-tunnel crash lock (sect5 prize5) ----------
+    # A temp declared in a knot is invisible inside a tunnel-called
+    # stitch of the same knot (inkcpp_cl "Could not find variable" on
+    # sect5 entry: -> prize5 -> with took5 declared outside). Lock: no
+    # same-knot stitch tunnel call whose target span references a temp
+    # declared before the call in that knot.
+    for fname in CHUNKS:
+        text = read_text(FULL / fname)
+        _head, spans = split_knots(text)
+        for sid, s, e in spans:
+            klines = text[s:e].splitlines()
+            stitches = {}
+            for pos, ln in enumerate(klines):
+                gm = re.match(r"-\s*\((\w+)\)", ln.strip())
+                if gm:
+                    stitches[gm.group(1)] = pos
+            temps = {}
+            for pos, ln in enumerate(klines):
+                tm = re.search(r"~\s*temp\s+(\w+)", ln)
+                if tm and tm.group(1) not in temps:
+                    temps[tm.group(1)] = pos
+            for pos, ln in enumerate(klines):
+                cm = re.search(r"->\s*(\w+)\s*->", ln)
+                if not cm or cm.group(1) not in stitches:
+                    continue
+                spos = stitches[cm.group(1)]
+                ends = [q for q in stitches.values() if q > spos]
+                epos = (min(ends) - 1) if ends else len(klines) - 1
+                body = "\n".join(klines[spos:epos + 1])
+                for tname, tpos in temps.items():
+                    if tpos < pos and re.search(rf"\b{re.escape(tname)}\b", body):
+                        errors.append(f"sect{sid} temp {tname} used inside tunnel-called stitch {cm.group(1)} (tunnel-sweep crash lock)")
     seen = set(patched) | set(skipped)
     missing = report_missing(PATCHES, seen, errors)
     print(f"p6: explicit patched={sorted(patched)} skipped={sorted(skipped)}")

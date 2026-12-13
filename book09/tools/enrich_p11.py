@@ -120,10 +120,10 @@ def main():
         if "Threw Fireseed. Left:" not in k:
             errors.append(f"sect{sid} Fireseed loud missing")
     # Combat END-revert verify (save knots restore all exits).
-    for sid, var, n in ((82, "saved82", 3), (104, "saved104", 3),
-                        (244, "saved244", 3)):
+    for sid, var, n in ((82, "b9_saved82", 3), (104, "b9_saved104", 3),
+                        (244, "b9_saved244", 3)):
         k = tables.get(sid, "")
-        if f"~ temp {var} = lw_cs" not in k:
+        if f"~ {var} = lw_cs" not in k:
             errors.append(f"sect{sid} save {var} missing")
         got = k.count(f"~ lw_cs = {var}")
         if got != n:

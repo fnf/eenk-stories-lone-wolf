@@ -883,6 +883,14 @@ def main():
         and "FN6" in decisions and "FN9" in decisions,
         "orphan [5,60] reasons (FN6/FN9 unreachable-superfluous) missing from decisions.log")
 
+    # R5/tunnel-sweep (book27): chunk tunnel-return crash lock. Section
+    # knots are entered by normal divert; a bare tunnel-return in a weave
+    # branch pops an empty frame stack and crashes inkcpp_cl (B21 R2 / B29
+    # R5 class). Legit tunnels live in rules.ink/engine, never in chunks.
+    # Audit-only (PATCHES stays {}).
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep book27 crash lock)")
+
     # --- qa_config FINAL locks (QA-GATE) -------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 11 and qacfg["expected_combat_blocks"] == 11
         and qacfg["expected_rnt_knots"] == 60, "qa expects drift (want 11/11/60)")

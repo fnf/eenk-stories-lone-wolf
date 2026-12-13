@@ -91,7 +91,7 @@ def main():
         errors.append("sect82 capped max4 missing")
     if "-> sect247" not in k82 or "-> sect151" not in k82:
         errors.append("sect82 win/timeout diverts 247/151 missing")
-    if k82.count("~ lw_cs = saved82") != 3:
+    if k82.count("~ lw_cs = b9_saved82") != 3:
         errors.append("sect82 revert count != 3x (dead/timeout/fallthrough)")
     # Evade caps spot-verify (immediate vs after-N + diverts).
     for sid, frag, divs in ((98, ", 1, 1, 0)", (223, 174)),

@@ -96,9 +96,9 @@ def main():
     # 245 save/restore preserved (Dec 11: 28 is win_branch_temp R1, no save).
     if "combat_win_branch_temp(" not in tables.get(28, "") or "saved28" in tables.get(28, ""):
         errors.append("sect28 win_branch_temp R1 missing / saved28 remains")
-    for sid, var in ((245, "saved245"),):
+    for sid, var in ((245, "b10_saved245"),):
         k = tables.get(sid, "")
-        if f"~ temp {var} = lw_cs" not in k or k.count(f"~ lw_cs = {var}") != 3:
+        if f"~ {var} = lw_cs" not in k or k.count(f"~ lw_cs = {var}") != 3:
             errors.append(f"sect{sid} save/restore {var} missing (want 3x)")
     # Capped verify (0 in B10).
     for sid, k in sorted(tables.items()):

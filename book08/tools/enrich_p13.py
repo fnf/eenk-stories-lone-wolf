@@ -55,7 +55,7 @@ PATCHES = {
     # A-L12 13 generic dead lw_cs revert
     13: [("str",
           "~ check_death()\n{lw_dead:\n    -> game_over\n}",
-          "~ check_death()\n// P13: revert lw_cs in generic dead path (checkpoint-masked hygiene; A-L12)\n{lw_dead:\n    ~ lw_cs = saved13\n    -> game_over\n}")],
+          "~ check_death()\n// P13: revert lw_cs in generic dead path (checkpoint-masked hygiene; A-L12)\n{lw_dead:\n    ~ lw_cs = b8_saved13\n    -> game_over\n}")],
     # B-M42 42 Left louds when pack full (P12 silent-skip defer lifted)
     42: [("str",
           "{ has_backpack == 1 and pack_used() < 8 and b8_has_alether == 0:\n    ~ b8_has_alether = 1\n    **Took Potion of Alether (Backpack, +2 CS one combat).**\n}",
@@ -69,7 +69,7 @@ PATCHES = {
     # A-L12 74 generic dead lw_cs revert
     74: [("str",
           "~ check_death()\n{lw_dead:\n    -> game_over\n}",
-          "~ check_death()\n// P13: revert lw_cs in generic dead path (checkpoint-masked hygiene; A-L12)\n{lw_dead:\n    ~ lw_cs = saved74\n    -> game_over\n}")],
+          "~ check_death()\n// P13: revert lw_cs in generic dead path (checkpoint-masked hygiene; A-L12)\n{lw_dead:\n    ~ lw_cs = b8_saved74\n    -> game_over\n}")],
     # B-M87 87 SilverBow destroy guard (New never holds)
     87: [("str",
           "// P12: SilverBow Special only (ordinary Bow kept)\n~ b8_has_silver_bow = 0\n**Silver Bow destroyed.**",

@@ -18,10 +18,10 @@ handoff amounts 2/1/2 + media0 audit, maps empty),
 + temp-mods x25 consumed TODO->0 + onset spends sects83/121/328 +
 elixir/potion offer tunnels; P6 amendment: sect100 Kai-blast LIVE
 foe_end_delta reader, patched=43 sects incl. sects35/253) and
-`enrich_p6.py` (AUDIT-ONLY final locks, PATCHES empty, 906 checks:
+`enrich_p6.py` (AUDIT-ONLY final locks, PATCHES empty, 907 checks incl. R5 tunnel0 lock:
 structure549/combat41/RNT26-source+coded44/gated122/bow/gold/shops/wagers/meals/
 media0/wizard tiers0-8/signals28/TODO0 + qa_config FINAL asserts
 directed_b29 + MC-on) wired into the `book.json` pipeline after draft,
 before fix_bold_cond.
 
-See `../decisions.log` (p0-*/p1-*/p2-*/p3-*/p4-*/p5-*/p6-*/qa-*/r1-*/r2-*/r3-*/r4-*) and `../README.md`.
+See `../decisions.log` (p0-*/p1-*/p2-*/p3-*/p4-*/p5-*/p6-*/qa-*/r1-*/r2-*/r3-*/r4-*/r5-*) and `../README.md`.

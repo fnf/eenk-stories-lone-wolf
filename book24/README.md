@@ -37,7 +37,7 @@ x3 + unarmed sects101/312 only, Farmer's Son enemy losses halved
 sect53, surprise ignore sects9/138/185/211 + sect206, win-rounds
 sects52/160/299, Kai named deltas Spawnsmite+1/Kaistar+2/Alema+2/
 Illuminatus+2), formal gate audit +37 legs across 26 sects (TODO 18 -> 0).
-P6: final audit (`tools/enrich_p6.py`, 1280 fail-loud checks (1171 at P6 + 87 R1 locks + 12 R2 locks + 10 R3 locks):
+P6: final audit (`tools/enrich_p6.py`, 1281 fail-loud checks (1171 at P6 + 87 R1 locks + 12 R2 locks + 10 R3 locks +1 tunnel-sweep lock):
 structure 350 knots/547 diverts, terminals 7, combat36 tuples + all
 P5 setter families, RNT38 bands + roll-mods, END losses 31 sects/32
 occ + sect226 restore, meals x23, GC pays occ14/4 sects + gains occ0,

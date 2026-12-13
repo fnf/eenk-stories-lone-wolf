@@ -18,7 +18,7 @@ x4), Kai-ray coded (Sun Prince + KaiSurge, foe -15 / self -4,
 END>10, once/combat), Sun Prince tier gates-only (sects146/228/329),
 temp mods x14, undead/psychic doubles, ignore-rounds sect282,
 threshold-stop sects64/185, Sommerswerd/Skarn-Ska (global +5) audits.
-P6: final audit (`tools/enrich_p6.py`, audit-only, 832 checks at R6):
+P6: final audit (`tools/enrich_p6.py`, audit-only, 833 checks at R6 + tunnel-sweep crashfix lock):
 RNT_UNIT locks sects15/83 rnt_mix_skip + sects48/229/281/303
 rnt_unit_loop_skip (44/44); qurtstff final unpacked; laumspur
 threshold/ray omission held by parent ruling (tunnels x2 locked).

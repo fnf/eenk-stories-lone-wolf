@@ -17,7 +17,7 @@ generic spends x3 + Atonement spend/restore x2/x2 + notice sect168
 splice + plain combat() x27 parameterized + temp-mods12 consumed
 TODO->0 + onset spends sects77/174 + post-combat drink offer tunnel;
 patched=27 sects; R3: report_missing fail-loud) and `enrich_p6.py` (AUDIT-ONLY final locks,
-PATCHES empty, 869 checks (R1: +19, R2: +5, R3: +4, R4: +6 locks): structure448/combat27/RNT31/gated82/
+PATCHES empty, 870 checks (R1: +19, R2: +5, R3: +4, R4: +6, tunnel-sweep: +1 locks): structure448/combat27/RNT31/gated82/
 bow/gold/meals/media36/wizard tiers0-7/signals28/TODO0 + qa_config
 FINAL asserts directed_b28 + MC-on) wired into the `book.json`
 pipeline after draft, before fix_bold_cond.

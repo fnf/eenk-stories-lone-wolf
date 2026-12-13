@@ -1006,6 +1006,14 @@ def main():
     for _tok in ("p1-graph", "p2-gates", "p4-danger", "p5-combat"):
         chk(_tok in decisions, f"decisions.log {_tok} record missing")
 
+    # R5/tunnel-sweep (book28): chunk tunnel-return crash lock. Section
+    # knots are entered by normal divert; a bare tunnel-return in a weave
+    # branch pops an empty frame stack and crashes inkcpp_cl (B21 R2 / B29
+    # R5 class). Legit tunnels live in rules.ink/engine, never in chunks.
+    # Audit-only (PATCHES stays {}).
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep book28 crash lock)")
+
     # --- qa_config FINAL locks (QA-GATE) -------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 27 and qacfg["expected_combat_blocks"] == 27
         and qacfg["expected_rnt_knots"] == 31, "qa expects drift (want 27/27/31)")

@@ -22,12 +22,44 @@ One suite for all books. Per-book differences live in `bookNN/qa_config.py`
     END/gold/pack invariants per entry (alive END in 1..max, never entered
     dead, gold/pack within caps, counters >= 0, weapons <= 2, no duplicate
     pack items; discipline count is INFO — GM books model it by rank).
+    `--boundary CASE` (repeatable, auto-enables `--ledger`, advance
+    policy) injects boundary VAR probes at the sect1 head before the
+    tracker (END heal/clamp/zero/over, gold cap/floor/over, weapons
+    add/refuse/over, pack fill/over on simple-`pack_used` books only);
+    oracle is obs0, negative controls report EXPECTED. Pilot: B01
+    13/13 PASS/EXPECTED, B29 PASS+SKIP, B23 gold cap200 PASS.
     `--policy advance` rotates least-recently-picked menu labels (labels
     stay in memory, never printed) and completes paged wizards that
     first/last/random loop in (needed for B29). Known finding: B29
     advance play crashes inkcpp_cl at sect291's wager choices (a `->->`
     return with no tunnel frame; same pattern censused in 25 B29 sects) —
     reproduces without the ledger; fix belongs in B29's enrich pipeline.
+  - `qa_exploit_cycles.py` — read-only INFO census for same-visit FREE
+    re-roll loops: intra-knot segment-graph SCCs over `sections_*.ink`
+    that re-execute a `roll_rnt()` assignment with no consumption token
+    (gold/END/meal/item/combat/set-once flag) and no exit-only roll.
+    Manual/opt-in only, NOT in any `book.json` qa list yet. Counts/
+    section/stitch/var names only, never prose. Run:
+    `py -3 tools/qa/qa_exploit_cycles.py --book 01` (add `--strict`
+    to exit 1 on flagged-unallowlisted or stale/uncited allows).
+  - `qa_combat_diff.py` — read-only INFO differential: canonical CRT
+    (`tools/gen_crt.py` vs `engine/crt.ink`, 130 cells + ratio bands)
+    vs each book's combat tunnels (canonical col/rnt/eloss/lloss core,
+    in-loop exit precedence, brace-aware flag-clear audit on every
+    exit). Dead-entry guards (B03-B08, 47 corpus-wide) are a separate
+    INFO `deadguard=` class (no combat round runs; ruled benign, not
+    flagged); guarded transforms catalogued INFO only. Manual/opt-in
+    only, NOT in any `book.json` qa list yet. Run:
+    `py -3 tools/qa/qa_combat_diff.py --book 01` (add `--strict` to
+    exit 1 on crt/core/clear diffs; all 29 books clean at landing).
+  - `qa_state_bfs.py` — path-sensitive BFS INFO complement to
+    qa_full's stateless gate: state (knot, gold, relevant items/
+    flags, counters) over the 17 qa_fuzz discipline presets, veteran
+    gold threshold reps seeded, unknown atoms traversable+censused
+    (may-reachability). Per-book `state_bfs_allow` in qa_config.py
+    (B10 sect219 = ruled closed leg) + `--strict`. Manual/opt-in
+    only, NOT in any `book.json` qa list yet. Run:
+    `py -3 tools/qa/qa_state_bfs.py --book 02`
   - `qa_bfs_crt.py`, `qa_detail.py`, `qa_gaps.py`, `qa_signals.py`,
     `qa_unvisited.py` — book-01 diagnostics, invoke with `--book 01`
   - `_common.py` — path/config/knot/seed helpers (not a gate)

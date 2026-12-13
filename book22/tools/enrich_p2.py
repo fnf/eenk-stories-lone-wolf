@@ -143,26 +143,27 @@ def _tl_special(var, label):
             + "-\n")
 
 
+# R5/tunnel-sweep (B22): both exit branches formerly ended ->->
+# (tunnel return). Sect knots are entered by normal divert, so a bare
+# tunnel return pops an empty frame stack and crashes; branches now
+# fall through the "-" gather to the continuation below.
 def _tl_gold(sid, n, cur="Gold Crowns"):
     unit = cur[:-1] if n == 1 else cur
     return ("+ { gold < 50 } [Take %d %s.] **Take %d %s.** ->\n" % (n, unit, n, unit)
             + "    ~ temp tg%d = gold\n" % sid
             + "    ~ add_gold(%d)\n" % n
             + "    **Gained {gold - tg%d} %s. Gold: {gold}/50.**\n" % (sid, unit)
-            + "    ->->\n"
             + "+ [Leave the money.] **Leave the money.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
+# R5/tunnel-sweep (B22): same fallthrough fix as _tl_gold (no ->->).
 def _tl_loot(sid, n, choice_label, print_label):
     return ("+ { gold < 50 } [Take %s.] **Take %s.** ->\n" % (choice_label, choice_label)
             + "    ~ temp tg%d = gold\n" % sid
             + "    ~ add_gold(%d)\n" % n
             + "    **Gained {gold - tg%d} of %d (%s). Gold: {gold}/50.**\n" % (sid, n, print_label)  # R2 actual-of-nominal (gate gold<50 partial)
-            + "    ->->\n"
             + "+ [Leave the money.] **Leave the money.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -695,18 +696,17 @@ PATCHES = {
           "~ add_laumspur(2)\n"
           "{\"\"}**Gained {laumspur - lg102} Potions of Laumspur. Herbs: {laumspur} doses.**\n"
           + _meal_code(102))],
+    # R5/tunnel-sweep (B22): the three exit branches formerly ended
+    # ->->; they now fall through the "-" gather to sect205 below.
     104: [("str", T_ITEM + T_LINK,
           "// P2: Liera potion takes coded below (keep 1/2 of two Potions of Liera as Backpack Items, 1 slot each; 1-link consumed by tunnel)\n"
           "+ { has_backpack == 1 and pack_used() + 1 <= pack_cap and b22_liera == 0 } [Take 1 Potion of Liera.] **Take 1 Potion of Liera.** ->\n"
           "    ~ b22_liera = 1\n"
           "    **Took 1 Potion of Liera (Backpack).**\n"
-          "    ->->\n"
           "+ { has_backpack == 1 and pack_used() + 2 <= pack_cap and b22_liera == 0 } [Take 2 Potions of Liera.] **Take 2 Potions of Liera.** ->\n"
           "    ~ b22_liera = 2\n"
           "    **Took 2 Potions of Liera (Backpack).**\n"
-          "    ->->\n"
           "+ [Leave the Liera.] **Leave the Liera.** ->\n"
-          "    ->->\n"
           "-\n")],
     105: [("str", T_ITEM,
           "// P2: FP no item txn (first-round-unarmed/hurled-Kai-Weapon combat staging; combat-shape pricing is P5 per B21 sect31 pattern)\n")],

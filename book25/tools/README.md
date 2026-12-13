@@ -35,8 +35,8 @@ wording), sect265 double-bind, sect312 blindness -15, evade-after-N
 x7, sect237 win-rounds, Kai named deltas x6 weapons, gate audit +3
 legs sects168/255; TODO 19 -> 0; see `../decisions.log` p5-*).
 `enrich_p6.py` RE-DERIVED at P6 AUDIT-ONLY, extended at R1 (PATCHES
-empty: source possess audit found no residual gate at P6; 1239
-fail-loud final locks (1148 P6 + 35 R1 + 36 R2 + 20 R3) incl. gated116 census,
+empty: source possess audit found no residual gate at P6; 1240
+fail-loud final locks (1148 P6 + 35 R1 + 36 R2 + 20 R3 +1 tunnel-sweep lock) incl. gated116 census,
 combat39/RNT44, END losses 50/52, VAR263 census, media47, QA-GATE
 directed/MC finals, pool-completeness locks + R1 pool/guard/label
 locks; R2: pack_used //-truncation lock, sect265 post-surge frags,

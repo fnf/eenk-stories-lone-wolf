@@ -276,6 +276,11 @@ def _pack_cond(var):
     return "has_backpack == 1 and pack_used() < pack_cap and %s == 0" % var
 
 
+# R5/tunnel-sweep (book24) CRASH FIX: leave/forfeit branches in the tunnel
+# templates below formerly ended with a bare tunnel-return in normal-divert
+# sect knots -- inkcpp_cl pop_frame crash (B21 R2 / B29 R5 class). Branches
+# now fall through the "-" gather to the shared continuation below (take
+# loops already divert back to their named gather; no stitch to skip).
 def _tunnel_pack(sid, pairs, leave_label="Leave them"):
     out = "// P2: take-any tunnel coded below (keep-any-of-list sentence; pack-space gated; leave returns to knot flow)\n"
     out += "- (take%d)\n" % sid
@@ -285,7 +290,6 @@ def _tunnel_pack(sid, pairs, leave_label="Leave them"):
                 + "    **Took %s (Backpack Item).**\n" % label
                 + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -299,7 +303,6 @@ def _tunnel_special(sid, pairs, leave_label="Leave them"):
                 + "    **Took %s (Special Item).**\n" % label
                 + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -316,7 +319,6 @@ def _tunnel_mace_shovel(sid, leave_label="Leave them"):
             + "    **Took Small Shovel (Backpack Item).**\n"
             + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -338,7 +340,6 @@ def _tools79_tunnel():
             + "    **Took Axe (Weapon). Weapons: {weapons}.**\n"
             + "    -> take79\n")
     out += ("+ [Make no selection.] **Make no selection.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -362,7 +363,7 @@ def _forfeit(sid):
                 + "    ~ b24_forfeited_disc = \"%s\"\n" % lab
                 + extra
                 + "    **Forfeited the use of %s for the rest of this mission.**\n" % lab
-                + "    ->->\n")
+                )
     out += "-\n"
     return out
 

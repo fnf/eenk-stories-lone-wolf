@@ -161,6 +161,12 @@ VAR b9_stolen_bluepills = 0
 VAR b9_stolen_sabito = 0
 VAR b9_stolen_boza = 0
 VAR b9_stolen_laumspur = 0
+// tunnel-sweep: win_branch save/restore promoted temp->VAR (temp read in an
+// assignment after tunnel return + conditionals crashes inkcpp_cl
+// 'Could not find variable'; sects82/104/244 restore lw_cs from these)
+VAR b9_saved82 = 0
+VAR b9_saved104 = 0
+VAR b9_saved244 = 0
 
 === function b9_has_disc(d) ===
 ~ return magnakai ? d

@@ -1910,6 +1910,11 @@ VAR b8_stashed_quiver = 0
 VAR b8_stashed_sword = 0
 VAR b8_stashed_spear = 0 // P7: MagicSpear snapshot (stash/restore parity)
 VAR b8_stripped = 0
+// tunnel-sweep: win_branch save/restore promoted temp->VAR (temp read in an
+// assignment after tunnel return + conditionals crashes inkcpp_cl
+// 'Could not find variable'; sects13/74 restore lw_cs from these)
+VAR b8_saved13 = 0
+VAR b8_saved74 = 0
 
 // ---------- Book08 P2: helpers ----------
 === function b8_weapons_total() ===

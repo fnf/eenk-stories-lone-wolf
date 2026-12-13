@@ -35,7 +35,7 @@ families psi10-except/kai6-all, temps sects237/276, Somm +4 sects
 3/162/201 + gates x5, duel sect304 bespoke via combat_duel,
 sect193 cannot-evade confirmed; 532-leg partition fail-loud).
 P6: final audit (`tools/enrich_p6.py` audit-only invariants except
-sect311 evade coding, 279 checks (266 at P6/R1 +3 R2 locks +10 R3 locks): 532 diverts, gates94 exact, bow
+sect311 evade coding, 280 checks (266 at P6/R1 +3 R2 locks +10 R3 locks +1 tunnel-sweep lock): 532 diverts, gates94 exact, bow
 erases, VAR94 locks; evade primary-15 audit with sect311
 evade-after-4-rounds coded closing TODO 1->0; sect72 loud stanza
 locked; sect120 enrolled rnt_mix_skip[87,120,122] + sects17/284

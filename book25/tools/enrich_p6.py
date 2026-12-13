@@ -1297,6 +1297,14 @@ def main():
     chk(not any(re.search(r"\b[Tt]urn to \d+|\b[Ss]ection \d+", x) for x in labels),
         "digit-leak choice label present")
 
+    # --- R5/tunnel-sweep: tunnel-return crash lock ---------------------------
+    # Section knots are entered by normal divert; a bare tunnel-return
+    # in a weave branch pops an empty frame stack and crashes inkcpp_cl
+    # at runtime (B21 R2 / B29 R5 class). Legit tunnels live in
+    # rules.ink/engine, never in chunks. Audit-only (PATCHES stays {}).
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep book25 crash lock)")
+
     # --- qa_config FINAL locks --------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 39 and qacfg["expected_combat_blocks"] == 39
         and qacfg["expected_rnt_knots"] == 44, "qa expects drift (want 39/39/44)")

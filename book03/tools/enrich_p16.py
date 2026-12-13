@@ -18,7 +18,7 @@ Scope (per parent handoff, Book 03 RNT presentation):
   `**Bone lost. (+0 CS)**` + You-lose 2 END loud (disarm strip).
 - Kalkoth carry: 138 K1/K2 saves + 263 K1/K2/K3 saves gain
   `**Kalkoth Kx carried. (END: {kalkothx_end})**`; 32 consume gains
-  `**Kalkoth resume. (K1: {k1_end}, K2: {k2_end}, K3: {k3_end}, Was2: {kalkoth_was2})**`.
+  `**Kalkoth resume. (K1: {kalkoth1_end}, K2: {kalkoth2_end}, K3: {kalkoth3_end}, Was2: {kalkoth_was2})**`.
 - Verify-only (no code change, loud already via tunnels/stitches):
   Javek 88 RNT-per-hit (combat_javek save display), Red concentrated
   (233 pickup / 139 gate notice / 116 Dropped / heal-post offers),
@@ -192,8 +192,8 @@ def main():
     ])
     # 32 resume: anchor on k3 fresh-full block close.
     patch_sid(32, [
-        ("{ k3_end == 0:\n    ~ k3_end = 30\n}\n",
-         "// P16: loud Kalkoth resume feedback\n**Kalkoth resume. (K1: {k1_end}, K2: {k2_end}, K3: {k3_end}, Was2: {kalkoth_was2})**\n",
+        ("{ kalkoth3_end == 0:\n    ~ kalkoth3_end = 30\n}\n",
+         "// P16: loud Kalkoth resume feedback\n**Kalkoth resume. (K1: {kalkoth1_end}, K2: {kalkoth2_end}, K3: {kalkoth3_end}, Was2: {kalkoth_was2})**\n",
          "",
          "Kalkoth resume."),
     ])

@@ -1201,6 +1201,16 @@ def main():
             if cm:
                 pending = (cm.group(1), 0, cm.group(2))
                 continue
+            if re.fullmatch(r"-(\s*\(.*\))?\s*", line.strip()):
+                # R5/tunnel-sweep (book26): gather ends the weave, so a
+                # pending trailing "->" expectation expires here (formerly
+                # cleared by the exit branch's bare ->-> line, now removed
+                # in p2 templates so branches fall through their gather).
+                # A sect divert after the gather is plain continuation,
+                # not a gated leg of the last choice (sect41 lose-exit ->
+                # sect190 was misread as a gated leg without this reset).
+                pending = None
+                continue
             if pending is not None:
                 pending = (pending[0], pending[1] + 1, pending[2])
                 dm = DIVERT_RE.search(line)
@@ -1670,6 +1680,14 @@ def main():
                 _all_digit.append(sid)
     chk(not _all_long, f"all-choice label >85 chars at sects {sorted(set(_all_long))}")
     chk(not _all_digit, f"all-choice digit-leak label at sects {sorted(set(_all_digit))}")
+
+    # --- R5/tunnel-sweep: tunnel-return crash lock ---------------------------
+    # Section knots are entered by normal divert; a bare tunnel-return
+    # in a weave branch pops an empty frame stack and crashes inkcpp_cl
+    # at runtime (B21 R2 / B29 R5 class). Legit tunnels live in
+    # rules.ink/engine, never in chunks. Audit-only (PATCHES stays {}).
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep book26 crash lock)")
 
     # --- qa_config FINAL locks (QA-GATE) --------------------------------------
     chk(qacfg["expected_combat_knots"] == 46 and qacfg["expected_combat_blocks"] == 46

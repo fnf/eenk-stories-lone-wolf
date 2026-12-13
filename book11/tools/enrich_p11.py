@@ -229,8 +229,8 @@ def main():
     if "-> sect254" not in k201 or "-> sect37" not in k201:
         errors.append("sect201 timed diverts 254/37 missing")
     gen += 1
-    if "~ temp saved201 = lw_cs" not in k201 or k201.count("~ lw_cs = saved201") != 3:
-        errors.append("sect201 save/restore saved201 missing (want 3x)")
+    if "~ b11_saved201 = lw_cs" not in k201 or k201.count("~ lw_cs = b11_saved201") != 3:
+        errors.append("sect201 save/restore b11_saved201 missing (want 3x)")
     # Threshold verify (4x 20/auto + diverts).
     for sid in (22, 97, 206, 274):
         gen += 1

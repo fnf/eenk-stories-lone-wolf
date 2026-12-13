@@ -138,9 +138,9 @@ def main():
     k28 = tables.get(28, "")
     if "combat_win_branch_temp(" not in k28 or "delta28" not in k28 or "saved28" in k28:
         errors.append("sect28 win_branch_temp R1 missing / saved28 remains")
-    for sid, var, n in ((245, "saved245", 3),):
+    for sid, var, n in ((245, "b10_saved245", 3),):
         k = tables.get(sid, "")
-        if f"~ temp {var} = lw_cs" not in k:
+        if f"~ {var} = lw_cs" not in k:
             errors.append(f"sect{sid} save {var} missing")
         got = k.count(f"~ lw_cs = {var}")
         if got != n:

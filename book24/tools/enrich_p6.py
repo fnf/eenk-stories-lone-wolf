@@ -1085,6 +1085,13 @@ def main():
     chk(not any(re.search(r"\b[Tt]urn to \d+|\b[Ss]ection \d+", x) for x in labels),
         "digit-leak choice label present")
 
+    # --- R5/tunnel-sweep: tunnel-return crash lock (book24) -------------------------
+    # Sect knots are entered by normal divert; a bare ->-> (tunnel return)
+    # in a sect-knot gather pops an empty frame stack. Exit branches now
+    # fall through their "-" gather; the chunk count must stay 0.
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep crash lock)")
+
     # --- qa_config FINAL locks --------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 36 and qacfg["expected_combat_blocks"] == 36
         and qacfg["expected_rnt_knots"] == 38, "qa expects drift (want 36/36/38)")

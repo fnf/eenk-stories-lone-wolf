@@ -195,6 +195,10 @@ def _offer(w):
     return "-> b20_offer_weapon(%s) ->\n" % w
 
 
+# R5/tunnel-sweep (B20): the two exit branches formerly ended ->->
+# (tunnel return). Sect260 is entered by normal divert, so a bare
+# tunnel return pops an empty frame stack and crashes; branches now
+# fall through the "-" gather to the continuation below.
 def _arrows_take(sid, n):
     # R6: Arrows at sect260 are limited by Quiver space (source
     # sentence); taking Arrows records the Quiver if not held
@@ -219,9 +223,7 @@ def _arrows_take(sid, n):
             + "    { qa%d == 0:\n" % sid
             + "        **Arrows full (cap 6). Arrows: {b20_arrows}.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the Arrows.] **Leave the Arrows.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -641,6 +643,8 @@ PATCHES = {
            _fp("gold ring is a material adjective, no Crown amount/txn; ring retrieve narrative, record downstream at sect100; single ->100 kept"))],
     314: [("str", T_ITEM,
            _fp("Nza'pok Amulet glow dispels the fake island, amulet slipped back in pocket (retained, recorded sect139); no txn here; single ->232 kept"))],
+    # R5/tunnel-sweep (B20): exit branches formerly ended ->->; they now
+    # fall through the "-" gather to the sect218 continuation below.
     315: [("str", T_ITEM + T_LINK + "To continue.\n-> sect218\n",
            "// P2: Shamath's Potion drink choices coded below (all: restore all lost END + erase potion / half: +5 END, potion kept; both ->218)\n"
            + "+ [Drink all of the potion.] **Drink all of the potion.** ->\n"
@@ -653,7 +657,6 @@ PATCHES = {
            + "    { pre315a < lw_end_max:\n"
            + "        {\"\"}**Restored ENDURANCE to original level. (END: {lw_end})**\n"
            + "    }\n"
-           + "    ->->\n"
            + "+ [Drink half of the potion.] **Drink half of the potion.** ->\n"
            + "    ~ temp pre315h = lw_end\n"
            + "    ~ lw_end = lw_end + 5\n"
@@ -663,7 +666,6 @@ PATCHES = {
            + "    { lw_end > pre315h:\n"
            + "        {\"\"}**Restored {lw_end - pre315h} ENDURANCE. (END: {lw_end})**\n"
            + "    }\n"
-           + "    ->->\n"
            + "-\n"
            + "To continue.\n-> sect218\n")],
     322: [("str", T_LINK,

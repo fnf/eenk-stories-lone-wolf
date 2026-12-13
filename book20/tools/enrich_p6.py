@@ -610,6 +610,13 @@ def main():
     chk(got_cond.get((297, 57), "").startswith("b20_has_nzapok_amulet"), "sect297 sum57 gate drift")
     chk(got_cond.get((338, 57), "").startswith("b20_has_nzapok_amulet"), "sect338 sum57 gate drift")
 
+    # --- R5/tunnel-sweep: tunnel-return crash lock (B20) -------------------------
+    # Sect knots are entered by normal divert; a bare ->-> (tunnel return)
+    # in a sect-knot gather pops an empty frame stack. Exit branches now
+    # fall through their "-" gather; the chunk count must stay 0.
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep crash lock)")
+
     # --- qa_config FINAL locks ------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 26 and qacfg["expected_combat_blocks"] == 26
         and qacfg["expected_rnt_knots"] == 44, "qa expects drift (want 26/26/44)")

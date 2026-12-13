@@ -214,6 +214,19 @@ def _pack_cond(var):
     return "has_backpack == 1 and pack_used() < pack_cap and %s == 0" % var
 
 
+# R5/tunnel-sweep (book26): exit branches in _tunnel_pack/_tunnel_loot/
+# _tunnel_ashexa/_tunnel_warhammer/_tunnel73/_tunnel330 formerly ended
+# ->-> (bare tunnel return) in sect knots entered by normal divert --
+# inkcpp_cl pops an empty frame stack and crashes (B21 R2/B29 R5 class).
+# Exit branches now fall through their "-" gather to the continuation
+# below (next sect divert/weave/meal stitch; no stitch to skip, and no
+# affected sect/gather is tunnel-called). _tunnel_lose_choice quota
+# guard (lost_count >= n) formerly ->-> on loop-back to loseNN; it now
+# diverts to the new loseNN_done gather after the weave (plain deletion
+# would re-present choices past quota), and its leave leg falls through
+# that gather. p6 locks chunk ->-> count == 0. Legit rules.ink tunnels
+# untouched. (The // continuation line after loseNN_done preserves
+# sect41 fallthrough-divert distance for pending-window parsers.)
 def _tunnel_pack(sid, pairs, leave_label="Take nothing more and leave"):
     out = "// P2: take tunnel coded below (optional record sentence; pack-space gated; leave returns to knot flow)\n"
     out += "- (take%d)\n" % sid
@@ -223,7 +236,6 @@ def _tunnel_pack(sid, pairs, leave_label="Take nothing more and leave"):
                 + "    **Took %s (Backpack Item).**\n" % label
                 + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -273,7 +285,6 @@ def _tunnel_loot(sid, pack_pairs, special_pairs, weapons,
                 + "    **Gained {mg%d} Meals. Meals: {meals}.**\n" % sid
                 + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -298,7 +309,7 @@ def _tunnel_lose_choice(sid, n, leave_always, note):
            + "~ b26_lost_count = 0\n"
            + "- (lose%d)\n" % sid
            + "{ b26_lost_count >= %d:\n" % n
-           + "    ->->\n"
+           + "    -> lose%d_done\n" % sid
            + "}\n")
     for var, label in _LOSE_POOL:
         out += ("+ { %s == 1 } [Lose the %s.] **Lose the %s.** ->\n" % (var, label, label)
@@ -333,8 +344,8 @@ def _tunnel_lose_choice(sid, n, leave_always, note):
     else:
         cond = "{ b26_has_losable_pack_item() == 0 } "
     out += ("+ %s[Lose no more items.] **Lose no more items.** ->\n" % cond
-            + "    ->->\n"
-            + "-\n")
+            + "- (lose%d_done)\n" % sid
+            + "// P2: lose-choice quota met or leave chosen; knot continuation below\n")
     return out
 
 
@@ -366,7 +377,6 @@ def _tunnel_ashexa(sid, leave_label):
             + "    **Picked Ashexa, enough for 2 potions. Ashexa doses: {b26_ashexa_doses}.**\n"
             + "    -> take%d\n" % sid)
     out += ("+ [%s.] **%s.** ->\n" % (leave_label, leave_label)
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -380,7 +390,6 @@ def _tunnel_warhammer(sid):
             + "    **Took Andarin Warhammer (Special Item).**\n"
             + "    -> take%d\n" % sid)
     out += ("+ [Leave the Warhammer.] **Leave the Warhammer.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -403,7 +412,6 @@ def _tunnel73():
             + "    **Took 2 Potions of Laumspur. Laumspur potions: {b26_laumspur_potions} doses.**\n"
             + "    -> take73\n")
     out += ("+ [Leave the rest.] **Leave the rest.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -426,7 +434,6 @@ def _tunnel330():
             + "    **Took Sunderer (Special Item).**\n"
             + "    -> take330\n")
     out += ("+ [Take nothing more and leave.] **Take nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 

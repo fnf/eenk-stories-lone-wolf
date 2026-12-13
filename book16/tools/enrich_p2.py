@@ -173,6 +173,11 @@ def _gold_gain(sid, n):
             + "}\n")
 
 
+# R5/tunnel-sweep (book16) CRASH FIX: take/leave branches formerly ended
+# ->-> (tunnel return) in normal-divert sect knots (no tunnel frame) --
+# inkcpp_cl pop_frame crash (B21 R2 / B29 R5 class). Branches now fall
+# through the "-" gather to the continuation below (next list takes /
+# final divert; no stitch to skip in sects188/247).
 def _gold_take(sid, n):
     return ("+ [Take %d Gold Crowns.] **Take %d Gold Crowns.** ->\n" % (n, n)
             + "    ~ temp gb%d = gold\n" % sid
@@ -183,9 +188,7 @@ def _gold_take(sid, n):
             + "    { gold - gb%d == 0:\n" % sid
             + "        {\"\"}**Pouch full. No Gold Crowns taken. Gold: {gold}.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the %d Gold Crowns.] **Leave the %d Gold Crowns.** ->\n" % (n, n)
-            + "    ->->\n"
             + "-\n")
 
 

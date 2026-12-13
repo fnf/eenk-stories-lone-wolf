@@ -218,6 +218,15 @@ def _erase_pack(var, label):
             + "}\n")
 
 
+# R5/tunnel-sweep (book19): exit branches in _meal_partial_take,
+# _arrows_take and _laumspur_take formerly ended ->-> (bare tunnel
+# return) in sect knots entered by normal divert --
+# inkcpp_cl pops an empty frame stack and crashes (B21 R2/B29 R5 class).
+# Exit branches now fall through their "-" gather to the continuation
+# below (next take/leave gather or sect divert). No affected sect is
+# tunnel-called and no stitch sits below these gathers, so plain
+# fallthrough is safe. p6 locks chunk ->-> count == 0. Legit
+# rules.ink tunnels untouched.
 def _meal_partial_take(sid, n):
     return ("+ { has_backpack == 1 and pack_used() < pack_cap } [Take up to %d Meals.] **Take up to %d Meals.** ->\n" % (n, n)
             + "    ~ temp got%d = add_meals_partial(%d)\n" % (sid, n)
@@ -227,9 +236,7 @@ def _meal_partial_take(sid, n):
             + "    { got%d == 0:\n" % sid
             + "        **No room for Meals. Pack full or no Backpack.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the Meals.] **Leave the Meals.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -253,9 +260,7 @@ def _arrows_take(sid, n):
             + "    { qa%d == 0:\n" % sid
             + "        **Arrows full (cap 6). Arrows: {b19_arrows}.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the Arrows.] **Leave the Arrows.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -286,9 +291,7 @@ def _laumspur_take(sid, n):
             + "    { gl%d == 0:\n" % sid
             + "        **No room for Laumspur.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the Laumspur.] **Leave the Laumspur.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 

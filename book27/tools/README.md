@@ -14,6 +14,6 @@ compile -> qa).
 - `enrich_p3.py` — creation wizard (7 veteran paths completions 0-6, Sun Lord top) spliced into `rules.ink`; Curing tick; meal prints.
 - `enrich_p4.py` — bow strict gates x6 + spends x7 (rules helpers), danger {137:294} + notice sect55, media42 inserts; R2 bow complements named.
 - `enrich_p5.py` — real combat clone in `rules.ink` (11 combats, immunity F1/F3, companion/named/claw/Omaldro readers, sect37 win-rounds, sect347 legs); TODO 8 -> 0.
-- `enrich_p6.py` — final audit-only locks (PATCHES empty, fail-loud, 891 checks after R3): structure/combat11/RNT60/gated100/bow/danger-notice/media42/wizard tiers/signals28/TODO0 + qa_config FINAL asserts (directed_b27, Monte Carlo on). No chunk/rules mutation; rerun md5-stable.
+- `enrich_p6.py` — final audit-only locks (PATCHES empty, fail-loud, 892 checks after R3 + tunnel-sweep lock): structure/combat11/RNT60/gated100/bow/danger-notice/media42/wizard tiers/signals28/TODO0 + qa_config FINAL asserts (directed_b27, Monte Carlo on). No chunk/rules mutation; rerun md5-stable.
 
 See `../decisions.log` (p1-* .. p6-*, qa-*, r1-* .. r3-*) and `../README.md`.

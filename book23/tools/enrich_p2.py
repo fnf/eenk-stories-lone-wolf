@@ -429,6 +429,12 @@ def _meal_comment(sid, extra=""):
             + _meal_code(sid))
 
 
+# R5/tunnel-sweep (book23) CRASH FIX: exit/leave/confirm branches in the
+# inline sect templates below (sects 4/32/37/74/132/171/246/259/288/325)
+# formerly ended with a bare tunnel-return in normal-divert sect knots --
+# inkcpp_cl pop_frame crash (B21 R2 / B29 R5 class). Branches now fall
+# through their "-" gather to the continuation below; loop-back take /
+# exchange branches already divert to their named gather and are unchanged.
 PATCHES = {
     1: [("str", T_ITEM,
          _fp("Caeno visited/never choices are veteran carry-over memory (wizard wiring is P3); legs kept open, no item txn"))],
@@ -454,7 +460,6 @@ PATCHES = {
          "    **Took Silver Signet Ring (Backpack).**\n"
          "    -> cache4\n"
          "+ [Leave the cache.] **Leave the cache.** ->\n"
-         "    ->->\n"
          "-\n")],
     5: [("str", T_LINK,
          _fp("single-link narrative bridge only; single ->285 kept"))],
@@ -496,19 +501,16 @@ PATCHES = {
           "+ { gold >= 8 } [Pay the farmer 8 Lune (or 2 Gold Crowns).] **Pay the farmer 8 Lune (or 2 Gold Crowns).** ->\n"
           "    ~ temp paid32 = b23_pay_lune(8)\n"
           "    **Paid {paid32} of 8 Lune. Pouch: {gold}/200 Lune.**\n"
-          "    ->->\n"
           "+ { b23_weapons_total() > 0 } [Give him 1 Weapon.] **Give him 1 Weapon.** ->\n"
           "    ~ temp gotw32 = b23_lose_one_weapon()\n"
           "    { gotw32 == 1:\n"
           "        **Gave him the {b23_lost_item} (Weapon). Weapons: {weapons}.**\n"
           "    }\n"
-          "    ->->\n"
           "+ { pack_used() > 0 } [Give him 1 Backpack Item.] **Give him 1 Backpack Item.** ->\n"
           "    ~ temp got32 = b23_lose_one_pack_item()\n"
           "    { got32 == 1:\n"
           "        **Gave him the {b23_lost_item} (Backpack).**\n"
           "    }\n"
-          "    ->->\n"
           "+ { gold < 8 and b23_weapons_total() == 0 and pack_used() == 0 } [Give him what you can.] **Give him what you can.** ->\n"
           "    ~ temp paid32c = b23_pay_lune(gold)\n"
           "    { paid32c > 0:\n"
@@ -517,7 +519,6 @@ PATCHES = {
           "    { paid32c == 0:\n"
           "        **Nothing to give or pay.**\n"
           "    }\n"
-          "    ->->\n"
           "-\n"
           + _meal_code(32))],
     33: [("str", T_MEAL + T_LINK,
@@ -539,7 +540,6 @@ PATCHES = {
           "    **Exchanged {px37} Lune (1 Gold Crown) for {gx37} Lune. Pouch: {gold}/200 Lune.**\n"
           "    -> exch37\n"
           "+ [Keep the rest of your money.] **Keep the rest of your money.** ->\n"
-          "    ->->\n"
           "-\n")],
     38: [("str", T_ITEM,
           "// P2: FP (draft -5 END already coded and kept -- survivor print below)\n")],
@@ -607,7 +607,6 @@ PATCHES = {
           "    **Exchanged {px74} Lune (1 Gold Crown) for 4 Torqs. Torqs: {b23_torqs}.**\n"
           "    -> torq74\n"
           "+ [No more exchanges.] **No more exchanges.** ->\n"
-          "    ->->\n"
           "-\n")],
     75: [("str", T_ITEM + T_LINK,
           "// P2: Sadanzo Scroll forced Special record coded below (take/Record sentence; source cap-discard exception -- toggle excluded from special count); 1-link consumed here\n"
@@ -739,7 +738,6 @@ PATCHES = {
           "    **Took Tehda Key (Special).**\n"
           "    -> loot132\n"
           "+ [Leave the loot.] **Leave the loot.** ->\n"
-          "    ->->\n"
           "-\n"
           + _meal_code(132))],
     135: [("str", T_ITEM,
@@ -808,13 +806,10 @@ PATCHES = {
           "+ { has_backpack == 1 and pack_used() + 2 <= pack_cap } [Take both Meals.] **Take both Meals.** ->\n"
           "    ~ temp mg171a = add_meals_partial(2)\n"
           "    **Kept {mg171a} of 2 Meals (surplus food). Meals: {meals}.**\n"
-          "    ->->\n"
           "+ { has_backpack == 1 and pack_used() < pack_cap } [Take 1 Meal.] **Take 1 Meal.** ->\n"
           "    ~ temp mg171b = add_meals_partial(1)\n"
           "    **Kept {mg171b} Meal (surplus food). Meals: {meals}.**\n"
-          "    ->->\n"
           "+ [Take no food.] **Take no food.** ->\n"
-          "    ->->\n"
           "-\n"),
          ("str", T_EVADE,
           "// P2: evade-deferred resolved as branch (stand ->93 / attempt-evade ->277 kept open; evade-rounds pricing is P5)\n")],
@@ -957,7 +952,6 @@ PATCHES = {
           "    **Took Potion of Laumspur (+{laumspur - lg246} dose). Herbs: {laumspur} doses.**\n"
           "    -> loot246\n"
           "+ [Leave the loot.] **Leave the loot.** ->\n"
-          "    ->->\n"
           "-\n")],
     247: [("str", T_ITEM + T_LINK,
           "// P2: total confiscation coded below (Marshal confiscates Weapons + Kai Weapon + Backpack + all Special Items asterisk-held; Belt Pouch left); 1-link consumed here\n"
@@ -974,13 +968,11 @@ PATCHES = {
     255: [("str", T_MEAL + T_LINK,
           _meal_comment(255, "; draft -2 END survivor print below; 1-link consumed by meal"))],
     259: [("str", T_ITEM + T_LINK,
-          "// P2: offered-Meal take coded below (accept-his-offer +1 Meal tunnel choice, capped actual via add_meals_partial; decline choice ->-> then single ->47 kept); 1-link consumed here\n"
+          "// P2: offered-Meal take coded below (accept-his-offer +1 Meal tunnel choice, capped actual via add_meals_partial; decline choice falls through to single ->47 kept); 1-link consumed here\n"
           "+ { has_backpack == 1 and pack_used() < pack_cap } [Accept his offer (+1 Meal).] **Accept his offer.** ->\n"
           "    ~ temp mg259 = add_meals_partial(1)\n"
           "    **Gained {mg259} Meal. Meals: {meals}.**\n"
-          "    ->->\n"
           "+ [Decline his offer.] **Decline his offer.** ->\n"
-          "    ->->\n"
           "-\n")],
     260: [("str", T_GOLD + T_NAV,
           _fp("bribe-offer scene narration (bribe tunnel coded at dest sect209; base-2GC possession gate gold>=8 coded on the offer leg below; choose-not leg kept)")),
@@ -1026,7 +1018,6 @@ PATCHES = {
           "    **Took Sadanzo Seal (Backpack).**\n"
           "    -> treas288\n"
           "+ [Leave the treasures.] **Leave the treasures.** ->\n"
-          "    ->->\n"
           "-\n")],
     290: [("regex", r"// TODO\(hand-rnt\)\n(?:\+ [^\n]*\n)+",
           _rnt_code(290, [], [(2, 268), (7, 149), (None, 341)], "no mods (verified)"))],
@@ -1105,7 +1096,6 @@ PATCHES = {
           "    **Took Ivory Comb (Backpack).**\n"
           "    -> loot325\n"
           "+ [Leave the loot.] **Leave the loot.** ->\n"
-          "    ->->\n"
           "-\n"
           + _meal_code(325))],
     326: [("regex", r"// TODO\(hand-rnt\)\n(?:\+ [^\n]*\n)+",

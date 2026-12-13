@@ -39,9 +39,8 @@ PATCHES = {
           "// P2: meal flavor (Banedon cabin), no txn (nav 126/274 kept)\n")],
     5: [("str",
           "// TODO(mech-item)\n",
-          "// P2: Khmar prize stepper (any 2 of 5 Backpack, room-gated)\n"
+          "// P2: Khmar prize stepper (any 2 of 5 Backpack, room-gated; tunnel-sweep: fall through to prize5 gather, NO tunnel call -- temp took5 declared here is invisible inside a tunnel frame, inkcpp_cl 'Could not find variable' on sect5 entry)\n"
           "~ temp took5 = 0\n"
-          "-> prize5 ->\n"
           "- (prize5)\n"
           "**Khmar hoard. Pack: {pack_used()}/8. Taken: {took5}/2.**\n"
           "+ {took5 < 2 and b9_has_bowl == 0 and has_backpack == 1 and pack_used() < 8} [Take Silver Bowl.] **Take Silver Bowl.** ->\n"

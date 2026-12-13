@@ -84,6 +84,10 @@ VAR b10_stashed_vashna = 0
 VAR b10_stashed_weapons = ()
 VAR b10_stashed_pack = ()
 VAR b10_stashed_special = ()
+// tunnel-sweep: win_branch save/restore promoted temp->VAR (temp read in an
+// assignment after tunnel return + conditionals crashes inkcpp_cl
+// 'Could not find variable'; sect245 restores lw_cs from this)
+VAR b10_saved245 = 0
 
 === function b10_has_disc(d) ===
 ~ return magnakai ? d

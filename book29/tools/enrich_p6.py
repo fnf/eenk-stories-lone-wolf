@@ -959,6 +959,17 @@ def main():
                  "p6-kaiblast-fix"):
         chk(_tok in decisions, f"decisions.log {_tok} record missing")
 
+    # --- R5: tunnel-return crash lock ----------------------------------------------------
+    # Section knots are entered by normal divert; a bare tunnel-return
+    # in a weave branch pops an empty frame stack and crashes inkcpp_cl
+    # at runtime (harness finding sect291; B21 R2 class; minimal repro
+    # rc1 pop_frame -> fallthrough rc0). Legit tunnels live in
+    # rules.ink/engine function calls, never in section chunks. Karmo
+    # shop leave legs divert to shop{sid}_done gathers after the drink
+    # stitch (p2 _shop_tunnel), so fallthrough never runs drink code.
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5 crash lock)")
+
     # --- qa_config FINAL locks (QA-GATE) -------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 41 and qacfg["expected_combat_blocks"] == 41
         and qacfg["expected_rnt_knots"] == 44, "qa expects drift (want 41/41/44 coded)")
@@ -997,7 +1008,7 @@ def main():
         for e in errors:
             print("ERROR: %s" % e, file=sys.stderr)
         return 1
-    print("p6: PASS audit-only final locks (gated122/combat41/RNT26/media0/signals28/TODO0)")
+    print("p6: PASS audit-only final locks (gated122/combat41/RNT26/media0/signals28/TODO0/tunnel0)")
     return 0
 
 

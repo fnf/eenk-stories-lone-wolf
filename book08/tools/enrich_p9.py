@@ -34,8 +34,8 @@ Labels (<=85, no section numbers, core-action honest, distinct):
   1/53/133/181/194/244/332.
 Loud (flavor kept + actual END, 0 divert):
 - 15/18/39/40/66/81/86/104/115/146/156/159/230/258/325/337.
-END-revert survey: 13 saved13 (win/dead/timeout + fallthrough) + 74
-saved74 (dead + fallthrough) verified, no leak; 71 -5 whole-adventure
+END-revert survey: 13 b8_saved13 (win/dead/timeout + fallthrough) + 74
+b8_saved74 (dead + fallthrough) verified, no leak; 71 -5 whole-adventure
 permanent (future -3 out-of-scope noted); no new temp mods.
 Danger: P5 9 legs verified preserved, no new free-choice deaths (RNT6
 + forced6 + timed 13/158 + victory 267 skips hold).

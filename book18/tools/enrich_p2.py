@@ -174,6 +174,15 @@ def _tl_special(var, label):
             + "-\n")
 
 
+# R5/tunnel-sweep (book18): exit branches in _tl_listpack/_gold_take/
+# _meal_partial_take/_quiver_take/_laumspur_take formerly ended
+# ->-> (bare tunnel return) in sect knots entered by normal divert --
+# inkcpp_cl pops an empty frame stack and crashes (B21 R2/B29 R5 class).
+# Exit branches now fall through their "-" gather to the continuation
+# below (next take/leave gather or sect divert). No affected sect is
+# tunnel-called and no stitch sits below these gathers, so plain
+# fallthrough is safe. p6 locks chunk ->-> count == 0. Legit
+# rules.ink tunnels untouched.
 def _tl_listpack(sid, token, label):
     return ("+ { has_backpack == 1 and pack_used() < pack_cap and pack ? " + token + " == 0 } [Take " + label + ".] **Take " + label + ".** ->\n"
             + "    ~ temp gs%d = add_pack(%s)\n" % (sid, token)
@@ -183,9 +192,7 @@ def _tl_listpack(sid, token, label):
             + "    { gs%d == 0:\n" % sid
             + "        **No room for " + label + ". Pack full or no Backpack.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the " + label + ".] **Leave the " + label + ".** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -303,9 +310,7 @@ def _gold_take(sid, n):
             + "    { gold - gb%d > 0 and gold - gb%d < %d:\n" % (sid, sid, n)
             + "        {\"\"}**Pouch full (cap 50). {gold - gb%d} of %d Gold Crowns taken.**\n" % (sid, n)
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the %d Gold Crowns.] **Leave the %d Gold Crowns.** ->\n" % (n, n)
-            + "    ->->\n"
             + "-\n")
 
 
@@ -332,9 +337,7 @@ def _meal_partial_take(sid, n):
             + "    { got%d == 0:\n" % sid
             + "        **No room for Meals. Pack full or no Backpack.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the Meals.] **Leave the Meals.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -372,9 +375,7 @@ def _quiver_take(sid, n):
             + "    { qa%d == 0:\n" % sid
             + "        **Arrows full (cap 6). Arrows: {b18_arrows}.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the Quiver and Arrows.] **Leave the Quiver and Arrows.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -409,9 +410,7 @@ def _laumspur_take(sid, n):
             + "    { gl%d == 0:\n" % sid
             + "        **No room for Laumspur.**\n"
             + "    }\n"
-            + "    ->->\n"
             + "+ [Leave the Laumspur.] **Leave the Laumspur.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 

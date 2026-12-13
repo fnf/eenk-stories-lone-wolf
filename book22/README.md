@@ -98,7 +98,7 @@ guards mirror loop-top (usable under gear confiscation, held under
 total); sect7/206 loot prints actual-of-nominal; quiver sell/erase
 strands arrows=0 (sect156 rebuy unblocked); label sweep x40 via
 enrich_p5 R2_RENAMES; QA textual locks for R1+R2 fixes in
-enrich_p6 (921 checks) + directed_b22 COND_LOCK sect232/126.
+enrich_p6 (922 checks incl. tunnel-sweep lock) + directed_b22 COND_LOCK sect232/126.
 R3: Bow/Silver Bow join weapon loss/sale pools (sects54/164); sect164
 pack sale generic pool (Meals last-resort); label sweep x5 (sect170
 Not., crossing fares x3, sect278 leave); offer header Cowana segment

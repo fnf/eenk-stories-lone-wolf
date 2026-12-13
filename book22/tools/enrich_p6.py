@@ -868,6 +868,13 @@ def main():
         and "Cowana {b22_cowana} doses" not in rules,
         "offer header Cowana segment back (R3)")
 
+    # --- R5/tunnel-sweep: tunnel-return crash lock (B22) -------------------------
+    # Sect knots are entered by normal divert; a bare ->-> (tunnel return)
+    # in a sect-knot gather pops an empty frame stack. Exit branches now
+    # fall through their "-" gather; the chunk count must stay 0.
+    chk(blob.count("->->") == 0,
+        f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep crash lock)")
+
     # --- qa_config FINAL locks --------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 25 and qacfg["expected_combat_blocks"] == 25
         and qacfg["expected_rnt_knots"] == 38, "qa expects drift (want 25/25/38)")

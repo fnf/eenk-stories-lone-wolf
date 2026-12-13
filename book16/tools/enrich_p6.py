@@ -448,6 +448,15 @@ def main():
         errors.append(f"cover.jpg dims want 480x800, got {jpeg_dims(cover)} {cover.stat().st_size}B (want draft cover-fit with Pillow)")
     elif cover.stat().st_size < 50000:
         errors.append(f"cover.jpg too small {cover.stat().st_size}B (want ~100KB+ 480x800)")
+    # R5/tunnel-sweep (book16): chunk tunnel-return crash lock. Section
+    # knots are entered by normal divert; a bare tunnel-return in a weave
+    # branch pops an empty frame stack and crashes inkcpp_cl (B21 R2 / B29
+    # R5 class). Legit tunnels live in rules.ink/engine, never in chunks.
+    # Audit-only (PATCHES stays {}). No pre-existing blob var in this p6,
+    # so blob is built from CHUNKS here (B29 pattern).
+    blob = "".join(read_text(FULL / fname) for fname in CHUNKS)
+    if blob.count("->->") != 0:
+        errors.append(f"chunk tunnel-return lines {blob.count('->->')} (want 0; R5/tunnel-sweep book16 crash lock)")
     seen = set(patched) | set(skipped)
     report_missing(PATCHES, seen, errors)
     print(f"p6: explicit patched={sorted(patched)} skipped={sorted(skipped)}")

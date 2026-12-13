@@ -8,7 +8,7 @@ Complete through P6 + QA-GATE + R1-R4 reviews (see `decisions.log` p0-*/p1-*/p2-
 - `qa_full --book 28` PASS (all gates; combat27/RNT31 expects, TODO 0, inkVersion 21).
 - `qa_fuzz --book 28` PASS (VISIT 300/300, RNT_UNIT 31/31, DIRECTED_BOOK28=OK: gated82, victory all 8 tier sizes reach sect300, legal union 300/300).
 - `qa_montecarlo --book 28` PASS (ASSERT PASS; PARSE blocks27/knots27/evAllow0/all-else0, FAILMID27 allowed = all combat sects [17, 18, 39, 50, 54, 63, 71, 72, 76, 77, 82, 106, 115, 135, 136, 143, 148, 172, 174, 179, 200, 224, 225, 243, 254, 262, 292] mids <=5 highest sect148=4.0, timeouts 0).
-- `enrich_p6.py` audit-only PASS (869 checks = 835 P6 + 19 R1 + 5 R2 + 4 R3 + 6 R4 locks, PATCHES empty, rerun md5-stable over chunks+rules; standalone reruns enrich_p1..p5 also md5-stable).
+- `enrich_p6.py` audit-only PASS (870 checks = 835 P6 + 19 R1 + 5 R2 + 4 R3 + 6 R4 + 1 tunnel-sweep lock, PATCHES empty, rerun md5-stable over chunks+rules; standalone reruns enrich_p1..p5 also md5-stable).
 - R1 fixes (see `decisions.log` r1-*): Curing tick-after-heal-cost x5 sects[29,98,210,241,285] costs[1,3,1,2,1]; label sweep gated Use-it x40 named + bare-Do-not x7 + possess x7 + choose-not x12 sibling-derived + sect103 compound x1 + bow complements x3; dead VAR `b28_win_rounds` removed (readers x0).
 - R2 fixes (see `decisions.log` r2-*): kai-type reader name guard (sect139 steal interval); elliptical complements x16 named (supersedes R1 Yet/Have keep); rename paired-side validation + splice hardening + p6 vacuous-check fix + dead-code removal. Gated census82 held (no afford gate added, conds/targets unchanged) — `tools/qa/qa_fuzz.py` untouched, no regression needed.
 - R3 review (see `decisions.log` r3-*): numeric completeness third pass (digits 1050 / word-numbers, 0 unaccounted mechanics figures); p5 report_missing fail-loud + p6 shrink/dose-slot locks x4; artifacts byte-identical to post-R2 finals (lock-only fixes, no chunk/rules change). Gated census82 held — `tools/qa/qa_fuzz.py` untouched, no regression needed.
@@ -17,11 +17,11 @@ Complete through P6 + QA-GATE + R1-R4 reviews (see `decisions.log` p0-*/p1-*/p2-
 
 ## Deterministic builds (SOURCE_DATE_EPOCH=1700000000, INKCPP_CL eenky-0.2.7)
 
-- JSON: 724204B, md5 `d3f364e557ea5b77ad2d6e8a365f369f` — identical plain/with-media, x2 with-media runs.
-- Plain BIN: 590400B, md5 `78522aa77131afecd360f39494fca15a` (flags 2; forced compile after sidecar delete).
-- With-media BIN: 590400B, md5 `7dcddfb157527ff4cc1aced5774ec86a` (flags 3) — identical x2.
-- `.media`: 745024B, md5 `d72f93eef1123818b3a79f92e9408c5a` — identical x2 (unchanged at R4); `package_media --check` PASS (32 inline + cover).
-- `.eenk`: 670327B, md5 `a02fe5b0dd1c8264e6a7155f53ce4d63` — identical x2. Sidecars deleted, plain state restored.
+- JSON: 724079B, md5 `3368a6fbf48ae65393561d522a1bcfac` — identical plain/with-media, x2 plain + x1 with-media runs (tunnel-sweep).
+- Plain BIN: 590288B, md5 `9494874be5df83017a8603c96090a93c` (flags 2; forced compile after sidecar delete, x2).
+- With-media BIN: 590288B, md5 `b74e8be804956d6f86f1dc46cf13b0fc` (flags 3) — x1 (tunnel-sweep).
+- `.media`: 745024B, md5 `d72f93eef1123818b3a79f92e9408c5a` — unchanged at tunnel-sweep; `package_media --check` PASS (32 inline + cover).
+- `.eenk`: 670300B, md5 `fd5bf084f6a10684cef18b4a2b63b069` — x1 (tunnel-sweep). Sidecars deleted, plain state restored.
 
 ## Census summary (numbers only)
 

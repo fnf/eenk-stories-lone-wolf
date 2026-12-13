@@ -8,16 +8,16 @@ Complete through P6 + QA-GATE + R1 + R2 + R3 reviews (see `decisions.log` p0-*/p
 - `qa_full --book 27` PASS (all gates; combat11/RNT60 expects, TODO 0, inkVersion 21).
 - `qa_fuzz --book 27` PASS (RNT_UNIT 60/60, DIRECTED_BOOK27=OK: gated100, victory all paths reach sect350, legal union 350/350).
 - `qa_montecarlo --book 27` PASS (ASSERT PASS; PARSE blocks11/knots11/evAllow0, FAILMID10 allowed = [33, 37, 126, 186, 270, 282, 297, 315, 326, 338], timeouts 0).
-- `enrich_p6.py` audit-only PASS (891 checks, PATCHES empty, rerun md5-stable). R1 review (4 parallel audits, parent-verified): sect72 Flute pool fix, sects82/102 Curing tick-after-cost, Klorva post-combat offer, label sweep (Use-it49/Do-not14/possess5/Nor-Bow3), dead helpers removed, p6 locks 737->871; see decisions.log r1-*. R2 review (4 parallel audits, parent-verified): sect52 second-only loss (sole-item fallback removed), sect31 lose-2 before meal, sect133 further-toll gate (gated100, gold7), pronoun complements named x18 + bow complements named, lose_last exact-reverse-order fix, p6 locks 871->889; numeric/wizard/graph/media audits exact; see decisions.log r2-*. R3 review (4 parallel audits, parent-verified): Poghlam full-END loud branch (sects175/5), sect52 per-unit walks (Meals/generic), splice/lock hardening, p6 locks 889->891; source-vs-coded numeric audit exact (0 live mismatches), labels/media/graph exact; see decisions.log r3-*.
+- `enrich_p6.py` audit-only PASS (892 checks incl. tunnel-sweep lock, PATCHES empty, rerun md5-stable). R1 review (4 parallel audits, parent-verified): sect72 Flute pool fix, sects82/102 Curing tick-after-cost, Klorva post-combat offer, label sweep (Use-it49/Do-not14/possess5/Nor-Bow3), dead helpers removed, p6 locks 737->871; see decisions.log r1-*. R2 review (4 parallel audits, parent-verified): sect52 second-only loss (sole-item fallback removed), sect31 lose-2 before meal, sect133 further-toll gate (gated100, gold7), pronoun complements named x18 + bow complements named, lose_last exact-reverse-order fix, p6 locks 871->889; numeric/wizard/graph/media audits exact; see decisions.log r2-*. R3 review (4 parallel audits, parent-verified): Poghlam full-END loud branch (sects175/5), sect52 per-unit walks (Meals/generic), splice/lock hardening, p6 locks 889->891; source-vs-coded numeric audit exact (0 live mismatches), labels/media/graph exact; see decisions.log r3-*.
 - Book 26 regression PASS after shared-tool edit (qa_full + qa_fuzz/directed_b26 + qa_montecarlo, all exit 0; qa_fuzz diff additive-only); R2 shared directed_b27 edit: B26 regression re-run PASS (qa_full + qa_fuzz/directed_b26 + qa_montecarlo, exit 0).
 
 ## Deterministic builds (SOURCE_DATE_EPOCH=1700000000, INKCPP_CL eenky-0.2.7)
 
-- JSON: 782394B, md5 `ef574c2a6f11066bee8bc2f6dd3b94f2` — identical plain/with-media, x2 with-media runs.
-- Plain BIN: 641696B, md5 `d7ca78be148a57c6613e019ca9832e38` (flags 2; forced compile after sidecar delete).
-- With-media BIN: 641696B, md5 `73cc23a979ccfbee98c9da29c7a9f17e` (flags 3) — identical x2.
-- `.media`: 752619B, md5 `818e42e9774d09550b79f78730ebdde0` — identical x2; `package_media --check` PASS (32 inline + cover).
-- `.eenk`: 699852B, md5 `2768c120c96e383b1ea8fa8de3a60218` — identical x2. Sidecars deleted, plain state restored.
+- JSON: 782337B, md5 `ee688316e6cbbda14c703b689838f7d5` — identical plain/with-media, x2 plain + x1 with-media runs (tunnel-sweep).
+- Plain BIN: 641584B, md5 `3d1dcf5a8fe5825fd3b35175d53d184a` (flags 2; forced compile after sidecar delete, x2).
+- With-media BIN: 641584B, md5 `c66eb4c15aaef45dcba535716aeaad90` (flags 3) — x1 (tunnel-sweep).
+- `.media`: 752619B, md5 `818e42e9774d09550b79f78730ebdde0` — unchanged at tunnel-sweep; `package_media --check` PASS (32 inline + cover).
+- `.eenk`: 699822B, md5 `ac2dd6d47bd6234a6ed40e457ffc138b` — x1 (tunnel-sweep). Sidecars deleted, plain state restored.
 
 ## Census summary (numbers only)
 

@@ -240,6 +240,13 @@ def _administer(sid, var, label):
             + "}\n")
 
 
+# R5/tunnel-sweep (book28) CRASH FIX: leave branches in _tunnel87/
+# _tunnel124/_tunnel192/_tunnel227/_tunnel237 formerly ended ->-> (bare
+# tunnel return) in sect knots entered by normal divert (no tunnel
+# frame) -- inkcpp_cl pop_frame crash (B21 R2/B29 R5 class). Branches
+# now fall through their dash gather to the continuation below. No
+# affected sect is tunnel-called; sect192 checked: below its gather is
+# only the -> sect20 divert (no skip-stitch), sect227 continues to RNT.
 def _tunnel87():
     out = ("// P2: workshop search coded below (search-finds list; Laumspur x2 doses live via sect196 gate; Gallowbrush/Ashexa inert takes, 0 use sects in source)\n"
            + "- (take87)\n")
@@ -257,7 +264,6 @@ def _tunnel87():
             + "    **Took Ashexa Concentrate (Backpack Item).**\n"
             + "    -> take87\n")
     out += ("+ [Take nothing more and leave.] **Take nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -284,7 +290,6 @@ def _tunnel124():
             + "    **Took Rice Wine (Backpack Item).**\n"
             + "    -> shop124\n")
     out += ("+ [Buy nothing more and leave.] **Buy nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -340,7 +345,6 @@ def _tunnel192():
             + "    }\n"
             + "    -> trade192\n")
     out += ("+ [Trade nothing more and leave.] **Trade nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -354,7 +358,6 @@ def _tunnel227():
             + "    **Gained {mg227} Meals. Meals: {meals}.**\n"
             + "    -> take227\n")
     out += ("+ [Take nothing more and leave.] **Take nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 
@@ -401,7 +404,6 @@ def _tunnel237():
             + "    ~ b28_armoury_page = 0\n"
             + "    -> take237\n")
     out += ("+ [Take nothing more and leave.] **Take nothing more and leave.** ->\n"
-            + "    ->->\n"
             + "-\n")
     return out
 

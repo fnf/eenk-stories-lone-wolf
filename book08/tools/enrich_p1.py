@@ -40,7 +40,7 @@ PATCHES = {
     13: [("str",
           '// TODO(temp-mods)\n// TODO(immunity)\n-> combat("Vordak 1", 22, 28, 0, 0, 1) ->',
           '// P1: -2 unless Psi whole (lw_cs save) + MB-only + timed total<=6 (win->79 slow->158)\n'
-          '~ temp saved13 = lw_cs\n'
+          '~ b8_saved13 = lw_cs\n'
           '{ b8_has_disc(PsiScreen) == 0:\n'
           '    ~ lw_cs = lw_cs - 2\n'
           '}\n'
@@ -50,7 +50,7 @@ PATCHES = {
           '// P1: 2nd capped remaining (6-first)\n'
           '~ temp remaining13 = 6 - b8_win_rounds\n'
           '{ remaining13 <= 0:\n'
-          '    ~ lw_cs = saved13\n'
+          '    ~ lw_cs = b8_saved13\n'
           '    -> sect158\n'
           '}\n'
           '-> combat_capped("Vordak 2", 21, 26, 0, 0, 1, remaining13) ->'),
@@ -59,13 +59,13 @@ PATCHES = {
           r"\+ \[[^\n]*?-> sect79\n\+ \[[^\n]*?-> sect158\n",
           '{\n'
           '- combat_result == "dead":\n'
-          '    ~ lw_cs = saved13\n'
+          '    ~ lw_cs = b8_saved13\n'
           '    -> game_over\n'
           '- combat_result == "timeout":\n'
-          '    ~ lw_cs = saved13\n'
+          '    ~ lw_cs = b8_saved13\n'
           '    -> sect158\n'
           '}\n'
-          '~ lw_cs = saved13\n'
+          '~ lw_cs = b8_saved13\n'
           '-> sect79\n')],
     17: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect6\n\+ \[[^\n]*?-> sect77\n",
@@ -189,7 +189,7 @@ PATCHES = {
           '// TODO(mech-item)\n'
           '// TODO(1-link-other)\n'
           '// P1: psychic CS15 + no gear (win->254)\n'
-          '~ temp saved74 = lw_cs\n'
+          '~ b8_saved74 = lw_cs\n'
           '~ lw_cs = 15\n'
           '~ b8_force_unarmed = 1\n'
           '~ b8_no_shield = 1\n'
@@ -199,10 +199,10 @@ PATCHES = {
           '{\n- combat_result == "dead":\n    -> game_over\n}\n-> sect254',
           '{\n'
           '- combat_result == "dead":\n'
-          '    ~ lw_cs = saved74\n'
+          '    ~ lw_cs = b8_saved74\n'
           '    -> game_over\n'
           '}\n'
-          '~ lw_cs = saved74\n'
+          '~ lw_cs = b8_saved74\n'
           '-> sect254')],
     77: [("regex",
           r"// TODO\(hand-rnt\)\n\+ \[[^\n]*?-> sect51\n\+ \[[^\n]*?-> sect43\n",

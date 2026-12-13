@@ -93,7 +93,7 @@ PATCHES = {
     # 13 lw_cs revert
     13: [("str",
           "-> combat_win_branch(\"Vordak 1\", 22, 28, 1, 99) ->\n{\n- combat_result == \"dead\" or lw_dead:\n    -> game_over\n}",
-          "-> combat_win_branch(\"Vordak 1\", 22, 28, 1, 99) ->\n{\n- combat_result == \"dead\" or lw_dead:\n    // P11: revert lw_cs on combat-1 death (checkpoint-masked hygiene)\n    ~ lw_cs = saved13\n    -> game_over\n}")],
+          "-> combat_win_branch(\"Vordak 1\", 22, 28, 1, 99) ->\n{\n- combat_result == \"dead\" or lw_dead:\n    // P11: revert lw_cs on combat-1 death (checkpoint-masked hygiene)\n    ~ lw_cs = b8_saved13\n    -> game_over\n}")],
     # 242 swap choice menu (stitch pattern, all ->204)
     242: [("str",
           "// P2: Ring swap Lodestone/Helm/Mace if held else leave (single 204)\n{ b8_has_lodestone == 1:\n    ~ b8_has_lodestone = 0\n    ~ b8_has_grey_ring = 1\n    **Swapped Lodestone for Grey Crystal Ring.**\n}\n{ b8_has_lodestone == 0 and special ? SilverHelm:\n    ~ special -= SilverHelm\n    ~ b8_has_grey_ring = 1\n    **Swapped Silver Helm for Grey Crystal Ring.**\n}\n{ b8_has_lodestone == 0 and special ? SilverHelm == 0 and b8_has_jewelled_mace == 1:\n    ~ b8_has_jewelled_mace = 0\n    ~ b8_has_grey_ring = 1\n    **Swapped Jewelled Mace for Grey Crystal Ring.**\n}\nTo leave the shop and continue.\n-> sect204",
@@ -124,7 +124,7 @@ def main():
         for sid, s, e in spans:
             tables[sid] = text[s:e]
     checks = {
-        13: "saved13",
+        13: "b8_saved13",
         14: "b8_has_pass==1",
         49: "Have yet to reach Primate",
         60: "has_sommerswerd()==1",

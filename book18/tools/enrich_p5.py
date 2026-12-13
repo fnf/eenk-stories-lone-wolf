@@ -318,6 +318,15 @@ def parse_knot(body):
             elif s.rstrip().endswith("->") and not s.rstrip().endswith("->->"):
                 pending = (cond, label)
             continue
+        if re.fullmatch(r"-(\s*\(.*\))?\s*", s):
+            # R5/tunnel-sweep (book18): gather ends the weave, so a
+            # pending trailing "->" expectation expires here (formerly
+            # cleared by the exit branch's bare ->-> line, now removed
+            # in p2 templates so branches fall through their gather).
+            # A sect divert after the gather is plain continuation,
+            # not a tunnel leg of the last choice.
+            pending = None
+            continue
         if s == "->->":
             pending = None
             continue

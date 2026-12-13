@@ -38,7 +38,7 @@ sect237 win-rounds partition, Kai named deltas Raumas+1/Kaistar+2/
 Spawnsmite+1/Alema+2/Valiance+3/Firefall+3 all asterisk-gated),
 jar/Finglas post-combat offers, formal gate audit +3 legs (TODO
 19 -> 0).
-P6: final audit (`tools/enrich_p6.py`, 1239 fail-loud checks (1148 P6 + 35 R1 + 36 R2 + 20 R3):
+P6: final audit (`tools/enrich_p6.py`, 1240 fail-loud checks (1148 P6 + 35 R1 + 36 R2 + 20 R3 +1 tunnel-sweep lock):
 structure 350 knots/566 diverts, terminals 8, combat39 tuples +
 all P5 setter families, RNT44 bands + roll-mods + rank mods
 sects47/318, END losses 50 sects/52 occ + restores 0 (R1: +sect312 coded loss), meals x7,

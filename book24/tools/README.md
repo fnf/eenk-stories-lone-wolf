@@ -29,7 +29,7 @@ enemy-loss shapes, sect80 single-round, win-rounds x3, Kai named
 deltas x4 weapons, gate audit +37 legs; TODO 18 -> 0; see
 `../decisions.log` p4-*/p5-*). `enrich_p6.py` RE-DERIVED at P6
 AUDIT-ONLY (PATCHES empty: source possess audit found no residual
-gate; 1280 fail-loud final locks (1171 P6 + 87 R1 + 12 R2 + 10 R3) incl. gated101 census, combat36/
+gate; 1281 fail-loud final locks (1171 P6 + 87 R1 + 12 R2 + 10 R3 +1 tunnel-sweep) incl. gated101 census, combat36/
 RNT38, GC txns, VAR233 census, media46, QA-GATE directed/MC finals,
 pool-completeness locks; see `../decisions.log` p6-*/qa-*).
 

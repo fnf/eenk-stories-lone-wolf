@@ -235,6 +235,13 @@ PATCHES = {
           + "+ [Leave it.] **Leave it.**\n"
           + "    **Left it.**\n"
           + "-\n")],
+    # R5/tunnel-sweep (book12) CRASH FIX: sect61 stake branch formerly ended
+    # ->-> (tunnel return) in a normal-divert knot (sole entry sect184
+    # `-> sect61`, no tunnel frame) -- inkcpp_cl pop_frame crash (B21 R2 /
+    # B29 R5 class). This branch is the stepper LOOP, not an exit: no "-"
+    # gather follows the weave (bet legs divert sect265/225), so plain
+    # fallthrough would fall off the knot end. Loop to stake61 gather
+    # (shop-loop pattern) to re-present choices with updated stake.
     61: [("str",
           "// TODO(mech-gold)\n// TODO(mech-item)\n",
           "// P2: Kika stake stepper (min 10 player-chosen, deducted here; fighter legs gated stake>=10 (R1); settles 265 double-credit / 225 erase)\n"
@@ -243,7 +250,7 @@ PATCHES = {
           + "    ~ b12_kika = b12_kika - 10\n"
           + "    ~ b12_stake = b12_stake + 10\n"
           + "    **Staked {b12_stake} Kika. Kika: {b12_kika}.**\n"
-          + "    ->->\n"),
+          + "    -> stake61\n"),
          ("str",
           "+ [Bet on the orange-skinned reptilian fighter.] **Bet on the orange-skinned reptilian fighter.** -> sect265\n",
           "+ {b12_stake >= 10} [Bet on the orange-skinned reptilian fighter.] **Bet on the orange-skinned reptilian fighter.** -> sect265\n"),

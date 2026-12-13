@@ -67,7 +67,7 @@ PATCHES = {
     82: [("str",
           '// TODO(temp-mods)\n// TODO(immunity)\n-> combat("Anarian Sky-snake", 23, 28, 0, 0, 1) ->',
           '// P1: -2 unless Hunt + venomx2 + immune-both + capped4 (win->247 timeout->151)\n'
-          '~ temp saved82 = lw_cs\n'
+          '~ b9_saved82 = lw_cs\n'
           '{ b9_has_disc(Huntmastery) == 0:\n'
           '    ~ lw_cs = lw_cs - 2\n'
           '}\n'
@@ -79,13 +79,13 @@ PATCHES = {
           r"\+ \[[^\n]*?-> sect247\n\+ \[[^\n]*?-> sect151\n",
           '{\n'
           '- combat_result == "dead":\n'
-          '    ~ lw_cs = saved82\n'
+          '    ~ lw_cs = b9_saved82\n'
           '    -> game_over\n'
           '- combat_result == "timeout":\n'
-          '    ~ lw_cs = saved82\n'
+          '    ~ lw_cs = b9_saved82\n'
           '    -> sect151\n'
           '}\n'
-          '~ lw_cs = saved82\n'
+          '~ lw_cs = b9_saved82\n'
           '-> sect247\n')],
     85: [("str",
           '// TODO(temp-mods)\n-> combat("Anarian Rangers", 32, 38, 0, 0, 0) ->',
@@ -115,7 +115,7 @@ PATCHES = {
     104: [("str",
           '// TODO(temp-mods)\n-> combat("Ghoul", 18, 29, 0, 0, 0) ->',
           '// P1: -3 unless Hunt/Div + double + timed <=3->228 else->322 (win_branch save)\n'
-          '~ temp saved104 = lw_cs\n'
+          '~ b9_saved104 = lw_cs\n'
           '{ b9_has_disc(Huntmastery) == 0 and b9_has_disc(Divination) == 0:\n'
           '    ~ lw_cs = lw_cs - 3\n'
           '}\n'
@@ -126,13 +126,13 @@ PATCHES = {
           r"\+ \[[^\n]*?-> sect228\n\+ \[[^\n]*?-> sect322\n",
           '{\n'
           '- combat_result == "dead":\n'
-          '    ~ lw_cs = saved104\n'
+          '    ~ lw_cs = b9_saved104\n'
           '    -> game_over\n'
           '- combat_result == "timeout":\n'
-          '    ~ lw_cs = saved104\n'
+          '    ~ lw_cs = b9_saved104\n'
           '    -> sect322\n'
           '}\n'
-          '~ lw_cs = saved104\n'
+          '~ lw_cs = b9_saved104\n'
           '{ b9_win_rounds <= 3:\n'
           '    -> sect228\n'
           '- else:\n'
@@ -242,7 +242,7 @@ PATCHES = {
     244: [("str",
           '// TODO(temp-mods)\n-> combat("Doomwolf", 18, 26, 0, 0, 0) ->',
           '// P1: Animal+2 + timed <=3->306 else->148 (win_branch save)\n'
-          '~ temp saved244 = lw_cs\n'
+          '~ b9_saved244 = lw_cs\n'
           '{ b9_has_disc(AnimalControl):\n'
           '    ~ lw_cs = lw_cs + 2\n'
           '}\n'
@@ -252,13 +252,13 @@ PATCHES = {
           r"\+ \[[^\n]*?-> sect306\n\+ \[[^\n]*?-> sect148\n",
           '{\n'
           '- combat_result == "dead":\n'
-          '    ~ lw_cs = saved244\n'
+          '    ~ lw_cs = b9_saved244\n'
           '    -> game_over\n'
           '- combat_result == "timeout":\n'
-          '    ~ lw_cs = saved244\n'
+          '    ~ lw_cs = b9_saved244\n'
           '    -> sect148\n'
           '}\n'
-          '~ lw_cs = saved244\n'
+          '~ lw_cs = b9_saved244\n'
           '{ b9_win_rounds <= 3:\n'
           '    -> sect306\n'
           '- else:\n'

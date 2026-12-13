@@ -634,6 +634,29 @@ def main():
     chk(not any(re.search(r"\b[Tt]urn to \d+|\b[Ss]ection \d+", x) for x in labels),
         "digit-leak choice label present")
 
+    # --- R2: tunnel-return crash lock + label honesty -----------------------
+    # Section knots are entered by normal divert; a bare ->-> (tunnel return)
+    # in a weave branch pops an empty frame stack and crashes inkcpp_cl at
+    # runtime (B29 sect291 class; R2 minimal-pattern repro rc1). Legit
+    # tunnels live in rules.ink function calls, never in section chunks.
+    chk(blob.count("->->") == 0,
+        f"chunk ->-> tunnel-return lines {blob.count('->->')} (want 0; R2 crash lock)")
+    for frag, want in (
+            ("[Take up to 1 Gold Crown.]", 1), ("[Take up to 20 Gold Crowns.]", 1),
+            ("[Take up to 9 Gold Crowns.]", 1), ("[Give these children 3 Gold Crowns.]", 1),
+            ("[Do not have 3 Gold Crowns, or do not wish to give them.]", 1),
+            ("[Have no Gold Crown, or choose not to give him anything.]", 1),
+            ("[Make an offering of 1 Gold Crown.]", 1),
+            ("[Make an offering of 1 Backpack Item.]", 1),
+            ("[Make an offering of 1 Special Item.]", 1),
+            ("[Pay the fee (2 Gold Crowns).]", 1),
+            ("[Do not have 2 Gold Crowns, or choose not to pay it.]", 1),
+            ("[Deduct 1 END (+1).]", 2), ("[Deduct 5 END (+5).]", 2),
+            ("[Deduct 10 END (+10).]", 2), ("[Stop deducting.]", 2),
+            ("(1 Gold Crown).]", 12)):  # sect142 weapon+8 toggles+arrows x10, sect151 arrow x1, sect155 sell x1
+        chk(blob.count(frag) == want,
+            f"R2 label fragment {frag!r} count {blob.count(frag)} (want {want})")
+
     # --- qa_config FINAL locks --------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 23 and qacfg["expected_combat_blocks"] == 23
         and qacfg["expected_rnt_knots"] == 30, "qa expects drift (want 23/23/30)")

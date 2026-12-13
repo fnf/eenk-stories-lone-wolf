@@ -1,6 +1,6 @@
 # Book 21 — The Voyage of the Moonstone (21votm)
 
-Complete through P6 + QA-GATE + R1 review (see `decisions.log` p6-*/qa-*/r1-*).
+Complete through P6 + QA-GATE + R1 + R2 reviews (see `decisions.log` p6-*/qa-*/r1-*/r2-*).
 Series reset: Senior Kai Grand Master, new-only wizard (pick 5 of
 16 GM disciplines, GWM mastery exactly 1, kit pick 5 max 2 Weapons
 with Flute in / Broadsword out); Kai Weapon +5 base (situational
@@ -23,7 +23,7 @@ surge x3, F3 all-psychic x1 sect50), temp mods x5, evade-after-3
 sects21/331, sect31 win-rounds partition, sect33 Bow-delete
 ruling (weapons confiscation includes Bow; Quiver/Arrows kept),
 Alether pre-combat offers x23, Cowana post-combat tunnel.
-P6: final audit (`tools/enrich_p6.py`, audit-only, 794 checks after R1 locks:
+P6: final audit (`tools/enrich_p6.py`, audit-only, 811 checks after R2 locks (794 after R1):
 structure 350/537 diverts, combat23, RNT30 bands, END losses
 41 sects/45 occ + restores x9, meals x12, gold pays 51 occ/25
 sects, danger {187:18}, gated95 cond dict exact, bow census,
@@ -50,16 +50,31 @@ sects6/24/155 (gated95); treasure-sale actual-delta prints; meal
 (closes P4 LOUD edge); label sweep x75 (enrich_p5 R1_RENAMES);
 dead wm_pick Undo removed; p3 wizard completeness asserts; doc
 hygiene (rules header, qa_config, root Books 1-21 strings).
+R2 review: LIVE crash fix -- bare `->->` tunnel-returns in weave
+branches of sects30/132/142/155/184/242/249/317 (16 lines, normal-divert
+knots) crash inkcpp_cl (pop_frame, B29 sect291 class; minimal-pattern
+repro rc1) -- removed at enrich_p2 templates (branches fall through to
+the gather); p6 zero-`->->` chunk lock. Label round 2: gold-take
+"up to" + singular Crown (sects30/132/184), shop price singulars,
+sects6/24/282/251 gate+complement labels, deduct periods sects51/197.
+Kit picks increment only on add_* success x6; enrich_p3 audits
+strengthened (exact-16 GM LIST, value-exact reset audit); stale
+B20-clone comments corrected; shared harness gold-cap comment trap
+fixed (B21 first ledger run, violations=0). Sect182 single-crown
+offering coding HELD (P2 deterministic-single ruling re-confirmed).
 Curing tick stays silent (B19/B20 precedent); MC held-False
 checks held, no flips (N2000 numbers identical).
-Deterministic x2 builds RC0 (SOURCE_DATE_EPOCH=1700000000):
-JSON 914401B md5 e7387653b30f; qa_full/qa_fuzz/qa_montecarlo
-PASS; B19/B20 regressions PASS (shared qa_fuzz directed_b21
-section only). `package_media --check` PASS (20 inline ill +
-cover); with-media snapshot verified at R1 (INKCPP_CL
-eenky-0.2.7-win): BIN 771120B 35ff298a, .media 663150B
-cfe850df (unchanged), .eenk 664313B 548554fc; sidecars removed
-+ plain restored (BIN 771120B 60f35648, JSON unchanged).
+Deterministic x3 builds RC0 (SOURCE_DATE_EPOCH=1700000000; build3
+comment-only => JSON identical):
+JSON 920741B md5 3e027a26d0dc (supersedes R1 914401B e7387653 and the
+post-list-rollout intermediate 915350B 2373e959); qa_full/qa_fuzz/
+qa_montecarlo PASS; harness B21 first/advance/random PASS ledger
+violations=0 (B01/B29 harness regressions PASS; shared change is
+harness-only). `package_media --check` PASS (20 inline ill +
+cover); with-media snapshot verified at R2 (INKCPP_CL
+eenky-0.2.7-win): BIN 776512B a18c3928, .media 663150B
+cfe850df (unchanged), .eenk 666532B ca6a4d1c; sidecars removed
++ plain restored (BIN 776512B 35a9554f, JSON unchanged).
 
 ## Building
 

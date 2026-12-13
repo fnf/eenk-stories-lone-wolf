@@ -9,10 +9,7 @@ from B20. B20-specific P1 coding (combat verified markers, Skarn-Ska
 combat_temp, GM-mod RNT splices/bands, loud pick-loss stanzas,
 Platinum restores, Sommerswerd +4 site) is NOT carried over: B21 is
 a series reset (new-only Senior Kai Grand Master, 5-of-16 pool, no
-Sommerswerd/Platinum/Skarn carry-over) and rules.ink is still the
-labelled B20-clone placeholder until the P2 mechanics rewrite, so
-GM-dependent RNT/combat-mod coding against the clone helpers would
-encode placeholder discipline names. P1 scope here is therefore the
+Sommerswerd/Platinum/Skarn carry-over). P1 scope here is therefore the
 graph-completing transforms only (parent P1 scope); combat/RNT
 census is locked numerically in qa_config for the P2 coding pass.
 

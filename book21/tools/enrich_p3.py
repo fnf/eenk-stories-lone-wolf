@@ -187,7 +187,7 @@ def _spend_patch(sid, gh_amt, bands, dests):
             + "- (spend%d)\n" % sid
             + '{""}**Score {roll%d}. Deduct ENDURANCE for +1 each? (END: {lw_end})**\n' % sid)
     for amt in (1, 5, 10):
-        body += ("+ { lw_end > %d } [Deduct %d END (+%d)] **Deduct %d END (+%d)** ->\n"
+        body += ("+ { lw_end > %d } [Deduct %d END (+%d).] **Deduct %d END (+%d).** ->\n"
                  % (amt, amt, amt, amt, amt))
         body += ("    ~ lw_end = lw_end - %d\n"
                  "    ~ roll%d = roll%d + %d\n"
@@ -198,7 +198,7 @@ def _spend_patch(sid, gh_amt, bands, dests):
                  '    {""}**Deducted %d END. Score {roll%d}. (END: {lw_end})**\n'
                  "    -> spend%d\n"
                  % (amt, sid, sid, amt, amt, sid, sid))
-    body += ("+ [Stop deducting] **Stop deducting** -> bands%d\n" % sid
+    body += ("+ [Stop deducting.] **Stop deducting.** -> bands%d\n" % sid
              + "- (bands%d)\n" % sid
              + _bands(sid, "roll%d" % sid, bands))
     PATCHES[sid] = [("regex", _bands_regex(sid, dests), body)]
@@ -452,36 +452,53 @@ def main():
             errors.append(f"rules.ink has {banned} (want none: P5 alether hook / 0 plain+GHGN meal sects)")
     # New-path kit slice: equipmnt order, Broadsword out / Flute in.
     _new_slice = rules[rules.find("=== new_character_new ==="):]
-    for need in ("~ add_weapon(Quarterstaff)", "~ b21_has_bow = 1",
+    for need in ("~ temp kit_ok_qs = add_weapon(Quarterstaff)", "~ b21_has_bow = 1",
                  "~ b21_has_quiver = 1", "~ b21_has_flute = 1",
-                 "~ add_weapon(Dagger)", "~ add_weapon(Sword)",
-                 "~ add_meals(2)", "~ b21_has_rope = 1", "~ add_laumspur(1)",
-                 "~ add_weapon(Axe)"):
+                 "~ temp kit_ok_dg = add_weapon(Dagger)", "~ temp kit_ok_sw = add_weapon(Sword)",
+                 "~ temp kit_ok_ml = add_meals(2)", "~ b21_has_rope = 1", "~ temp kit_ok_lm = add_laumspur(1)",
+                 "~ temp kit_ok_ax = add_weapon(Axe)"):
         if need not in _new_slice:
             errors.append(f"rules.ink new_character_new missing kit pick {need}")
-    _order = ["~ add_weapon(Quarterstaff)", "~ b21_has_bow = 1",
+    _order = ["~ temp kit_ok_qs = add_weapon(Quarterstaff)", "~ b21_has_bow = 1",
               "~ b21_has_quiver = 1", "~ b21_has_flute = 1",
-              "~ add_weapon(Dagger)", "~ add_weapon(Sword)",
-              "~ add_meals(2)", "~ b21_has_rope = 1", "~ add_laumspur(1)",
-              "~ add_weapon(Axe)"]
+              "~ temp kit_ok_dg = add_weapon(Dagger)", "~ temp kit_ok_sw = add_weapon(Sword)",
+              "~ temp kit_ok_ml = add_meals(2)", "~ b21_has_rope = 1", "~ temp kit_ok_lm = add_laumspur(1)",
+              "~ temp kit_ok_ax = add_weapon(Axe)"]
     _pos = [_new_slice.find(x) for x in _order]
     if any(p < 0 for p in _pos) or _pos != sorted(_pos):
         errors.append("rules.ink kit order must follow equipmnt (Quarterstaff/Bow/Quiver/Flute/Dagger/Sword/2Meals/Rope/Laumspur/Axe)")
-    # 16-token GrandMaster LIST (12 prior pool + 4 new).
+    # 16-token GrandMaster LIST exact token sequence (12 prior pool + 4 new;
+    # R2: set/sequence equality, not 6-token substring presence).
     _gm_line = rules[rules.find("LIST GrandMaster ="):rules.find("\n", rules.find("LIST GrandMaster ="))]
-    for tok in ("GrandWeaponmastery", "KaiAlchemy", "Astrology", "Herbmastery",
-                "Elementalism", "Bardsmanship"):
-        if tok not in _gm_line:
-            errors.append(f"rules.ink GrandMaster LIST missing {tok} (want 16 tokens)")
+    _gm_toks = [x.strip() for x in _gm_line.split("=", 1)[1].split("//")[0].split(",") if x.strip()]
+    _gm_want = ["GrandWeaponmastery", "AnimalMastery", "Deliverance", "Assimilance",
+                "GrandHuntmastery", "GrandPathsmanship", "KaiSurge", "KaiScreen",
+                "GrandNexus", "Telegnosis", "MagiMagic", "KaiAlchemy", "Astrology",
+                "Herbmastery", "Elementalism", "Bardsmanship"]
+    if _gm_toks != _gm_want:
+        errors.append(f"rules.ink GrandMaster LIST {_gm_toks} (want exact 16 {_gm_want})")
     # Reset audit: every rules VAR b21_* / grand_master / retained is
     # assigned in b21_reset_gear/b21_wiz_reset/b21_sync_new_discs
     # (lw_cs/lw_end/gold are caller-set at wizard entry).
     _rg = rules[rules.find("=== function b21_reset_gear() ==="):rules.find("// ---------- WIZ: picker helpers")]
     _reset_vars = set(re.findall(r"VAR (\w+)", rules))
+    # R2: value-exact reset audit -- at least one reset assignment per VAR
+    # must carry the declared default value (was "~ VAR =" substring
+    # presence, which a wrong-value assignment would pass). RHS values are
+    # comment-stripped and whitespace-normalised on both sides.
+    def _norm_rhs(s):
+        return re.sub(r"\s+", " ", s.split("//")[0]).strip()
+    _defaults = {}
+    for _m in re.finditer(r"^VAR (\w+) = (.+)$", rules, re.M):
+        _defaults[_m.group(1)] = _norm_rhs(_m.group(2))
     for _v in sorted(_reset_vars):
         if _v.startswith("b21_") or _v in ("grand_master", "retained"):
-            if ("~ %s =" % _v) not in _rg:
+            _assigns = [_norm_rhs(a) for a in
+                        re.findall(r"~ %s = (.+)$" % re.escape(_v), _rg, re.M)]
+            if not _assigns:
                 errors.append(f"rules.ink VAR {_v} not reset in b21_reset_gear/b21_wiz_reset (want full coverage)")
+            elif _v in _defaults and _defaults[_v] not in _assigns:
+                errors.append(f"rules.ink VAR {_v} reset value(s) {_assigns} != declared default {_defaults[_v]!r} (want value-exact reset)")
     tables = {}
     for fname in CHUNKS:
         text = read_text(FULL / fname)

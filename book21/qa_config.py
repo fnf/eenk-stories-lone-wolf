@@ -94,6 +94,14 @@ timeouts flipped True on probe evidence (tot_t=0), all other
 checks held False incl helm 0/0 -- see decisions.log qa-mc-*).
 DATA changes at QA-GATE: directed_test + MC keys only.
 Enrich_p6 asserts the enabled finals exact.
+
+R1 (Dec 10) + R2 (Dec 13): census figures in the dated paras above are
+stage-local and superseded -- R1 gold gates moved gated92->95 (gold
+15->18; census95 cond dict in enrich_p6 + directed_b21). DATA unchanged
+at R1/R2 (directed_test/MC finals held); R2 = ->-> tunnel-return crash
+fix (sects30/132/142/155/184/242/249/317) + print-only label honesty +
+audit hardening (enrich_p3 exact-16 LIST + value-exact reset audit),
+no qa_config data change.
 """
 
 QA = {

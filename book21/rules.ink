@@ -1,4 +1,4 @@
-// === FINAL STATUS (Book 21, P6+QA-GATE complete; R1 review Dec 10) ===
+// === FINAL STATUS (Book 21, P6+QA-GATE complete; R1 review Dec 10; R2 review: ->-> tunnel-return crash fix sects30/132/142/155/184/242/249/317 + label/audit hardening) ===
 // B21 is a series reset (decisions.log p0-reset): NEW-ONLY Senior Kai Grand
 // Master wizard (pick 5 of 16 GM disciplines, GWM mastery 1, kit pick 5
 // max 2 Weapons with Flute in / Broadsword out, Kai Weapon +5 base with
@@ -39,7 +39,9 @@ VAR grand_master = ()
 // the wizard; B21 print gives no in-book count-derived tiers). These
 // count-threshold helpers are retained only so clone readers stay inert
 // at count 5 (Kai-ray >=11 and Sun Knight >=6 never fire; guardian_double/
-// twohand_gate have 0 B21 setters). P5 audit verdict: INERT at the Senior
+// twohand_gate have 0 B21 setters). R2 note: b21_is_guardian itself returns
+// 1 at the Senior quota (>=5) -- it stays inert only because its sole reader
+// is gated on the 0-setter guardian_double VAR. P5 verdict: INERT at the Senior
 // 5-of-16 quota (asserted in enrich_p5); no B21 tier gates are coded.
 === function b21_gm_count() ===
 ~ return LIST_COUNT(grand_master)
@@ -253,13 +255,13 @@ VAR b21_capped_foe_loss = 0
 
 === function b21_has_1h() ===
 // P0 clone: possession proxy for a usable one-handed melee weapon (no wielded-weapon
-// state exists in B20 rules/toolkit; earlier-book proxy precedent): any 1H weapon
+// state exists in rules/toolkit; earlier-book proxy precedent): any 1H weapon
 // in the weapons LIST, the Sommerswerd, or a MagicSpear counts. Broadsword /
 // Quarterstaff / Spear are the two-handed tokens (parity classification; 0 B20 setters, R1).
 // P5 final (token audit): 1H tokens = Armory minus Broadsword/Quarterstaff/
-// Spear plus Somm/MagicSpear (MagicSpear 0 grants in B20, parity term);
-// Broadsword is the B20 P3 kit 2H weapon (kit swap coded at P3); Quarterstaff
-// remains a GWM-mastery/carried token only (never a B20 kit pick).
+// Spear plus Somm/MagicSpear (0 grants in B21, parity terms);
+// Broadsword is a B21 shop weapon (sect151 buy), never a B21 kit pick;
+// Quarterstaff is a B21 kit pick and a 2H-classified token here.
 // R1 parity: Somm term barred-guarded + spike_dagger term (latent parity with
 // b21_wm_has_melee/b21_gwm_has_melee; setter sets disjoint today).
 { weapons ? Axe:
@@ -441,6 +443,9 @@ VAR b21_capped_foe_loss = 0
 { b21_kai_active(immune_mb) == 1:
     ~ return 1
 }
+// R2: defensive parity -- unreachable in combat clones (clone entry sets
+// b21_kai_surge, so b21_kai_active above fires first when KaiSurge held);
+// Kai-surge/Mindblast precedence is enforced by b21_bonus_psychic ordering.
 { b21_has_gm(KaiSurge) == 1 and immune_mb == 0:
     ~ return 0
 }
@@ -509,11 +514,14 @@ VAR b21_capped_foe_loss = 0
 // Special Item"; B18 sects98/344 + B19 P5 Somm+4 precedent is stacking).
 // Parent ruling extends the B19 footnote-only (Plane of Darkness) scope to
 // every combat; suppressed under the same force-unarmed/barred guards that
-// cancel the toolkit +8 above. Full Sommerswerd audit re-verifies at P5.
+// cancel the toolkit +8 above. B21: 0 grants anywhere (parity term only;
+// audited P5, re-verified R2).
 { has_sommerswerd() == 1 and b21_force_unarmed == 0 and b21_somm_barred == 0:
     ~ cs = cs + 4
 }
-// P5 audit (sect50 record sentence): Skarn-Ska +5 CS in all combats
+// R2: inert parity in B21 (0 grants; no Skarn-Ska record sentence exists
+// in B21 source -- was mis-cited here as sect50; B21 sect50 is the F3
+// kai-immune combat): Skarn-Ska +5 CS in all combats
 // while possessed/wielded (stacks with any sect temp mods, whose
 // texts read "in addition to all other combat bonuses for this Special
 // Item"); suppressed while forced unarmed (possession proxy, no
@@ -533,7 +541,11 @@ VAR b21_capped_foe_loss = 0
 // in the weapons LIST, so unarmed_penalty() would otherwise net the
 // +5 to +1 for Kai-only builds). Conditions mirror the penalty terms
 // exactly; RetWeaponmastery holders take the undo below instead (one
-// +4 cancel only, never both).
+// +4 cancel only, never both). R2 note: this block requires
+// RetWeaponmastery ABSENT, but b21_wiz_reset always populates retained
+// incl. RetWeaponmastery, so in B21 builds it never fires -- the live
+// cancel is the RetWM undo below (exactly one +4 either way). Block
+// kept as non-RetWM parity; p3/p6 locks assert fragment presence.
 { b21_kai_weapon != "" and b21_force_unarmed == 0 and b21_has_retained(RetWeaponmastery) == 0 and suppress_unarmed == 0 and LIST_COUNT(weapons) == 0 and has_sommerswerd() == 0 and special ? MagicSpear == 0:
     ~ cs = cs + 4
 }
@@ -630,14 +642,14 @@ VAR b21_has_ruby_ring = 0
 VAR b21_has_gold_cup = 0
 VAR b21_has_black_clasp = 0
 VAR b21_has_wolfs_bane_amulet = 0
-VAR b21_has_skarn_ska = 0 // P1: Skarn-Ska possession (0 setters at P1; take coded at P2 sect307->50, gates/audit P5)
-VAR b21_has_tome_of_darkness = 0 // P2(B20): Tome of Darkness (Special; forced records sects53/89/180/296, cap exception no-discard; erased sect150)
-VAR b21_has_kunae_ring = 0 // P2(B20): Kunae Ring (Special pocket, runic 20; forced record sect100; sect239 gate; erased sect57)
-VAR b21_has_nzapok_amulet = 0 // P2(B20): Nza'pok Amulet (Special pocket, runic 6; forced record sect139; erased sect57)
-VAR b21_has_scarab_wingless_dragon = 0 // P2(B20): Scarab of the Wingless Dragon (Special pocket, runic 31; forced record sect155; erased sect57)
-VAR b21_has_blue_diamond = 0 // P2(B20): Blue Diamond (Special pocket; optional take sect269; gates sects220/331; combat temps P5)
-VAR b21_has_shamath_potion = 0 // P2(B20): Shamath's Potion (Backpack, 1 space counted in pack_used; optional takes sects253/286; gates sects60/272; drink sect315, thrown sect256)
-VAR b21_has_muntaag_honey = 0 // P2(B20): Muntaag Honey (Backpack, 1 space counted in pack_used; optional takes sects112/191/236/285; gate sect268; hurled sect159)
+VAR b21_has_skarn_ska = 0 // R2: inert B21 parity (0 setters/grants; P5 audit)
+VAR b21_has_tome_of_darkness = 0 // R2: inert B21 parity (B20 clone VAR; 0 setters in B21)
+VAR b21_has_kunae_ring = 0 // R2: inert B21 parity (B20 clone VAR; 0 setters in B21)
+VAR b21_has_nzapok_amulet = 0 // R2: inert B21 parity (B20 clone VAR; 0 setters in B21)
+VAR b21_has_scarab_wingless_dragon = 0 // R2: inert B21 parity (B20 clone VAR; 0 setters in B21)
+VAR b21_has_blue_diamond = 0 // R2: inert B21 parity (B20 clone VAR; 0 setters in B21)
+VAR b21_has_shamath_potion = 0 // R2: inert B21 parity (B20 clone VAR; 0 setters in B21)
+VAR b21_has_muntaag_honey = 0 // R2: inert B21 parity (B20 clone VAR; 0 setters in B21)
 VAR b21_has_moonstone = 0 // P2(B21): Moonstone (Special; forced record sect1, counts toward Special-12, NO cap exception; excluded offering sect103 + sale sect155)
 VAR b21_has_temujun_ring = 0 // P2(B21): Temujun's Ring (Special pocket; forced record sect102; gate sect302->118)
 VAR b21_has_iron_skull = 0 // P2(B21): Iron Skull (Special pocket; optional take sect108; gate sect89->237; handed over sect264; haggle sect201)
@@ -860,7 +872,7 @@ VAR b21_has_bardsmanship = 0 // P2(B21): Bardsmanship gate toggle (sect83->286 c
 // ---------- P2: LIVE Gold (toolkit add_gold caps 50 / floors 0; spend helper) ----------
 // B20 Gold is LIVE (supersedes B19 inert gold): gains via toolkit add_gold(n)
 // (cap 50), spends via b21_pay_gold(n) below (returns actual paid), possession
-// gates read `gold > 0` at the call sites. Census in decisions.log p2-gold.
+// gates read gold-possession at the call sites. Census in decisions.log p2-gold.
 
 === function b21_pay_gold(n) ===
 // P2: pay up to n Gold Crowns (add_gold clamps at 0); returns actual paid.
@@ -2142,13 +2154,13 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
 ~ b21_has_gold_cup = 0
 ~ b21_has_black_clasp = 0
 ~ b21_has_wolfs_bane_amulet = 0
-~ b21_has_tome_of_darkness = 0 // P3(B20): P2 toggle reset (forced sects53/89/180/296, erased sect150)
-~ b21_has_kunae_ring = 0 // P3(B20): P2 toggle reset (sect100; erased sect57)
-~ b21_has_nzapok_amulet = 0 // P3(B20): P2 toggle reset (sect139; erased sect57)
-~ b21_has_scarab_wingless_dragon = 0 // P3(B20): P2 toggle reset (sect155; erased sect57)
-~ b21_has_blue_diamond = 0 // P3(B20): P2 toggle reset (take sect269)
-~ b21_has_shamath_potion = 0 // P3(B20): P2 toggle reset (Backpack; takes sects253/286)
-~ b21_has_muntaag_honey = 0 // P3(B20): P2 toggle reset (Backpack; takes sects112/191/236/285)
+~ b21_has_tome_of_darkness = 0 // R2: inert-parity reset (0 setters in B21)
+~ b21_has_kunae_ring = 0 // R2: inert-parity reset (0 setters in B21)
+~ b21_has_nzapok_amulet = 0 // R2: inert-parity reset (0 setters in B21)
+~ b21_has_scarab_wingless_dragon = 0 // R2: inert-parity reset (0 setters in B21)
+~ b21_has_blue_diamond = 0 // R2: inert-parity reset (0 setters in B21)
+~ b21_has_shamath_potion = 0 // R2: inert-parity reset (0 setters in B21)
+~ b21_has_muntaag_honey = 0 // R2: inert-parity reset (0 setters in B21)
 ~ b21_has_moonstone = 0 // P2(B21): reset (forced sect1)
 ~ b21_has_temujun_ring = 0 // P2(B21): reset (sect102)
 ~ b21_has_iron_skull = 0 // P2(B21): reset (sect108)
@@ -2174,7 +2186,7 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
 ~ b21_has_herbmastery = 0 // P2(B21): reset (wizard P3)
 ~ b21_has_elementalism = 0 // P2(B21): reset (wizard P3)
 ~ b21_has_bardsmanship = 0 // P2(B21): reset (wizard P3)
-~ b21_has_skarn_ska = 0 // P3(B20): P2 toggle reset (take sect307)
+~ b21_has_skarn_ska = 0 // R2: inert-parity reset (0 setters in B21)
 ~ b21_undead_foe = 0
 ~ b21_lost_item = ""
 ~ b21_last_starve = 3
@@ -2815,8 +2827,10 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
 ~ temp spec_now_arm = b21_special_count()
 {""}**Outfitting: choose 5 items, only two of which may be Weapons ({5 - kit_picks} left). Weapons {weapons}. Bow {b21_has_bow}. Arrows {b21_arrows}. Meals {meals}. Pack {pack_now_arm}/10. Special {special} (count {spec_now_arm} incl. toggles). Map/Backpack are not kit picks. The 2 Meals pick counts as one item but takes two Backpack spaces.**
 + { kit_page == 0 and not (weapons ? Quarterstaff) and b21_wiz_weapons_total() < 2 } [Quarterstaff (Weapons)] **Quarterstaff (Weapons)** ->
-    ~ add_weapon(Quarterstaff)
-    ~ kit_picks = kit_picks + 1
+    ~ temp kit_ok_qs = add_weapon(Quarterstaff)
+    { kit_ok_qs == 1:
+        ~ kit_picks = kit_picks + 1
+    }
     -> armoury_pick
 + { kit_page == 0 and b21_can_take_bow() == 1 } [Bow (Weapons)] **Bow (Weapons)** ->
     ~ b21_has_bow = 1
@@ -2832,28 +2846,38 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
     ~ kit_picks = kit_picks + 1
     -> armoury_pick
 + { kit_page == 0 and not (weapons ? Dagger) and b21_wiz_weapons_total() < 2 } [Dagger (Weapons)] **Dagger (Weapons)** ->
-    ~ add_weapon(Dagger)
-    ~ kit_picks = kit_picks + 1
+    ~ temp kit_ok_dg = add_weapon(Dagger)
+    { kit_ok_dg == 1:
+        ~ kit_picks = kit_picks + 1
+    }
     -> armoury_pick
 + { kit_page == 1 and not (weapons ? Sword) and b21_wiz_weapons_total() < 2 } [Sword (Weapons)] **Sword (Weapons)** ->
-    ~ add_weapon(Sword)
-    ~ kit_picks = kit_picks + 1
+    ~ temp kit_ok_sw = add_weapon(Sword)
+    { kit_ok_sw == 1:
+        ~ kit_picks = kit_picks + 1
+    }
     -> armoury_pick
 + { kit_page == 1 and meals == 0 and pack_used() + 2 <= pack_cap } [2 Meals] **2 Meals** ->
-    ~ add_meals(2)
-    ~ kit_picks = kit_picks + 1
+    ~ temp kit_ok_ml = add_meals(2)
+    { kit_ok_ml == 1:
+        ~ kit_picks = kit_picks + 1
+    }
     -> armoury_pick
 + { kit_page == 1 and b21_has_rope == 0 and pack_used() + 1 <= pack_cap } [Rope (Backpack)] **Rope (Backpack)** ->
     ~ b21_has_rope = 1
     ~ kit_picks = kit_picks + 1
     -> armoury_pick
 + { kit_page == 1 and laumspur == 0 and pack ? Herbs == 0 and pack_used() + 1 <= pack_cap } [Laumspur Potion (1 dose)] **Laumspur Potion (1 dose)** ->
-    ~ add_laumspur(1)
-    ~ kit_picks = kit_picks + 1
+    ~ temp kit_ok_lm = add_laumspur(1)
+    { kit_ok_lm == 1:
+        ~ kit_picks = kit_picks + 1
+    }
     -> armoury_pick
 + { kit_page == 1 and not (weapons ? Axe) and b21_wiz_weapons_total() < 2 } [Axe (Weapons)] **Axe (Weapons)** ->
-    ~ add_weapon(Axe)
-    ~ kit_picks = kit_picks + 1
+    ~ temp kit_ok_ax = add_weapon(Axe)
+    { kit_ok_ax == 1:
+        ~ kit_picks = kit_picks + 1
+    }
     -> armoury_pick
 + { kit_page == 0 } [More gear...] **More gear...** ->
     ~ kit_page = 1

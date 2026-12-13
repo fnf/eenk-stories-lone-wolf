@@ -137,13 +137,19 @@ def _tl_special(var, label):
 
 
 def _tl_gold(sid, n):
-    return ("+ { gold < 50 } [Take %d Gold Crowns.] **Take %d Gold Crowns.** ->\n" % (n, n)
+    # R2: "up to" label (gate {gold<50} guarantees only headroom, cap-delta
+    # print carries actual); singular Crown iff n == 1. R2 CRASH FIX: the
+    # old template ended each choice branch with ->-> (tunnel return) in a
+    # knot entered by normal divert -> inkcpp_cl runtime exception
+    # "pop_frame when no frames exist" (B29 sect291 class; minimal-pattern
+    # repro rc1). Branches now fall through to the "-" gather, which is
+    # the intended flow (continuation below the gather diverts onward).
+    word = "Gold Crown" if n == 1 else "Gold Crowns"
+    return ("+ { gold < 50 } [Take up to %d %s.] **Take up to %d %s.** ->\n" % (n, word, n, word)
             + "    ~ temp tg%d = gold\n" % sid
             + "    ~ add_gold(%d)\n" % n
-            + "    **Gained {gold - tg%d} Gold Crowns. Gold: {gold}/50.**\n" % sid
-            + "    ->->\n"
+            + "    **Gained {gold - tg%d} {gold - tg%d == 1: Gold Crown | Gold Crowns}. Gold: {gold}/50.**\n" % (sid, sid)
             + "+ [Leave the Gold Crowns.] **Leave the Gold Crowns.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -151,12 +157,12 @@ def _tl_meals(sid, n):
     word = "Meal" if n == 1 else "Meals"
     # R1: "up to" label (B19 form) -- gate guarantees >=1 slot only,
     # add_meals_partial print carries the actual count taken.
+    # R2 CRASH FIX: branches fall through to "-" gather (no ->->; see
+    # _tl_gold note -- normal-divert knot, tunnel return crashes inkcpp).
     return ("+ { has_backpack == 1 and pack_used() < pack_cap } [Take up to %d %s.] **Take up to %d %s.** ->\n" % (n, word, n, word)
             + "    ~ temp mg%d = add_meals_partial(%d)\n" % (sid, n)
             + "    **Took {mg%d} %s. Meals: {meals}.**\n" % (sid, word)
-            + "    ->->\n"
             + "+ [Leave the food.] **Leave the food.** ->\n"
-            + "    ->->\n"
             + "-\n")
 
 
@@ -295,19 +301,21 @@ def _buy_toggle(sid, idx, var, label, price, price_label=None, price_expr=None, 
     cond = "gold >= %s and has_backpack == 1 and pack_used() < pack_cap and %s == 0" % (pe, var)
     if extra_cond:
         cond += " and " + extra_cond
-    return ("+ { %s } [Buy %s (%s Gold Crowns).] **Buy %s (%s Gold Crowns).** ->\n" % (cond, label, pl, label, pl)
+    word = "Gold Crown" if pl == "1" else "Gold Crowns"  # R2: singular at price 1
+    return ("+ { %s } [Buy %s (%s %s).] **Buy %s (%s %s).** ->\n" % (cond, label, pl, word, label, pl, word)
             + "    ~ temp paid%d_%d = b21_pay_gold(%s)\n" % (sid, idx, pe)
             + "    ~ %s = 1\n" % var
-            + "    **Paid {paid%d_%d} Gold Crowns. Bought %s. Gold: {gold}.**\n" % (sid, idx, label)
+            + "    **Paid {paid%d_%d} {paid%d_%d == 1: Gold Crown | Gold Crowns}. Bought %s. Gold: {gold}.**\n" % (sid, idx, sid, idx, label)
             + "    -> shop%d\n" % sid)
 
 
 def _buy_weapon(sid, idx, token, label, price, print_note=""):
     cond = "gold >= %d and weapons ? %s == 0 and b21_weapons_total() < 2" % (price, token)
-    return ("+ { %s } [Buy %s (%d Gold Crowns).] **Buy %s (%d Gold Crowns).** ->\n" % (cond, label, price, label, price)
+    word = "Gold Crown" if price == 1 else "Gold Crowns"  # R2: singular at price 1
+    return ("+ { %s } [Buy %s (%d %s).] **Buy %s (%d %s).** ->\n" % (cond, label, price, word, label, price, word)
             + "    ~ temp paid%d_%d = b21_pay_gold(%d)\n" % (sid, idx, price)
             + "    ~ add_weapon(%s)\n" % token
-            + "    **Paid {paid%d_%d} Gold Crowns. Bought %s. Weapons: {weapons}. Gold: {gold}.**\n" % (sid, idx, label + print_note)
+            + "    **Paid {paid%d_%d} {paid%d_%d == 1: Gold Crown | Gold Crowns}. Bought %s. Weapons: {weapons}. Gold: {gold}.**\n" % (sid, idx, sid, idx, label + print_note)
             + "    -> shop%d\n" % sid)
 
 
@@ -388,8 +396,7 @@ def _shop142():
         i += 1
     out += _buy_arrows3(142, i)
     out += "+ [Leave the vendor.] **Leave the vendor.** ->\n"
-    out += "    ->->\n"
-    out += "-\n"
+    out += "-\n"  # R2 CRASH FIX: no ->-> (normal-divert knot; falls through to road legs)
     return out
 
 
@@ -462,8 +469,7 @@ def _sell155():
             "    }\n"
             "    -> sell155\n")
     out += "+ [Leave the man.] **Leave the man.** ->\n"
-    out += "    ->->\n"
-    out += "-\n"
+    out += "-\n"  # R2 CRASH FIX: no ->-> (see _tl_gold note)
     return out
 
 
@@ -560,8 +566,12 @@ PATCHES = {
     1: [("str", T_ITEM,
          "// P2: Moonstone forced Special record coded below (imperative record; counts toward Special-12, no cap-exception wording, no discard coded)\n"
          + _forced_special("b21_has_moonstone", "Moonstone"))],
-    6: [_hdr(6, "donation gate 166 coded below (R1: minimum donation 3GC at dest sect166, so the give leg requires gold>=3; refuse ->12 kept open)"),
-        _gate(166, "gold >= 3")],
+    6: [_hdr(6, "donation gate 166 coded below (R1: minimum donation 3GC at dest sect166, so the give leg requires gold>=3; refuse ->12 kept open; R2 labels name the 3GC precondition/amount)"),
+        _gate(166, "gold >= 3"),
+        ("str", "+ {gold >= 3} [Give these children some Gold Crowns.] **Give these children some Gold Crowns.** -> sect166\n",
+         "+ {gold >= 3} [Give these children 3 Gold Crowns.] **Give these children 3 Gold Crowns.** -> sect166\n"),
+        ("str", "+ [Do not.] **Do not.** -> sect12\n",
+         "+ [Do not have 3 Gold Crowns, or do not wish to give them.] **Do not have 3 Gold Crowns, or do not wish to give them.** -> sect12\n")],
     7: [("str", T_GOLD + T_ITEM
          + "+ [Make a purchase.] **Make a purchase.** -> sect221\n"
          + "+ [Do not wish to buy anything from this stall.] **Do not wish to buy anything from this stall.** -> sect79\n",
@@ -586,8 +596,10 @@ PATCHES = {
     23: [("str", T_MEAL + T_GOLD + T_LINK,
           "// P2: Gold gain coded below (10GC riddle prize, capped actual print; max-share clause = add_gold cap) + meal structure GrandHuntmastery-exempt basic coded below (b21_require_meal; P3 print upgrades; 1-link consumed by both codes)\n"
           + _gold_gain(23, 10) + _meal_code(23))],
-    24: [_hdr(24, "toss-1GC gate 219 coded below (R1: dest sect219 erases 1 Gold Crown, so the give leg requires gold>=1; decline ->313 kept open)"),
-         _gate(219, "gold >= 1")],
+    24: [_hdr(24, "toss-1GC gate 219 coded below (R1: dest sect219 erases 1 Gold Crown, so the give leg requires gold>=1; decline ->313 kept open; R2 complement names cannot-afford)"),
+         _gate(219, "gold >= 1"),
+         ("str", "+ [Choose not to give him anything.] **Choose not to give him anything.** -> sect313\n",
+          "+ [Have no Gold Crown, or choose not to give him anything.] **Have no Gold Crown, or choose not to give him anything.** -> sect313\n")],
     27: [_hdr(27, "survivor print coded below (amount as drafted)")],
     28: [_hdr(28, "deterministic +3 END restore coded below (sumptuous-meal prose; empties mech_untodoed debt)"),
          ("str", "-> sect188\n",
@@ -952,7 +964,15 @@ PATCHES = {
           "// P2: offering-leg possession gates coded below (Gold leg gold>0 / Backpack leg pack non-empty / Special leg offerable-special helper; nothing-to-offer ->321 P1 footnote leg kept open; dest mechanics at sects103/182/277)\n"),
          _gate(182, "gold > 0"),
          _gate(277, "pack_used() > 0"),
-         _gate(103, "b21_has_offerable_special() == 1")],
+         _gate(103, "b21_has_offerable_special() == 1"),
+         # R2: dests code deterministic single-item offerings (P2 ruling);
+         # labels name the amount actually charged/taken at the dest.
+         ("str", "+ {gold > 0} [Make an offering of Gold Crowns.] **Make an offering of Gold Crowns.** -> sect182\n",
+          "+ {gold > 0} [Make an offering of 1 Gold Crown.] **Make an offering of 1 Gold Crown.** -> sect182\n"),
+         ("str", "+ {pack_used() > 0} [Make an offering of a Backpack Item.] **Make an offering of a Backpack Item.** -> sect277\n",
+          "+ {pack_used() > 0} [Make an offering of 1 Backpack Item.] **Make an offering of 1 Backpack Item.** -> sect277\n"),
+         ("str", "+ {b21_has_offerable_special() == 1} [Make an offering of a Special Item.] **Make an offering of a Special Item.** -> sect103\n",
+          "+ {b21_has_offerable_special() == 1} [Make an offering of 1 Special Item.] **Make an offering of 1 Special Item.** -> sect103\n")],
     253: [("str", T_GOLD + T_ITEM + "-> sect180\n",
           "// P2: fare spend coded below (erase-7 sentence; arrival via gated sect77) + Meal buy loop coded below (2GC per Meal source price)\n"
           + _gold_spend(253, 7) + _meal_shop253())],
@@ -1008,12 +1028,14 @@ PATCHES = {
          ("str", '-> combat("Deathstalker (wounded)", 38, 36, 0, 0, 1) ->\n',
           "// P2: -2 END coded loss before combat (impact prose)\n" + _loss(2) + '-> combat("Deathstalker (wounded)", 38, 36, 0, 0, 1) ->\n')],
     282: [("str", T_GOLD,
-          "// P2: consultation fee coded on Pay leg below (2GC tunnel spend)\n"),
+          "// P2: consultation fee coded on Pay leg below (2GC tunnel spend; R2 labels name amount + cannot-afford complement)\n"),
          ("str", "+ [Pay the fee.] **Pay the fee.** -> sect140\n",
-          "+ { gold >= 2 } [Pay the fee.] **Pay the fee.** ->\n"
+          "+ { gold >= 2 } [Pay the fee (2 Gold Crowns).] **Pay the fee (2 Gold Crowns).** ->\n"
           "    ~ temp paid282 = b21_pay_gold(2)\n"
           "    **Paid {paid282} Gold Crowns. Gold: {gold}/50.**\n"
-          "    -> sect140\n")],
+          "    -> sect140\n"),
+         ("str", "+ [Choose not to pay it.] **Choose not to pay it.** -> sect234\n",
+          "+ [Do not have 2 Gold Crowns, or choose not to pay it.] **Do not have 2 Gold Crowns, or choose not to pay it.** -> sect234\n")],
     283: [("str", T_HAND
          + "+ [If your total score is now 4 or less.] **If your total score is now 4 or less.** -> sect218\n"
          + "+ [If it is 5 or higher.] **If it is 5 or higher.** -> sect307\n",
@@ -1075,21 +1097,17 @@ PATCHES = {
           "// P2: meal structure GrandHuntmastery-exempt basic coded below (b21_require_meal; P3 print upgrades; 1-link FP single ->113 kept)\n"
           + _meal_code(314))],
     317: [("str", T_ITEM + T_LINK,
-          "// P2: Cowana dose takes coded below (keep 1/2/3 doses as Backpack Items, 1 space EACH dose per source; up to three doses grow here; 1-link FP single ->99 kept)\n"
+          "// P2: Cowana dose takes coded below (keep 1/2/3 doses as Backpack Items, 1 space EACH dose per source; up to three doses grow here; 1-link FP single ->99 kept) + R2 CRASH FIX: branches fall through to gather (no tunnel-return)\n"
           + "+ { has_backpack == 1 and pack_used() + 1 <= pack_cap and b21_cowana == 0 } [Take 1 dose of Cowana.] **Take 1 dose of Cowana.** ->\n"
           + "    ~ b21_cowana = 1\n"
           + "    **Took 1 dose of Cowana (Backpack). Doses: {b21_cowana}.**\n"
-          + "    ->->\n"
           + "+ { has_backpack == 1 and pack_used() + 2 <= pack_cap and b21_cowana == 0 } [Take 2 doses of Cowana.] **Take 2 doses of Cowana.** ->\n"
           + "    ~ b21_cowana = 2\n"
           + "    **Took 2 doses of Cowana (Backpack). Doses: {b21_cowana}.**\n"
-          + "    ->->\n"
           + "+ { has_backpack == 1 and pack_used() + 3 <= pack_cap and b21_cowana == 0 } [Take 3 doses of Cowana.] **Take 3 doses of Cowana.** ->\n"
           + "    ~ b21_cowana = 3\n"
           + "    **Took 3 doses of Cowana (Backpack). Doses: {b21_cowana}.**\n"
-          + "    ->->\n"
           + "+ [Leave the Cowana.] **Leave the Cowana.** ->\n"
-          + "    ->->\n"
           + "-\n")],
     318: [("str", T_ITEM,
           "// P2: stolen-item erase coded below as deterministic lose-one (erase-first-item sentence; first-position inexpressible, B20 precedent)\n"

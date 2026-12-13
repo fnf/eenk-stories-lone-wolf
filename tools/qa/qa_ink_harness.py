@@ -323,7 +323,11 @@ def book_gold_cap(book):
         text = rules.read_text(encoding="utf-8", errors="replace")
     except Exception:
         return 50
-    caps = [int(m) for m in re.findall(r"gold\s*>\s*(\d+)", text)]
+    # R2(B21): scan code only (strip // comments) and positive caps only --
+    # a comment once carried "gold > 0" in book21/rules.ink, regexing to
+    # cap 0 and flagging every ledger observation gold_out_of_range.
+    code = "\n".join(line.split("//", 1)[0] for line in text.splitlines())
+    caps = [int(m) for m in re.findall(r"gold\s*>\s*(\d+)", code) if int(m) > 0]
     return max(caps) if caps else 50
 
 

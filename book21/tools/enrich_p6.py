@@ -29,9 +29,9 @@ break, including the QA-GATE locks below:
   x9 sects; forced meals x12 (b21_require_meal + hunted loud);
   gold pays 51 occ / 25 sects (temp paid* fragments).
 - Danger {187:18} exact (ungated (Danger!) leg, siblings gated
-  at P5); notice {} held; gated95 cond dict exact (plain44 /
+  at P5); notice {} held; gated96 cond dict exact (plain44 /
   newdisc14 / barditem1 / bow7 / gold18 / winrounds2 /
-  itemmisc9; R1 gold legs sects6->166, 24->219, 155->214),
+  itemmisc10; R1 gold legs sects6->166, 24->219, 155->214; R3 leg (7,79) bought7),
   gated->terminal 0, fully-gated knots
   {31,34,54,155,321} exact (sect31 win-rounds partition exhaustive).
 - Bow: strict gate legs x7 (canonical cond), b21_use_arrow
@@ -47,7 +47,7 @@ break, including the QA-GATE locks below:
   Flute<Dagger<Sword<2 Meals<Rope<Laumspur<Axe (Broadsword
   absent from kit), pack_cap=10 x2, arrows=6 x1 (quiver kit
   pick), Kai Weapon +5 block in b21_effective_cs, VAR census
-  136/134/76, full reset coverage (b21_reset_gear+wiz_reset
+  137/135/76, full reset coverage (b21_reset_gear+wiz_reset
   union incl. new-disc toggles), clear_combat_flags immunity/
   alether clears, Kai-ray guard x3 clones (unreachable at
   Senior quota 5: sun_prince >=11 inert parity), Sommerswerd/
@@ -182,11 +182,13 @@ GOLD_PAY_SECTS = [7, 17, 34, 37, 62, 95, 127, 142, 151, 161, 166, 172,
 BOW_GATE = ("b21_bow_held() == 1 and b21_bow_confiscated == 0 and "
             "b21_has_quiver == 1 and b21_arrows >= 1")
 
-# Gated-leg cond dict exact (95 legs: plain44/newdisc14/barditem1/
-# bow7/gold18/winrounds2/itemmisc9), re-censused from post-P5 chunks
-# (R1: + gold legs (6,166) >=3, (24,219) >=1, (155,214) <3).
+# Gated-leg cond dict exact (96 legs: plain44/newdisc14/barditem1/
+# bow7/gold18/winrounds2/itemmisc10), re-censused from post-P5 chunks
+# (R1: + gold legs (6,166) >=3, (24,219) >=1, (155,214) <3;
+#  R3: + (7,79) b21_bought7 == 0 decline-after-buy gate).
 GATED_COND = {
     (6, 166): 'gold >= 3',
+    (7, 79): 'b21_bought7 == 0',
     (8, 346): 'gold >= 1',
     (13, 210): 'b21_has_elementalism == 1',
     (13, 303): 'b21_has_gm(MagiMagic) == 1',
@@ -434,7 +436,7 @@ def main():
     chk(sum(sblob[s].count("b21_pay_gold(") for s in tables) == 51,
         "gold-pay occ != 51")
 
-    # --- Danger / gated95 (R1) ----------------------------------------------------
+    # --- Danger / gated96 (R1+R3) ----------------------------------------------------
     CG = re.compile(r"\+\s*\{([^}]*)\}\s*\[([^\]]*)\].*?->\s*sect(\d+)")
     CC = re.compile(r"\+\s*\{([^}]*)\}\s*\[([^\]]*)\]")
     UC = re.compile(r"^\+\s*\[([^\]]*)\].*?->\s*sect(\d+)")
@@ -471,8 +473,8 @@ def main():
             if um:
                 all_choices[sid].append((None, int(um.group(2))))
                 labels.append(um.group(1))
-    chk(len(GATED_COND) == 95, "GATED_COND table != 95 (internal census bug)")
-    chk(got_cond == GATED_COND, "generated gated95 cond dict drift vs GATED_COND")
+    chk(len(GATED_COND) == 96, "GATED_COND table != 96 (internal census bug)")
+    chk(got_cond == GATED_COND, "generated gated96 cond dict drift vs GATED_COND")
     chk(all(t not in NOEDGE_TERMS for _s, t in got_cond),
         "gated leg into a no-edge terminal (want 0)")
     fully_gated = sorted(s for s, ch in all_choices.items()
@@ -564,7 +566,7 @@ def main():
     nvar = len(re.findall(r"^VAR ", rules, re.M))
     nb21 = len(re.findall(r"^VAR b21_", rules, re.M))
     nb21has = len(re.findall(r"^VAR b21_has_", rules, re.M))
-    chk((nvar, nb21, nb21has) == (136, 134, 76), f"VAR census {nvar}/{nb21}/{nb21has} (want 136/134/76)")
+    chk((nvar, nb21, nb21has) == (137, 135, 76), f"VAR census {nvar}/{nb21}/{nb21has} (want 137/135/76)")
     _rg = rules[rules.find("=== function b21_reset_gear() ==="):rules.find("=== function b21_sync_new_discs() ===")]
     for v in sorted(set(re.findall(r"VAR (\w+)", rules))):
         if v.startswith("b21_") or v in ("grand_master", "retained"):
@@ -657,6 +659,28 @@ def main():
         chk(blob.count(frag) == want,
             f"R2 label fragment {frag!r} count {blob.count(frag)} (want {want})")
 
+    # --- R3: print plurals, sect7 haggle-after-buy, sect155 sell-pool completeness --
+    chk(blob.count("{paid219 == 1: Gold Crown | Gold Crowns}") == 1
+        and blob.count("{paid346 == 1: Gold Crown | Gold Crowns}") == 1,
+        "R3 _gold_spend singular form missing at sects219/346")
+    chk("{gold - sg23 == 1: Gold Crown | Gold Crowns}" in sblob[23],
+        "R3 _gold_gain conditional singular missing at sect23")
+    chk("{gold - tg134 == 1: Gold Crown | Gold Crowns}" in sblob[134],
+        "R3 _treasure_sale total conditional singular missing at sect134")
+    chk(sblob[7].count("~ b21_bought7 = 0") == 1
+        and sblob[7].count("~ b21_bought7 = 1") == 4
+        and "+ {b21_bought7 == 0} [Do not wish to buy anything from this stall.]" in sblob[7],
+        "R3 sect7 purchase-marker wiring drift (entry reset x1, buy marks x4, decline gate)")
+    chk("[Sell your Bow (3 Gold Crowns).]" in sblob[155]
+        and "[Sell your Kai Weapon (10 Gold Crowns).]" in sblob[155]
+        and "~ b21_has_bow = 0" in sblob[155]
+        and '~ b21_kai_weapon = ""' in sblob[155],
+        "R3 sect155 Bow/Kai sell legs missing")
+    chk(rules.count("Could not take") == 6,
+        f"R3 kit refusal prints {rules.count('Could not take')} (want 6)")
+    chk("function b21_gwm_can_undo" not in rules,
+        "R3 b21_gwm_can_undo resurrected (want absent)")
+
     # --- qa_config FINAL locks --------------------------------------------------------------
     chk(qacfg["expected_combat_knots"] == 23 and qacfg["expected_combat_blocks"] == 23
         and qacfg["expected_rnt_knots"] == 30, "qa expects drift (want 23/23/30)")
@@ -694,7 +718,7 @@ def main():
         for e in errors:
             print("ERROR: %s" % e, file=sys.stderr)
         return 1
-    print("p6: PASS all final-locks audits (gated95/combat23/RNT30/VAR136/media20)")
+    print("p6: PASS all final-locks audits (gated96/combat23/RNT30/VAR137/media20)")
     return 0
 
 

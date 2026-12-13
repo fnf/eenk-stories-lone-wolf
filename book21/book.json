@@ -46,7 +46,7 @@
     "qa_montecarlo"
   ],
   "section_count": 350,
-  "signal_method_note": "FINAL (P6+QA-GATE+R1+R2): 28-signal GM set cloned from B20 (same signal names/keywords as book20/book.json; sommerswerd/laumspur retained only at fixed-set parity, B21 is a series reset with no Sommerswerd/Platinum carry-over per decisions.log p0-reset); ingest run at P1 (350 sects, 535 edges); maintext-verified counts locked at P1 numeric triage (combat23/RNT30/meal36/gold63/evade25/death25/laumspur3, sommerswerd0/psi_surge0/invisibility0); Gold LIVE (51 pays/25 sects locked P2); QA expects 23/23/30 (qa_config.py locked P1, held at QA-GATE)",
+  "signal_method_note": "FINAL (P6+QA-GATE+R1+R2+R3): 28-signal GM set cloned from B20 (same signal names/keywords as book20/book.json; sommerswerd/laumspur retained only at fixed-set parity, B21 is a series reset with no Sommerswerd/Platinum carry-over per decisions.log p0-reset); ingest run at P1 (350 sects, 535 edges); maintext-verified counts locked at P1 numeric triage (combat23/RNT30/meal36/gold63/evade25/death25/laumspur3, sommerswerd0/psi_surge0/invisibility0); Gold LIVE (51 pays/25 sects locked P2); QA expects 23/23/30 (qa_config.py locked P1, held at QA-GATE)",
   "signals": [
     {
       "keywords": [

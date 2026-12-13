@@ -4593,18 +4593,18 @@ def main():
         # any 4 of the other 15, tog {FULL,off}) over plain legs +
         # 4 optimal Senior5 per-new-disc searches over newdisc legs;
         # NULL; route presets (bow-strict x7 on a Senior set, gold
-        # x15 at gold50, win-rounds sect31 both legs, item toggles
+        # x17 at gold50 (+gold0 sect155<3 leg = x18), win-rounds sect31 both legs, item toggles
         # x9, barditem sect37 on a Bardsmanship Senior set);
         # textual locks (immunity families F1/F2/F3 setters + call
         # args, temp calls x5, Alether offers x23, Cowana tunnel,
         # sect33 bow-delete, meals x12, gold pays 51/25, kai-ray
         # guard x3 clones unreachable at quota 5); ALL-ON ceiling
-        # (illegal 16-disc set, miss = win>=5 leg only); VICTORY
+        # (illegal 16-disc set, miss = [(31,195),(155,214)]); VICTORY
         # search (all 4368 Senior5 combos with FULL tog reach 350);
         # legal-preset union completeness incl all 5 terminals.
         # Disjoint partition (classify below, enrich_p6 census):
         # plain44 / newdisc14 / barditem1 / bow7 / gold18 /
-        # winrounds2 / itemmisc9 = 95 (R1: +6->166, 24->219, 155->214).
+        # winrounds2 / itemmisc10 = 96 (R1: +6->166, 24->219, 155->214; R3: +7->79 bought7).
         # LIST order for GrandMaster (rules.ink verified):
         # 0 GrandWeaponmastery 1 AnimalMastery 2 Deliverance
         # 3 Assimilance 4 GrandHuntmastery 5 GrandPathsmanship
@@ -4643,7 +4643,7 @@ def main():
                      (155, 291), (161, 191), (172, 95), (251, 182), (282, 140),
                      (321, 138), (321, 216), (333, 69)]
         WINROUND_LEGS = [(31, 195), (31, 289)]
-        ITEMMISC_LEGS = [(54, 134), (54, 201), (54, 298), (80, 243), (89, 237),
+        ITEMMISC_LEGS = [(7, 79), (54, 134), (54, 201), (54, 298), (80, 243), (89, 237),
                          (251, 103), (251, 277), (302, 118), (310, 54)]
         TERMINALS5 = [16, 18, 304, 320, 350]
         COND_LOCK = {
@@ -4658,6 +4658,7 @@ def main():
             (119, 288): "b21_has_gm(GrandPathsmanship) == 1 and b21_has_gm(Telegnosis) == 1",
             (177, 72): "(b21_has_gm(GrandHuntmastery) == 1 or b21_has_gm(Telegnosis) == 1)",
             (54, 134): "b21_has_siyen_crown == 1",
+            (7, 79): "b21_bought7 == 0",
         }
         CHOICE_GATED_RE = re.compile(r"\+\s*\{([^}]*)\}\s*\[.*?->\s*sect(\d+)")
         CHOICE_COND_RE = re.compile(r"\+\s*\{([^}]*)\}\s*\[")
@@ -4796,9 +4797,9 @@ def main():
         cls_counts = {}
         for _cn in ("plain", "newdisc", "barditem", "bow", "gold", "winrounds", "itemmisc"):
             cls_counts[_cn] = len(legs_of(_cn))
-        census_ok = (len(gated) == 95 and occ == EXP_OCC and cls_counts == {
+        census_ok = (len(gated) == 96 and occ == EXP_OCC and cls_counts == {
                          "plain": 44, "newdisc": 14, "barditem": 1, "bow": 7,
-                         "gold": 18, "winrounds": 2, "itemmisc": 9}
+                         "gold": 18, "winrounds": 2, "itemmisc": 10}
                      and sorted(legs_of("plain")) == sorted(PLAIN_LEGS)
                      and sorted(legs_of("newdisc")) == sorted(NEWDISC_LEGS)
                      and sorted(legs_of("barditem")) == sorted(BARDITEM_LEGS)
@@ -4807,7 +4808,7 @@ def main():
                      and sorted(legs_of("winrounds")) == sorted(WINROUND_LEGS)
                      and sorted(legs_of("itemmisc")) == sorted(ITEMMISC_LEGS)
                      and all(cond_of(s, t) == [c] for (s, t), c in COND_LOCK.items()))
-        checks.append(("census95 plain44/newdisc14/barditem1/bow7/gold18/winrounds2/itemmisc9 + cond locks", census_ok))
+        checks.append(("census96 plain44/newdisc14/barditem1/bow7/gold18/winrounds2/itemmisc10 + cond locks", census_ok))
         print(f"DIRECTED Book21 Senior static reachability (censusOK={census_ok} gatedLegs={len(gated)} plainLegs={len(legs_of('plain'))} bowLegs={len(BOW_LEGS)}):")
         FULLTOG = {"bow": 1, "has_quiver": 1, "bow_confiscated": 0, "arrows": 6,
                    "gold": 50, "cowana": 1, "offerable_special": 1, "pack_used": 1,
@@ -4995,14 +4996,14 @@ def main():
         print(f"  LEGAL-UNION visited={len(legal_seen)} gatedHit={len(legal_hit)}/{len(gated_all)} miss={sorted(set(gated_all) - legal_hit)}")
         for t in TERMINALS5:
             print(f"  TERMINAL sect{t} via {term_via.get(t, 'UNCOVERED')}")
-        checks.append(("legal union == 350 nodes + gated95 complete + all 5 terminals covered",
+        checks.append(("legal union == 350 nodes + gated96 complete + all 5 terminals covered",
                        legal_seen == exist_seen and legal_hit == set(gated_all)
                        and all(t in legal_seen for t in TERMINALS5)))
         ok = all(v for _, v in checks)
         for name, v in checks:
             if not v:
                 print(f"  check {name}: FAIL")
-        print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (census95 + 9 Senior5 + 4 newdisc + null + bow/gold/win/item/bard routes + kairay/immunity/temp/alether/cowana/sect33/meals/goldpay textual + all-on + victory + legal-union)")
+        print(f"DIRECTED summary: {'OK' if ok else 'FAIL'} (census96 + 9 Senior5 + 4 newdisc + null + bow/gold/win/item/bard routes + kairay/immunity/temp/alether/cowana/sect33/meals/goldpay textual + all-on + victory + legal-union)")
         return ok
     def directed_b22():
         # QA-GATE (B22 final phase): static conditional reachability

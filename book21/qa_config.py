@@ -101,7 +101,9 @@ stage-local and superseded -- R1 gold gates moved gated92->95 (gold
 at R1/R2 (directed_test/MC finals held); R2 = ->-> tunnel-return crash
 fix (sects30/132/142/155/184/242/249/317) + print-only label honesty +
 audit hardening (enrich_p3 exact-16 LIST + value-exact reset audit),
-no qa_config data change.
+no qa_config data change. R3 (Dec 13): gated95->96 (sect7 bought7
+decline gate, itemmisc10; directed_b21 census96, VAR137) --
+DATA unchanged at R3.
 """
 
 QA = {

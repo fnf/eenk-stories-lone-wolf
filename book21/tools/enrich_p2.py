@@ -193,13 +193,13 @@ def _erase_special(var, label):
 
 def _gold_spend(sid, n):
     return ("~ temp paid%d = b21_pay_gold(%d)\n" % (sid, n)
-            + "{\"\"}**Paid {paid%d} of %d Gold Crowns. Gold: {gold}/50.**\n" % (sid, n))
+            + "{\"\"}**Paid {paid%d} of %d {paid%d == 1: Gold Crown | Gold Crowns}. Gold: {gold}/50.**\n" % (sid, n, sid))
 
 
 def _gold_gain(sid, n):
     return ("~ temp sg%d = gold\n" % sid
             + "~ add_gold(%d)\n" % n
-            + "{\"\"}**Gained {gold - sg%d} Gold Crowns. Gold: {gold}/50.**\n" % sid)
+            + "{\"\"}**Gained {gold - sg%d} {gold - sg%d == 1: Gold Crown | Gold Crowns}. Gold: {gold}/50.**\n" % (sid, sid))
 
 
 def _meal_gain(sid, n):
@@ -295,16 +295,18 @@ def _barter_block(sid, pack_n=2):
     return out
 
 
-def _buy_toggle(sid, idx, var, label, price, price_label=None, price_expr=None, extra_cond=""):
+def _buy_toggle(sid, idx, var, label, price, price_label=None, price_expr=None, extra_cond="", mark_var=None):
     pe = price_expr if price_expr is not None else str(price)
     pl = price_label if price_label is not None else pe
     cond = "gold >= %s and has_backpack == 1 and pack_used() < pack_cap and %s == 0" % (pe, var)
     if extra_cond:
         cond += " and " + extra_cond
     word = "Gold Crown" if pl == "1" else "Gold Crowns"  # R2: singular at price 1
+    mark = ("    ~ %s = 1\n" % mark_var) if mark_var else ""  # R3: sect7 visit marker
     return ("+ { %s } [Buy %s (%s %s).] **Buy %s (%s %s).** ->\n" % (cond, label, pl, word, label, pl, word)
             + "    ~ temp paid%d_%d = b21_pay_gold(%s)\n" % (sid, idx, pe)
             + "    ~ %s = 1\n" % var
+            + mark
             + "    **Paid {paid%d_%d} {paid%d_%d == 1: Gold Crown | Gold Crowns}. Bought %s. Gold: {gold}.**\n" % (sid, idx, sid, idx, label)
             + "    -> shop%d\n" % sid)
 
@@ -319,13 +321,15 @@ def _buy_weapon(sid, idx, token, label, price, print_note=""):
             + "    -> shop%d\n" % sid)
 
 
-def _buy_laumspur(sid, idx, price, price_expr=None, price_label=None):
+def _buy_laumspur(sid, idx, price, price_expr=None, price_label=None, mark_var=None):
     pe = price_expr if price_expr is not None else str(price)
     pl = price_label if price_label is not None else pe
     cond = "gold >= %s and has_backpack == 1 and (pack ? Herbs or pack_used() < pack_cap)" % pe
+    mark = ("    ~ %s = 1\n" % mark_var) if mark_var else ""  # R3: sect7 visit marker
     return ("+ { %s } [Buy Potion of Laumspur (%s Gold Crowns).] **Buy Potion of Laumspur (%s Gold Crowns).** ->\n" % (cond, pl, pl)
             + "    ~ temp paid%d_%d = b21_pay_gold(%s)\n" % (sid, idx, pe)
             + "    ~ add_laumspur(1)\n"
+            + mark
             + "    **Paid {paid%d_%d} Gold Crowns. Bought Potion of Laumspur (1 dose). Herbs: {laumspur} doses. Gold: {gold}.**\n" % (sid, idx)
             + "    -> shop%d\n" % sid)
 
@@ -360,16 +364,20 @@ def _buy_arrow1(sid, idx):
 
 def _shop7():
     i = 0
-    out = "- (shop7)\n"
-    out += _buy_laumspur(7, i, 3, price_expr="3 - b21_haggle7", price_label="{3 - b21_haggle7}")
+    # R3: per-visit purchase marker (reset at sect7 entry, set by every buy
+    # leg) gates the decline-to-79 haggle leg -- the source decline wording
+    # is "do not wish to buy anything", so haggling after buying is closed.
+    out = "~ b21_bought7 = 0\n"
+    out += "- (shop7)\n"
+    out += _buy_laumspur(7, i, 3, price_expr="3 - b21_haggle7", price_label="{3 - b21_haggle7}", mark_var="b21_bought7")
     i += 1
     for var, label in (("b21_has_alether", "Potion of Alether"),
                        ("b21_has_mustow", "Potion of Mustow"),
                        ("b21_has_sebaris", "Potion of Sebaris")):
-        out += _buy_toggle(7, i, var, label, 3, price_label="{3 - b21_haggle7}", price_expr="3 - b21_haggle7")
+        out += _buy_toggle(7, i, var, label, 3, price_label="{3 - b21_haggle7}", price_expr="3 - b21_haggle7", mark_var="b21_bought7")
         i += 1
     out += "+ [Leave the shop.] **Leave the shop.** -> sect221\n"
-    out += "+ [Do not wish to buy anything from this stall.] **Do not wish to buy anything from this stall.** -> sect79\n"
+    out += "+ {b21_bought7 == 0} [Do not wish to buy anything from this stall.] **Do not wish to buy anything from this stall.** -> sect79\n"
     return out
 
 
@@ -436,6 +444,9 @@ def _sell155():
     out = "- (sell155)\n"
     # Sell one Special (10GC, Moonstone excluded by source; deterministic
     # pool order Temujun/Quiver first, treasures last to protect haggle chain)
+    # R3: Bow (Weapons-class per equipmnt + P5 sect33 ruling) and Kai Weapon
+    # (Special-class per P3 ruling) get their own sell legs -- the source
+    # pool is "any Weapon" / "any Special Item (excluding the Moonstone)".
     out += "+ { b21_has_offerable_special() == 1 or b21_has_iron_skull == 1 } [Sell 1 Special Item (10 Gold Crowns).] **Sell 1 Special Item (10 Gold Crowns).** ->\n"
     out += "    ~ temp sg155s = gold\n"
     out += "    ~ temp sold155 = 0\n"
@@ -459,6 +470,20 @@ def _sell155():
             "        ~ add_gold(3)\n"
             "        **Sold {b21_lost_item}. Received {gold - sg155w} of 3 Gold Crowns. Weapons: {weapons}. Gold: {gold}.**\n"
             "    }\n"
+            "    -> sell155\n")
+    out += "+ { b21_has_bow == 1 } [Sell your Bow (3 Gold Crowns).] **Sell your Bow (3 Gold Crowns).** ->\n"
+    out += ("    ~ temp sg155b = gold\n"
+            "    ~ b21_has_bow = 0\n"
+            "    ~ add_gold(3)\n"
+            "    **Sold Bow (Weapon). Received {gold - sg155b} of 3 Gold Crowns. Gold: {gold}.**\n"
+            "    -> sell155\n")
+    out += "+ { b21_kai_weapon != \"\" } [Sell your Kai Weapon (10 Gold Crowns).] **Sell your Kai Weapon (10 Gold Crowns).** ->\n"
+    out += ("    ~ temp sg155k = gold\n"
+            "    ~ temp kai155 = b21_kai_weapon\n"
+            "    ~ b21_kai_weapon = \"\"\n"
+            "    ~ b21_kai_weapon_type = \"\"\n"
+            "    ~ add_gold(10)\n"
+            "    **Sold {kai155} (Special). Received {gold - sg155k} of 10 Gold Crowns. Gold: {gold}.**\n"
             "    -> sell155\n")
     out += "+ { pack_used() > meals } [Sell 1 Backpack Item (1 Gold Crown).] **Sell 1 Backpack Item (1 Gold Crown).** ->\n"
     out += ("    ~ temp sg155p = gold\n"
@@ -500,7 +525,7 @@ def _treasure_sale(sid, items):
                 + "    ~ add_gold(%d)\n" % price
                 + "    {\"\"}**Sold %s (Special). Received {gold - tg%d_%d} of %d Gold Crowns.**\n" % (label, sid, idx, price)
                 + "}\n")
-    out += "{\"\"}**Received {gold - tg%d} Gold Crowns. Gold: {gold}/50.**\n" % sid
+    out += "{\"\"}**Received {gold - tg%d} {gold - tg%d == 1: Gold Crown | Gold Crowns}. Gold: {gold}/50.**\n" % (sid, sid)
     return out
 
 
@@ -575,7 +600,7 @@ PATCHES = {
     7: [("str", T_GOLD + T_ITEM
          + "+ [Make a purchase.] **Make a purchase.** -> sect221\n"
          + "+ [Do not wish to buy anything from this stall.] **Do not wish to buy anything from this stall.** -> sect79\n",
-         "// P2: potion stall shop loop coded below at source prices (Laumspur/Alether/Mustow/Sebaris @3GC, haggle sect79 sets 2GC; Laumspur dose live via post-combat offer, Alether/Mustow/Sebaris inert takes with drink/use hooks deferred P5; leave ->221 purchase aftermath, decline ->79)\n"
+         "// P2: potion stall shop loop coded below at source prices (Laumspur/Alether/Mustow/Sebaris @3GC, haggle sect79 sets 2GC; Laumspur dose live via post-combat offer, Alether/Mustow/Sebaris inert takes with drink/use hooks deferred P5; leave ->221 purchase aftermath, decline ->79 gated on nothing bought this visit (R3 marker))\n"
          + _shop7())],
     8: [("str", T_GOLD,
          "// P2: may-restore 3 END coded below (inn sleep prose, deterministic restore); stabling-fee gate coded on Pay leg below (spend booked at sect346 deduct sentence, no double-count)\n"

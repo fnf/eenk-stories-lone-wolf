@@ -467,6 +467,28 @@ def main():
     _pos = [_new_slice.find(x) for x in _order]
     if any(p < 0 for p in _pos) or _pos != sorted(_pos):
         errors.append("rules.ink kit order must follow equipmnt (Quarterstaff/Bow/Quiver/Flute/Dagger/Sword/2Meals/Rope/Laumspur/Axe)")
+    # R3: kit picks increment only on add_* success -- assert the gate blocks
+    # themselves (assignment needles alone would pass an unconditional bump),
+    # plus the refusal prints; the dead GWM-undo helper stays deleted.
+    for _tk in ("qs", "dg", "sw", "ml", "lm", "ax"):
+        _frag = ("    { kit_ok_%s == 1:\n        ~ kit_picks = kit_picks + 1\n    }\n"
+                 "    { kit_ok_%s != 1:\n" % (_tk, _tk))
+        if _frag not in rules:
+            errors.append(f"rules.ink kit_ok_{_tk} conditional-increment/refusal-print block missing")
+    if "function b21_gwm_can_undo" in rules:
+        errors.append("rules.ink b21_gwm_can_undo helper resurrected (R3 removed: zero callers since R1 wm_pick Undo removal)")
+    # R3: sync placement -- pick-entry sync precedes the >=5 divert; the
+    # finish_kit sync follows the gear reset that clears the new-disc toggles.
+    _sync1 = rules.find("~ b21_sync_new_discs()")
+    _div5 = rules.find("{ LIST_COUNT(grand_master) >= 5:", _sync1)
+    if not (0 <= _sync1 < _div5 and _div5 - _sync1 < 200):
+        errors.append("rules.ink first b21_sync_new_discs() call must precede the GM>=5 divert")
+    _fin = rules[rules.find("- (finish_kit)"):rules.find("- (finish_kit)") + 2000]
+    if not (0 <= _fin.find("b21_reset_gear()") < _fin.find("b21_sync_new_discs()")):
+        errors.append("rules.ink finish_kit sync must follow b21_reset_gear()")
+    # R3: new_character_new mixed-entry census (tunnel entry + Restart self only).
+    if rules.count("-> new_character_new") != 2 or rules.count("-> new_character_new ->") != 1:
+        errors.append(f"rules.ink new_character_new entry census {rules.count('-> new_character_new')} (want 2)")
     # 16-token GrandMaster LIST exact token sequence (12 prior pool + 4 new;
     # R2: set/sequence equality, not 6-token substring presence).
     _gm_line = rules[rules.find("LIST GrandMaster ="):rules.find("\n", rules.find("LIST GrandMaster ="))]

@@ -670,6 +670,7 @@ VAR b21_has_alether = 0 // P2(B21): Potion of Alether (Backpack; shops sects7/32
 VAR b21_cowana = 0 // P2(B21): Cowana doses held (0-3; Backpack, 1 space EACH dose, counted in pack_used; take sect317, gate sect80->243, erased sect243)
 VAR b21_bow_confiscated = 0 // P2(B21): Bow confiscated sect82 flag (set when Bow deleted; returned sect268)
 VAR b21_haggle7 = 0 // P2(B21): sect79 haggle flag (potion stall sect7 price 3->2GC)
+VAR b21_bought7 = 0 // R3(B21): sect7 visit purchase marker (set by any sect7 buy; reset at sect7 entry + gear reset; gates the decline-to-79 haggle leg)
 VAR b21_has_astrology = 0 // P2(B21): Astrology gate toggle (sect150->133 deferred P5; wizard selection P3 sets it)
 VAR b21_has_herbmastery = 0 // P2(B21): Herbmastery gate toggle (sects65/224->317 coded P2; wizard selection P3 sets it)
 VAR b21_has_elementalism = 0 // P2(B21): Elementalism gate toggle (TODO sects13/97/121/129/269/299 coded P2; wizard selection P3 sets it)
@@ -2182,6 +2183,7 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
 ~ b21_cowana = 0 // P2(B21): reset (sect317)
 ~ b21_bow_confiscated = 0 // P2(B21): reset (sect82)
 ~ b21_haggle7 = 0 // P2(B21): reset (sect79)
+~ b21_bought7 = 0 // R3(B21): reset (sect7 visit marker)
 ~ b21_has_astrology = 0 // P2(B21): reset (wizard P3)
 ~ b21_has_herbmastery = 0 // P2(B21): reset (wizard P3)
 ~ b21_has_elementalism = 0 // P2(B21): reset (wizard P3)
@@ -2466,15 +2468,6 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
 }
 ->->
 
-=== function b21_gwm_can_undo(quota) ===
-{ LIST_COUNT(b21_gwm) == 0:
-    ~ return 0
-}
-{ LIST_COUNT(b21_gwm) >= quota:
-    ~ return 0
-}
-~ return 1
-
 === b21_gwm_learn(w) ===
 ~ temp n = LIST_COUNT(b21_gwm)
 { n == 0:
@@ -2611,6 +2604,11 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
 // discplnz 5-of-16 -> GWM 1 -> equipmnt kit 5 -> Kai Weapon). Undo quota
 // helpers are count-based (b21_gm_can_undo(quota)); slots above the B21
 // quotas (GM 5 / GWM 1) stay declared+reset as inert clone parity.
+// R3(B21) mixed-entry note: this knot's only tunnel-return (Keep hero at
+// armoury_done) is safe because the knot is entered solely by tunnel call
+// from new_character (live frame) or by the Restart New self-divert inside
+// that same activation; no normal-divert entry exists (census-locked in
+// enrich_p3). Do not add another entry point without re-auditing returns.
 === new_character_new ===
 ~ b21_wiz_reset()
 ~ lw_cs = roll_rnt() + 25
@@ -2831,6 +2829,9 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
     { kit_ok_qs == 1:
         ~ kit_picks = kit_picks + 1
     }
+    { kit_ok_qs != 1:
+        {""}**Could not take the Quarterstaff.**
+    }
     -> armoury_pick
 + { kit_page == 0 and b21_can_take_bow() == 1 } [Bow (Weapons)] **Bow (Weapons)** ->
     ~ b21_has_bow = 1
@@ -2850,17 +2851,26 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
     { kit_ok_dg == 1:
         ~ kit_picks = kit_picks + 1
     }
+    { kit_ok_dg != 1:
+        {""}**Could not take the Dagger.**
+    }
     -> armoury_pick
 + { kit_page == 1 and not (weapons ? Sword) and b21_wiz_weapons_total() < 2 } [Sword (Weapons)] **Sword (Weapons)** ->
     ~ temp kit_ok_sw = add_weapon(Sword)
     { kit_ok_sw == 1:
         ~ kit_picks = kit_picks + 1
     }
+    { kit_ok_sw != 1:
+        {""}**Could not take the Sword.**
+    }
     -> armoury_pick
 + { kit_page == 1 and meals == 0 and pack_used() + 2 <= pack_cap } [2 Meals] **2 Meals** ->
     ~ temp kit_ok_ml = add_meals(2)
     { kit_ok_ml == 1:
         ~ kit_picks = kit_picks + 1
+    }
+    { kit_ok_ml != 1:
+        {""}**Could not take 2 Meals.**
     }
     -> armoury_pick
 + { kit_page == 1 and b21_has_rope == 0 and pack_used() + 1 <= pack_cap } [Rope (Backpack)] **Rope (Backpack)** ->
@@ -2872,11 +2882,17 @@ VAR b21_pouch_rolled = 0 // P3(B21): inert parity (B20 Veteran pouch flag; B21 p
     { kit_ok_lm == 1:
         ~ kit_picks = kit_picks + 1
     }
+    { kit_ok_lm != 1:
+        {""}**Could not take the Laumspur Potion.**
+    }
     -> armoury_pick
 + { kit_page == 1 and not (weapons ? Axe) and b21_wiz_weapons_total() < 2 } [Axe (Weapons)] **Axe (Weapons)** ->
     ~ temp kit_ok_ax = add_weapon(Axe)
     { kit_ok_ax == 1:
         ~ kit_picks = kit_picks + 1
+    }
+    { kit_ok_ax != 1:
+        {""}**Could not take the Axe.**
     }
     -> armoury_pick
 + { kit_page == 0 } [More gear...] **More gear...** ->

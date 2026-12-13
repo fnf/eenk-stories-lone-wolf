@@ -17,23 +17,23 @@ meal prints + RNT-15 coded + capped Curing tick wired x327
 P4: bow-strict fire gates x7 + arrow spends x7 + danger {187:18}
 (1 leg) + media verify (20 ill placements, frontmatter PNGs
 unpacked).
-P5: formal gate audit (37 new legs; gated95 total after R1 gold legs), psychic
+P5: formal gate audit (37 new legs; gated96 total after R1 gold legs + R3 sect7 leg), psychic
 immunity THREE families (F1 Mindblast-only x9, F2 all-but-Kai-
 surge x3, F3 all-psychic x1 sect50), temp mods x5, evade-after-3
 sects21/331, sect31 win-rounds partition, sect33 Bow-delete
 ruling (weapons confiscation includes Bow; Quiver/Arrows kept),
 Alether pre-combat offers x23, Cowana post-combat tunnel.
-P6: final audit (`tools/enrich_p6.py`, audit-only, 811 checks after R2 locks (794 after R1):
+P6: final audit (`tools/enrich_p6.py`, audit-only, 819 checks after R3 locks (811 after R2, 794 after R1):
 structure 350/537 diverts, combat23, RNT30 bands, END losses
 41 sects/45 occ + restores x9, meals x12, gold pays 51 occ/25
-sects, danger {187:18}, gated95 cond dict exact, bow census,
-loud census, wizard/VAR136/media20/labels locks, qa_config
+sects, danger {187:18}, gated96 cond dict exact, bow census,
+loud census, wizard/VAR137/media20/labels locks, qa_config
 finals asserted). P6-fix: enrich_p2 RNT sects55/91/157/283
 renamed pick/tot vars -> roll<SID> so qa_fuzz RNT_UNIT
 partitions 30/30 (semantics unchanged).
 QA-GATE: `directed_b21` in shared `tools/qa/qa_fuzz.py`
-(`directed_test "b21_senior"`: census95 plain44/newdisc14/
-barditem1/bow7/gold18/winrounds2/itemmisc9 exact, 9 optimal
+(`directed_test "b21_senior"`: census96 plain44/newdisc14/
+barditem1/bow7/gold18/winrounds2/itemmisc10 exact, 9 optimal
 Senior5 per-disc presets + 4 new-disc presets, NULL visited230,
 bow/gold/win-rounds/item/barditem routes, immunity/temp/Alether/
 Cowana/sect33 textual locks, all-on ceiling
@@ -64,17 +64,25 @@ fixed (B21 first ledger run, violations=0). Sect182 single-crown
 offering coding HELD (P2 deterministic-single ruling re-confirmed).
 Curing tick stays silent (B19/B20 precedent); MC held-False
 checks held, no flips (N2000 numbers identical).
-Deterministic x3 builds RC0 (SOURCE_DATE_EPOCH=1700000000; build3
-comment-only => JSON identical):
-JSON 920741B md5 3e027a26d0dc (supersedes R1 914401B e7387653 and the
-post-list-rollout intermediate 915350B 2373e959); qa_full/qa_fuzz/
-qa_montecarlo PASS; harness B21 first/advance/random PASS ledger
-violations=0 (B01/B29 harness regressions PASS; shared change is
-harness-only). `package_media --check` PASS (20 inline ill +
-cover); with-media snapshot verified at R2 (INKCPP_CL
-eenky-0.2.7-win): BIN 776512B a18c3928, .media 663150B
-cfe850df (unchanged), .eenk 666532B ca6a4d1c; sidecars removed
-+ plain restored (BIN 776512B 35a9554f, JSON unchanged).
+R3 review: print-plural round 3 (_gold_spend/_gold_gain/
+_treasure_sale-total conditional singulars); sect7 haggle-after-
+buy closed (b21_bought7 visit marker gates decline->79; gated96,
+directed_b21 census96); sect155 Bow+Kai Weapon sell legs added
+("any Weapon"/"any Special" pool completeness); kit refusal
+prints x6 + dead b21_gwm_can_undo removed; enrich_p3 audits
+strengthened (kit_ok gate blocks, sync placement, mixed-entry
+census); shared qa_fuzz directed comments refreshed.
+Deterministic x2 builds RC0 (SOURCE_DATE_EPOCH=1700000000):
+JSON 926540B md5 01efa66ebffd (supersedes R2 920741B 3e027a26, R1
+914401B e7387653 and the post-list-rollout intermediate
+915350B 2373e959); qa_full/qa_fuzz/
+qa_montecarlo PASS; harness B21 advance/rnt0/rnt9/random+ledger PASS
+violations=0 (advance obs73 as at R2; snapshot-restore equivalent;
+no shared-engine change at R3, no neighbour regression owed).
+`package_media --check` PASS (20 inline ill + cover); with-media
+snapshot verified at R3 (INKCPP_CL eenky-0.2.7-win): BIN 780928B
+7f28f6f5, .media 663150B cfe850df (unchanged), .eenk 667801B
+561b85e6; sidecars removed + plain restored (JSON unchanged).
 
 ## Building
 

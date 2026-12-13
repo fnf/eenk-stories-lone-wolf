@@ -10,6 +10,11 @@ Choice counts are parsed from the trailing `N:` listing run immediately
 before each prompt. Policies: `first` (always 1) or `random` (seeded).
 `--rnt D` recompiles a scratch variant whose shared toolkit roll_rnt()
 returns the constant digit D (creation rolls included; smoke/sweep use).
+`--ledger` recompiles a scratch variant with a LEDGER tracker line
+injected at the head of every sect knot; observations parsed from the
+transcript are checked against invariants (END in 1..max while alive,
+never entered dead, gold/pack within caps, counters non-negative,
+weapons <= 2, no duplicate pack items). Ledger + `--rnt` may combine.
 
 Output is counts/hashes/exit codes only — NEVER story text.
 Exit 0 pass, 1 harness fail, 2 usage/env error. Stdlib only.
@@ -40,6 +45,18 @@ TOOLCHAIN_INK = pathlib.Path(r"D:/Programs/eenky-0.2.7-win/resources/ink")
 PROMPT = b"?>"
 CHOICE_LINE_RE = re.compile(r"^\s*(\d+):\s")
 RNT_LINE = "~ return RANDOM(0, 9)"
+SECT_HEADER_RE = re.compile(r"^===+\s*sect\d+\s*===+\s*$")
+TRACKER_LINE = ('{" "}LEDGER;E{lw_end};EM{lw_end_max};CS{lw_cs};G{gold}'
+                ';M{meals};PU{pack_used()};PC{pack_cap};HP{healing_potion}'
+                ';LS{laumspur};DE{lw_dead};PN{LIST_COUNT(pack)}'
+                ';WN{LIST_COUNT(weapons)};SN{LIST_COUNT(special)}'
+                ';DN{LIST_COUNT(disciplines)};P:{pack};W:{weapons}'
+                ';S:{special};DI:{disciplines};ENDLEDGER')
+LEDGER_RE = re.compile(
+    r"LEDGER;E(-?\d+);EM(-?\d+);CS(-?\d+);G(-?\d+);M(-?\d+)"
+    r";PU(-?\d+);PC(-?\d+);HP(-?\d+);LS(-?\d+);DE(\d+)"
+    r";PN(\d+);WN(\d+);SN(\d+);DN(\d+)"
+    r";P:([^;]*);W:([^;]*);S:([^;]*);DI:([^;]*);ENDLEDGER")
 
 
 def resolve_tool(env_name, path_names, candidates):
@@ -84,6 +101,44 @@ def trailing_choice_count(segment_text):
     if nums and nums == list(range(1, len(nums) + 1)):
         return len(nums), True
     return 1, False
+
+
+def trailing_choice_labels(segment_text):
+    """Labels of the trailing `N:` run, by number; [] if unparsable.
+    Labels stay in memory only (menu UI words); never printed."""
+    found = {}
+    for line in reversed(segment_text.splitlines()):
+        if not line.strip():
+            if found:
+                break
+            continue
+        m = CHOICE_LINE_RE.match(line)
+        if not m:
+            break
+        found[int(m.group(1))] = line[m.end():].strip()
+    if found and sorted(found) == list(range(1, len(found) + 1)):
+        return [found[i] for i in range(1, len(found) + 1)]
+    return []
+
+
+def _advance_pick(labels, count, hist=None):
+    """Wizard/menu advance policy: avoid Back/Undo/Cancel, otherwise
+    least-recently-picked label (never-picked first). Rotating through
+    distinct labels completes paged wizards where first-choice loops
+    forever re-picking the same discipline."""
+    if len(labels) != count:
+        return 1
+    hist = hist or {}
+    best_i, best_s = 1, None
+    for i, lab in enumerate(labels, 1):
+        low = lab.lower()
+        if "back" in low or "undo" in low or "cancel" in low:
+            score = -100
+        else:
+            score = -hist.get(lab, 0)
+        if best_s is None or score > best_s:
+            best_i, best_s = i, score
+    return best_i
 
 
 class PlayResult:
@@ -131,6 +186,8 @@ def _play_drain(proc, thread, queue_chunks, policy, rng, steps,
     deadline = time.monotonic() + timeout_s
     seen_chunks = 0
     pending = bytearray()
+    pick_hist = {}
+    pick_step = [0]
     while True:
         while seen_chunks < len(queue_chunks):
             pending.extend(queue_chunks[seen_chunks])
@@ -155,7 +212,19 @@ def _play_drain(proc, thread, queue_chunks, policy, rng, steps,
                 break
             if res.prompts >= steps:
                 break
-            choice = 1 if policy == "first" else rng.randint(1, count)
+            if policy == "first":
+                choice = 1
+            elif policy == "last":
+                choice = count
+            elif policy == "advance":
+                _labs = trailing_choice_labels(
+                    segment.decode("utf-8", "replace"))
+                choice = _advance_pick(_labs, count, pick_hist)
+                if _labs and len(_labs) == count:
+                    pick_step[0] += 1
+                    pick_hist[_labs[choice - 1]] = pick_step[0]
+            else:
+                choice = rng.randint(1, count)
             try:
                 proc.stdin.write(("%d\n" % choice).encode())
                 proc.stdin.flush()
@@ -195,8 +264,9 @@ def play_fixed(cpp, json_path, snap_path, n_choices, timeout_s=120):
     return p.returncode, p.stdout, p.stderr
 
 
-def build_rnt_variant(book, digit, inklecate, td):
-    """Scratch tree mirroring LW layout; patch toolkit roll_rnt to a constant."""
+def build_variant(book, inklecate, td, rnt_digit=None, ledger=False):
+    """Scratch tree mirroring LW layout; optional constant roll_rnt()
+    patch and/or LEDGER tracker injection at every sect knot head."""
     root = pathlib.Path(td) / "lw"
     engine_dst = root / "engine"
     engine_dst.mkdir(parents=True)
@@ -209,13 +279,29 @@ def build_rnt_variant(book, digit, inklecate, td):
     full_dst = book_dst / "build" / "full"
     full_dst.mkdir(parents=True)
     for ink in (LW_ROOT / ("book" + book) / "build" / "full").glob("*.ink"):
-        shutil.copyfile(ink, full_dst / ink.name)
-    toolkit = engine_dst / "toolkit.ink"
-    text = toolkit.read_text(encoding="utf-8")
-    if text.count(RNT_LINE) != 1:
-        raise RuntimeError("toolkit roll_rnt line count != 1")
-    toolkit.write_text(text.replace(RNT_LINE, "~ return %d" % digit),
-                       encoding="utf-8")
+        if ledger and ink.name.startswith("sections_"):
+            lines = ink.read_text(encoding="utf-8").splitlines()
+            out_lines = []
+            n_injected = 0
+            for ln in lines:
+                out_lines.append(ln)
+                if SECT_HEADER_RE.match(ln.strip()):
+                    out_lines.append(TRACKER_LINE)
+                    n_injected += 1
+            if n_injected == 0:
+                raise RuntimeError("ledger injection: no sect headers")
+            (full_dst / ink.name).write_text("\n".join(out_lines) + "\n",
+                                             encoding="utf-8")
+        else:
+            shutil.copyfile(ink, full_dst / ink.name)
+    if rnt_digit is not None:
+        toolkit = engine_dst / "toolkit.ink"
+        text = toolkit.read_text(encoding="utf-8")
+        if text.count(RNT_LINE) != 1:
+            raise RuntimeError("toolkit roll_rnt line count != 1")
+        toolkit.write_text(text.replace(RNT_LINE,
+                                        "~ return %d" % rnt_digit),
+                           encoding="utf-8")
     main_ink = full_dst / ("book" + book + "_full.ink")
     out_json = full_dst / ("book" + book + "_full.json")
     p = subprocess.run([inklecate, "-o", str(out_json), str(main_ink)],
@@ -224,6 +310,92 @@ def build_rnt_variant(book, digit, inklecate, td):
         raise RuntimeError("variant compile failed rc=%s stderr_bytes=%d"
                            % (p.returncode, len(p.stderr)))
     return out_json
+
+
+def build_rnt_variant(book, digit, inklecate, td):
+    return build_variant(book, inklecate, td, rnt_digit=digit)
+
+
+def book_gold_cap(book):
+    """Pouch cap from the book's own add_gold clamp (50 Kai / 200 late)."""
+    rules = LW_ROOT / ("book" + book) / "rules.ink"
+    try:
+        text = rules.read_text(encoding="utf-8", errors="replace")
+    except Exception:
+        return 50
+    caps = [int(m) for m in re.findall(r"gold\s*>\s*(\d+)", text)]
+    return max(caps) if caps else 50
+
+
+def _list_tokens(field):
+    toks = re.findall(r"[A-Za-z][A-Za-z0-9_]*", field or "")
+    return [t for t in toks if t != "and"]
+
+
+def parse_ledger(stdout_bytes):
+    text = stdout_bytes.decode("utf-8", "replace")
+    obs = []
+    for m in LEDGER_RE.finditer(text):
+        g = m.groups()
+        obs.append({
+            "end": int(g[0]), "end_max": int(g[1]), "cs": int(g[2]),
+            "gold": int(g[3]), "meals": int(g[4]), "pack_used": int(g[5]),
+            "pack_cap": int(g[6]), "healing": int(g[7]), "laumspur": int(g[8]),
+            "dead": int(g[9]), "pack_n": int(g[10]), "weap_n": int(g[11]),
+            "spec_n": int(g[12]), "disc_n": int(g[13]),
+            "pack_toks": _list_tokens(g[14]),
+        })
+    return obs
+
+
+def check_ledger(obs, gold_cap):
+    """Return (violations Counter, summary dict). Counts only."""
+    v = collections.Counter()
+    for o in obs:
+        if o["dead"] == 1:
+            v["dead_at_sect_entry"] += 1
+        elif o["end"] <= 0:
+            v["end_nonpositive_alive"] += 1
+        if o["end"] > o["end_max"]:
+            v["end_over_max"] += 1
+        if o["gold"] < 0 or o["gold"] > gold_cap:
+            v["gold_out_of_range"] += 1
+        if o["pack_used"] > o["pack_cap"]:
+            v["pack_over_cap"] += 1
+        if o["meals"] < 0:
+            v["meals_negative"] += 1
+        if o["healing"] < 0 or o["laumspur"] < 0:
+            v["potion_negative"] += 1
+        if o["weap_n"] > 2:
+            v["weapons_over_2"] += 1
+        toks = o["pack_toks"]
+        if len(toks) == o["pack_n"] and len(set(toks)) != o["pack_n"]:
+            v["pack_duplicate"] += 1
+    if not obs:
+        v["no_observations"] += 1
+        return v, {}
+    ends = [o["end"] for o in obs]
+    summary = {
+        "obs": len(obs),
+        "end_first": ends[0], "end_last": ends[-1],
+        "end_min": min(ends), "end_max_seen": max(ends),
+        "gold_first": obs[0]["gold"], "gold_last": obs[-1]["gold"],
+        "gold_min": min(o["gold"] for o in obs),
+        "gold_max_seen": max(o["gold"] for o in obs),
+        "pack_used_max": max(o["pack_used"] for o in obs),
+        "disc_first": obs[0]["disc_n"],
+        "dead_obs": sum(1 for o in obs if o["dead"] == 1),
+        "end_rises": sum(1 for a, b in zip(ends, ends[1:]) if b > a),
+        "sha256": hashlib.sha256(
+            "".join("%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d;" % (
+                o["end"], o["end_max"], o["cs"], o["gold"], o["meals"],
+                o["pack_used"], o["pack_cap"], o["healing"], o["laumspur"],
+                o["dead"], o["pack_n"], o["weap_n"], o["spec_n"],
+                o["disc_n"]) for o in obs).encode()).hexdigest(),
+    }
+    # disc_first is INFO only: GM-tier books (e.g. B29) model disciplines
+    # by rank tier and never populate the disciplines list.
+    return v, summary
 
 
 def sha256_hex(data):
@@ -236,9 +408,12 @@ def main(argv=None):
     ap.add_argument("--steps", type=int, default=300,
                     help="max prompts to drive in the play run (default 300)")
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--policy", choices=("first", "random"), default="first")
+    ap.add_argument("--policy", choices=("first", "last", "advance", "random"), default="first")
     ap.add_argument("--rnt", type=int, default=None,
                     help="0..9 forces every roll_rnt() to this digit (variant compile)")
+    ap.add_argument("--ledger", action="store_true",
+                    help="inject LEDGER tracker at every sect head (variant "
+                         "compile); check END/gold/pack invariants per entry")
     ap.add_argument("--snapshot-at", type=int, default=25,
                     help="prompt # at which to snapshot with -1 (0 disables)")
     ap.add_argument("--restore-steps", type=int, default=5)
@@ -264,18 +439,23 @@ def main(argv=None):
     fails = []
     with tempfile.TemporaryDirectory() as td:
         play_json = src_json
-        if args.rnt is not None:
+        if args.rnt is not None or args.ledger:
             inklecate = resolve_inklecate()
             if not inklecate:
                 print("ERROR: inklecate not found (set $INKLECATE)",
                       file=sys.stderr)
                 return 2
             try:
-                play_json = build_rnt_variant(args.book, args.rnt, inklecate, td)
+                play_json = build_variant(args.book, inklecate, td,
+                                          rnt_digit=args.rnt,
+                                          ledger=args.ledger)
             except Exception as exc:  # message carries counts/codes only
-                print("ERROR: RNT variant build failed: %s" % exc, file=sys.stderr)
+                print("ERROR: variant build failed: %s" % exc, file=sys.stderr)
                 return 2
-            print("RNT_VARIANT digit=%d compile_rc=0" % args.rnt)
+            if args.rnt is not None:
+                print("RNT_VARIANT digit=%d compile_rc=0" % args.rnt)
+            if args.ledger:
+                print("LEDGER_VARIANT injected=sect_head compile_rc=0")
         scratch = pathlib.Path(td) / "play"
         scratch.mkdir(exist_ok=True)
         json_copy = scratch / play_json.name
@@ -301,6 +481,27 @@ def main(argv=None):
             fails.append("play_stderr_bytes=%d" % err_bytes)
         if res.prompts == 0:
             fails.append("play_no_prompts")
+        if args.ledger:
+            obs = parse_ledger(res.stdout)
+            viol, summ = check_ledger(obs, book_gold_cap(args.book))
+            vtxt = dict(sorted(viol.items())) if viol else 0
+            if summ:
+                print("LEDGER obs=%d end_first=%d end_last=%d end_min=%d "
+                      "end_max_seen=%d gold_first=%d gold_last=%d "
+                      "gold_min=%d gold_max_seen=%d pack_used_max=%d "
+                      "disc_first=%d dead_obs=%d end_rises=%d sha256=%s "
+                      "violations=%s"
+                      % (summ["obs"], summ["end_first"], summ["end_last"],
+                         summ["end_min"], summ["end_max_seen"],
+                         summ["gold_first"], summ["gold_last"],
+                         summ["gold_min"], summ["gold_max_seen"],
+                         summ["pack_used_max"], summ["disc_first"],
+                         summ["dead_obs"], summ["end_rises"],
+                         summ["sha256"], vtxt))
+            else:
+                print("LEDGER obs=0 violations=%s" % (vtxt,))
+            for kname in sorted(viol):
+                fails.append("ledger_%s=%d" % (kname, viol[kname]))
         snap_path = json_copy.with_suffix(".snap")
         if snap_at is not None:
             snap_bytes = snap_path.stat().st_size if snap_path.exists() else 0

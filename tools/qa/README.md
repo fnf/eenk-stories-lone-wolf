@@ -11,12 +11,23 @@ One suite for all books. Per-book differences live in `bookNN/qa_config.py`
   - `qa_montecarlo.py` — combat Monte Carlo (books 02-21; SKIP for 01)
   - `qa_p8.py` — P8 regression, book-1-only behaviour (SKIP for 02-21)
   - `qa_ink_harness.py` — executable Ink pilot: drives the real compiled
-    runtime via `inkcpp_cl -p` play mode on a scratch copy (seeded/first
-    policies, snapshot/restore equivalence, optional forced-RNT variant).
+    runtime via `inkcpp_cl -p` play mode on a scratch copy (first/last/
+    advance/random policies, snapshot/restore equivalence, optional
+    forced-RNT variant, optional `--ledger` variant).
     Manual/opt-in only, NOT in any `book.json` qa list yet. Counts/hashes
     only. Run: `py -3 tools/qa/qa_ink_harness.py --book 01 --steps 300`
     (add `--rnt 0..9` to force every `roll_rnt()` via a variant compile;
     snapshot at prompt 25 by default, `--snapshot-at 0` disables).
+    `--ledger` injects a tracker line at every sect head and checks
+    END/gold/pack invariants per entry (alive END in 1..max, never entered
+    dead, gold/pack within caps, counters >= 0, weapons <= 2, no duplicate
+    pack items; discipline count is INFO — GM books model it by rank).
+    `--policy advance` rotates least-recently-picked menu labels (labels
+    stay in memory, never printed) and completes paged wizards that
+    first/last/random loop in (needed for B29). Known finding: B29
+    advance play crashes inkcpp_cl at sect291's wager choices (a `->->`
+    return with no tunnel frame; same pattern censused in 25 B29 sects) —
+    reproduces without the ledger; fix belongs in B29's enrich pipeline.
   - `qa_bfs_crt.py`, `qa_detail.py`, `qa_gaps.py`, `qa_signals.py`,
     `qa_unvisited.py` — book-01 diagnostics, invoke with `--book 01`
   - `_common.py` — path/config/knot/seed helpers (not a gate)
@@ -100,7 +111,18 @@ readability stats, mech suppressed/hits.
 `qa_fuzz` FAILS on: walk softlocks, static RNT_UNIT miss, directed-test fail.
 INFO-only: gated/mandatory lists, visit coverage, unvisited sampling,
 walk RNT outcomes, gated-only, combat-branch coverage, terminal split
-(dead `game_over` terminals vs victory/other, hit counts).
+(dead `game_over` terminals vs victory/other, hit counts), STATEFUL
+census/stats (see below).
+
+`qa_fuzz` main walk is stateful (info-only; gates unchanged): creation
+CS/END/gold rolled from rules.ink offsets, per-sect literal END/gold/meal
+effects, CRT combat sims parsed from `engine/crt.ink` with
+`combat_result` routing at p=0.65 (else legacy movement). END<=0 ends a
+walk (`dead_end`); gold gates spend. The gated-reachability loop stays
+legacy. Approximations counted in the STATEFUL census line (variable END
+forms, variable combat stats, no progression/weapon bonuses beyond
+Mindblast/Weaponskill +2, no consumable healing) make GM-book walks
+pessimistic — read `dead_end_runs` as model output, not book balance.
 
 `qa_montecarlo` FAILS on: parse-count mismatch vs config expects, mid-low
 winrate outside ALLOW, drain/sword/shield/helm/waist advantage failures,

@@ -6,10 +6,23 @@ Exit 0 pass, 1 fail (softlocks, static RNT_UNIT miss, directed fail),
 2 usage/env error.
 
 MODELING ASSUMPTIONS:
-- GOLD-PASS: gold-gated choices assumed PASS; gold-fail branches covered by BFS.
+- STATEFUL walk (info-only reporting; gates unchanged): each walk rolls
+  creation CS/END/gold from the book's rules.ink offsets, then applies per-sect
+  indent-0 literal END losses/gains/full-restores, positive take/add_gold gains,
+  require_meal starvation (-3 when no meal and not Hunting-in-wilderness),
+  end_section_healing(0) +1 for Healing configs, and CRT combat sims
+  (engine/crt.ink tables parsed at runtime) with combat_result routing when
+  the outcome target is parseable. END<=0 ends the walk ("dead_end"); gold-gated
+  choices need gold (spend = requirement); gold-blocked walks end "no_gold".
+  The gated-reachability loop below stays legacy (stateful=False).
+  Approximations (counted in the STATEFUL census line): variable END forms,
+  variable combat stats, weapon/Sommerswerd bonuses ignored (Mindblast/
+  Weaponskill +2 only), laumspur/pack state not modelled, meals start = 1.
 - STITCH-RESOLVE (books 02/03): pay/cart/shop stitch choices resolve to final
   sects; loop stitches ignored; extra divs not in choices treated reachable.
-- COMBAT death ignored in graph walk; END-loss death branches ignored.
+- COMBAT outcomes route via parsed combat_result targets with p=0.65 when
+  present (else legacy random movement, preserving graph exploration);
+  END losses from the sim apply either way.
 - Book 01 231/339 timeout overestimate + 21->312 rarity documented in output.
 Seeds are stable via hashlib: same seed set every run.
 """
@@ -57,6 +70,128 @@ def main():
 
     knots, order = _common.load_knots(book_dir)
     print(f"BOOK {book} dir={book_dir.name} stitch={stitch_mode} negation={negation} extra_divs={extra_divs}")
+
+    # --- stateful-walk census: creation offsets from rules.ink (modes) ---
+    _rules_txt = ""
+    _rp = book_dir / "rules.ink"
+    if _rp.exists():
+        _rules_txt = _rp.read_text(encoding="utf-8", errors="replace")
+
+    def _mode_off(pat, default):
+        vals = [int(x) for x in re.findall(pat, _rules_txt)]
+        return collections.Counter(vals).most_common(1)[0][0] if vals else default
+
+    cs_off = _mode_off(r"lw_cs\s*=\s*roll_rnt\(\)\s*\+\s*(\d+)", 10)
+    end_off = _mode_off(r"lw_end_max\s*=\s*roll_rnt\(\)\s*\+\s*(\d+)", 20)
+    _gold_vals = [int(x) for x in re.findall(
+        r"\bgold\s*=\s*roll_rnt\(\)\s*\+\s*(\d+)", _rules_txt)]
+    _gold_roll = bool(_gold_vals) or bool(
+        re.search(r"\bgold\s*=\s*roll_rnt\(\)", _rules_txt))
+    gold_off = (collections.Counter(_gold_vals).most_common(1)[0][0]
+                if _gold_vals else 0)
+    if not _gold_roll:
+        _gv = [int(x) for x in re.findall(
+            r"(?:gain_gold|add_gold)\s*\(\s*roll_rnt\(\)\s*\+\s*(\d+)",
+            _rules_txt)]
+        if _gv:
+            _gold_roll = True
+            gold_off = collections.Counter(_gv).most_common(1)[0][0]
+    gold_cap = max([int(x) for x in re.findall(r"\bgold\s*>\s*(\d+)", _rules_txt)] or [50])
+
+    # --- CRT tables + ratio bands parsed from engine/crt.ink ---
+    crt_enemy = crt_lw = None
+    _ratio_bands = [(None, -11, 0), (-10, -9, 1), (-8, -7, 2), (-6, -5, 3),
+                    (-4, -3, 4), (-2, -1, 5), (0, 0, 6), (1, 2, 7), (3, 4, 8),
+                    (5, 6, 9), (7, 8, 10), (9, 10, 11), (11, None, 12)]
+
+    def _ratio_to_col(ratio):
+        for lo, hi, col in _ratio_bands:
+            if (lo is None or ratio >= lo) and (hi is None or ratio <= hi):
+                return col
+        return 6
+
+    try:
+        _crt_txt = (book_dir / cfg.get("crt_path", "../engine/crt.ink")).read_text(
+            encoding="utf-8", errors="replace")
+
+        def _crt_table(anchor):
+            tbl = [[0] * 10 for _ in range(13)]
+            part = _crt_txt.split(anchor, 1)[1].split("=== function", 1)[0]
+            rnt = None
+            for ln in part.splitlines():
+                m = re.search(r"-\s*rnt\s*==\s*(\d+)", ln)
+                if m:
+                    rnt = int(m.group(1))
+                    continue
+                m = re.search(r"-\s*col\s*==\s*(\d+):\s*~ v = (\d+)", ln)
+                if m and rnt is not None:
+                    tbl[int(m.group(1))][rnt] = int(m.group(2))
+            return tbl
+
+        crt_enemy = _crt_table("crt_enemy_loss")
+        crt_lw = _crt_table("crt_lw_loss")
+        if sum(sum(r) for r in crt_enemy) == 0 or sum(sum(r) for r in crt_lw) == 0:
+            crt_enemy = crt_lw = None
+    except Exception:
+        crt_enemy = crt_lw = None
+
+    def _parse_combat_calls(stxt):
+        calls = []
+        for m in re.finditer(r"->\s*(combat\w*)\s*\(", stxt):
+            i = m.end()
+            depth = 1
+            instr = False
+            j = i
+            while j < len(stxt) and depth:
+                ch = stxt[j]
+                if instr:
+                    if ch == '"':
+                        instr = False
+                elif ch == '"':
+                    instr = True
+                elif ch == "(":
+                    depth += 1
+                elif ch == ")":
+                    depth -= 1
+                j += 1
+            raw = stxt[i:j - 1]
+            args = []
+            cur = ""
+            instr = False
+            cdepth = 0
+            for ch in raw:
+                if instr:
+                    cur += ch
+                    if ch == '"':
+                        instr = False
+                elif ch == '"':
+                    instr = True
+                    cur += ch
+                elif ch == "(":
+                    cdepth += 1
+                    cur += ch
+                elif ch == ")":
+                    cdepth -= 1
+                    cur += ch
+                elif ch == "," and cdepth == 0:
+                    args.append(cur.strip())
+                    cur = ""
+                else:
+                    cur += ch
+            if cur.strip():
+                args.append(cur.strip())
+
+            def _lit(k):
+                return (int(args[k]) if k < len(args)
+                        and re.fullmatch(r"-?\d+", args[k]) else None)
+
+            calls.append({"variant": m.group(1), "ecs": _lit(1),
+                          "eend": _lit(2), "allow_evade": _lit(3) or 0,
+                          "evade_rounds": _lit(4) or 1,
+                          "immune": _lit(5) or 0,
+                          "max_rounds": (_lit(6) if "capped" in m.group(1)
+                                          else None)})
+        return calls
 
     def parse_knot(sid):
         lines = knots[sid]
@@ -128,13 +263,58 @@ def main():
         has_combat = bool(COMBAT_ANY_RE.search(txt))
         has_capped = "combat_capped(" in txt
         has_evade = 'combat_result == "evaded"' in txt
+        _stxt = "\n".join(_strip(ln) for ln in lines)
+        end_loss = end_gain = end_var = 0
+        end_full = False
+        for ln in lines:
+            if ln[:1].isspace():
+                continue
+            s = _strip(ln).strip()
+            if re.search(r"\blw_end\s*=\s*lw_end_max\b", s):
+                end_full = True
+            m = re.match(r"~?\s*lw_end\s*=\s*lw_end\s*([+-])\s*(.+)$", s)
+            if m:
+                expr = m.group(2).strip()
+                if re.fullmatch(r"\d+", expr):
+                    if m.group(1) == "-":
+                        end_loss += int(expr)
+                    else:
+                        end_gain += int(expr)
+                else:
+                    end_var += 1
+        gold_gain = sum(int(x) for x in re.findall(
+            r"(?:take_gold|add_gold|gain_gold|_gain_gold)\s*\(\s*(\d+)\s*\)",
+            _stxt))
+        meals_req = [int(x) for x in re.findall(
+            r"require_meal\s*\(\s*(\d+)\s*\)", _stxt)]
+        heal0 = bool(re.search(r"end_section_healing\s*\(\s*0\s*\)", _stxt))
+        combats = _parse_combat_calls(_stxt)
+        route = {}
+        for m in re.finditer(r'combat_result\s*==\s*"(win|evaded|dead|timeout)"',
+                             _stxt):
+            dm = re.search(r"->\s*sect(\d+)", _stxt[m.end():m.end() + 160])
+            if dm:
+                route.setdefault(m.group(1), int(dm.group(1)))
         return {"choices": choices, "divs": div_targets, "has_rnt": has_rnt,
                 "rnt_conds": rnt_conds, "mandatory": has_mandatory,
                 "mand_disc": mand_disc, "has_combat": has_combat,
                 "has_capped": has_capped, "has_evade": has_evade,
-                "txt_has_gameover": "-> game_over" in txt}
+                "txt_has_gameover": "-> game_over" in txt,
+                "end_loss": end_loss, "end_gain": end_gain,
+                "end_full": end_full, "end_var": end_var,
+                "gold_gain": gold_gain, "meals_req": meals_req,
+                "heal0": heal0, "combats": combats, "route": route}
 
     info = {s: parse_knot(s) for s in knots}
+
+    _cb_total = sum(len(v["combats"]) for v in info.values())
+    _cb_var = sum(1 for v in info.values() for c in v["combats"]
+                  if c["ecs"] is None or c["eend"] is None)
+    _ev_var = sum(v["end_var"] for v in info.values())
+    print(f"STATEFUL census (info only): cs_off={cs_off} end_off={end_off} "
+          f"gold_roll={_gold_roll} gold_off={gold_off} gold_cap={gold_cap} "
+          f"crt={'ok' if crt_enemy else 'MISSING'} combats={_cb_total} "
+          f"combat_var={_cb_var} end_var_lines={_ev_var}")
 
     all_gated = []
     for s, v in info.items():
@@ -155,15 +335,118 @@ def main():
 
     discs = list(_common.DISCS)
 
-    def walk(start, discs_set, rng, max_steps=200):
+    state_stats = {"record": True, "dead_by_sect": collections.Counter(),
+                   "no_gold": 0, "end_at_terminal": [], "combat_sims": 0,
+                   "combat_var_eend": 0, "combat_var_ecs": 0}
+
+    def _sim_combat(cb, discs_set, rng, st):
+        """CRT-sim one parsed combat call; mutates st['end'].
+        Returns win/evaded/dead/timeout/skip (skip = unmodelled stats)."""
+        if crt_enemy is None:
+            return "skip"
+        if cb["ecs"] is None:
+            if state_stats["record"]:
+                state_stats["combat_var_ecs"] += 1
+            return "skip"
+        if state_stats["record"]:
+            state_stats["combat_sims"] += 1
+            if cb["eend"] is None:
+                state_stats["combat_var_eend"] += 1
+        foe_end = cb["eend"] if cb["eend"] is not None else 24
+        eff = st["cs"]
+        if "Mindblast" in discs_set and not cb["immune"]:
+            eff += 2
+        if "Weaponskill" in discs_set:
+            eff += 2
+        col = _ratio_to_col(eff - cb["ecs"])
+        for rnd in range(1, 61):
+            if (cb["allow_evade"] and rnd >= cb["evade_rounds"]
+                    and rng.random() < 0.5):
+                return "evaded"
+            rnt = rng.randint(0, 9)
+            el = crt_enemy[col][rnt]
+            ll = crt_lw[col][rnt]
+            foe_end = 0 if el >= 999 else max(0, foe_end - el)
+            if ll >= 999:
+                return "dead"
+            st["end"] -= ll
+            if st["end"] <= 0:
+                return "dead"
+            if foe_end <= 0:
+                return "win"
+            if cb["max_rounds"] and rnd >= cb["max_rounds"]:
+                return "timeout"
+        return "timeout"
+
+    def _apply_entry(cur, discs_set, rng, st):
+        """Apply one sect-entry state step. Returns (dead_bool, route_cur)."""
+        v = info[cur]
+        if v["end_full"]:
+            st["end"] = st["end_max"]
+        if v["end_gain"]:
+            st["end"] = min(st["end_max"], st["end"] + v["end_gain"])
+        if v["end_loss"]:
+            st["end"] -= v["end_loss"]
+        if v["gold_gain"]:
+            st["gold"] = min(gold_cap, st["gold"] + v["gold_gain"])
+        if st["end"] <= 0:
+            return True, None
+        for warg in v["meals_req"]:
+            if st["meals"] > 0:
+                st["meals"] -= 1
+            elif warg == 1 and "Hunting" in discs_set:
+                pass
+            else:
+                st["end"] -= 3
+            if st["end"] <= 0:
+                return True, None
+        route_cur = None
+        for cb in v["combats"]:
+            outcome = _sim_combat(cb, discs_set, rng, st)
+            if outcome == "dead":
+                return True, None
+            if outcome in ("win", "evaded", "timeout") and outcome in v["route"]:
+                route_cur = v["route"][outcome]
+        if route_cur is not None and rng.random() >= 0.65:
+            # Preserve graph exploration: often fall through to the legacy
+            # random movement instead of always taking the routed target.
+            route_cur = None
+        if (v["heal0"] and not v["combats"] and "Healing" in discs_set
+                and st["end"] < st["end_max"]):
+            st["end"] += 1
+        return False, route_cur
+
+    def walk(start, discs_set, rng, max_steps=200, stateful=True):
         path = [start]
         cur = start
+        if stateful:
+            st = {"cs": cs_off + rng.randint(0, 9),
+                  "end_max": end_off + rng.randint(0, 9),
+                  "gold": (gold_off + rng.randint(0, 9)) if _gold_roll else 0,
+                  "meals": 1}
+            st["end"] = st["end_max"]
+        else:
+            st = {"cs": 0, "end_max": 0, "end": 0, "gold": 0, "meals": 0}
         for _ in range(max_steps):
             v = info[cur]
+            if stateful:
+                _dead, _route = _apply_entry(cur, discs_set, rng, st)
+                if _dead:
+                    if state_stats["record"]:
+                        state_stats["dead_by_sect"][cur] += 1
+                    return path + ["game_over"], "dead_end"
+                if _route is not None:
+                    cur = _route
+                    path.append(cur)
+                    continue
             if not v["choices"] and not v["divs"]:
+                if state_stats["record"]:
+                    state_stats["end_at_terminal"].append(st["end"])
                 return path, "terminal"
             if v["choices"]:
                 avail = []
+                _disc_ok = []
+                _req_map = {}
                 for tgt, disc, gold in v["choices"]:
                     if disc is not None:
                         if negation and disc.startswith("!"):
@@ -171,14 +454,26 @@ def main():
                                 continue
                         elif disc not in discs_set:
                             continue
+                    _disc_ok.append((tgt, gold))
+                for tgt, gold in _disc_ok:
+                    if stateful and gold is not None and st["gold"] < gold:
+                        continue
                     avail.append(tgt)
+                    _req_map.setdefault(tgt, gold)
                 if extra_divs:
                     for d in set(v["divs"]):
                         if d not in set(t for t, _, _ in v["choices"]):
                             avail.append(d)
                 if not avail:
+                    if _disc_ok:
+                        if state_stats["record"]:
+                            state_stats["no_gold"] += 1
+                        return path, "no_gold"
                     return path, "softlock_no_choice"
                 cur = rng.choice(avail)
+                _req = _req_map.get(cur)
+                if _req and stateful:
+                    st["gold"] = max(0, st["gold"] - _req)
                 path.append(cur)
                 continue
             if v["has_rnt"]:
@@ -314,6 +609,17 @@ def main():
     print(f"TERMINAL split (info only): dead(game_over)={_dead_terms} "
           f"hits={sum(terminal_hits[s] for s in _dead_terms)} "
           f"non_dead={_vivo_terms} hits={sum(terminal_hits[s] for s in _vivo_terms)}")
+    _ss = state_stats
+    _eat = sorted(_ss["end_at_terminal"])
+    _eat_med = _eat[len(_eat) // 2] if _eat else -1
+    _eat_min = _eat[0] if _eat else -1
+    _eat_low = sum(1 for x in _eat if x <= 5)
+    _dead_top = sorted(_ss["dead_by_sect"].items(), key=lambda kv: -kv[1])[:10]
+    print(f"STATEFUL (info only): dead_end_runs={sum(_ss['dead_by_sect'].values())} "
+          f"dead_top={_dead_top} no_gold_runs={_ss['no_gold']} "
+          f"terminal_end_min={_eat_min} terminal_end_median={_eat_med} "
+          f"terminal_end_le5={_eat_low}/{len(_eat)} combat_sims={_ss['combat_sims']} "
+          f"combat_var_ecs={_ss['combat_var_ecs']} combat_var_eend={_ss['combat_var_eend']}")
     print(f"SOFTLOCKS count={len(softlocks)} list={softlocks[:20]}")
     print("RNT both-outcomes (walk sampling, info only; gate is RNT_UNIT below):")
     for s in sorted([x for x in knots if info[x]['has_rnt']]):
@@ -329,13 +635,14 @@ def main():
     print("\nSAMPLE paths (section numbers only, truncated 20):")
     for cfg_name, path, reason in samples:
         print(f"  {cfg_name}: {path} end={reason}")
+    state_stats["record"] = False
     print("\nGATED reachability (info only):")
     per_cfg = {}
     for cfg_name, dset in configs:
         rng = random.Random(_common.stable_seed(cfg_name))
         vc = set()
         for _ in range(n_per):
-            path, _ = walk(1, dset, rng)
+            path, _ = walk(1, dset, rng, stateful=False)
             for s in path:
                 if isinstance(s, int):
                     vc.add(s)

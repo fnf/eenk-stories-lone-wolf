@@ -42,6 +42,8 @@ custom cover image for this build (implies `--with-media`).
   snapshot, reload with `inkcpp_cl -p <snap> <json>`) — used by
   `tools/qa/qa_ink_harness.py` on scratch copies only (play mode drops a
   `.bin` beside the JSON).
+  Harness `--ledger` variant compile: inklecate rejects `|` in story text
+  (conditional-alternative marker) — tracker lines must use `;` delimiters.
 - `eenky` IDE — https://github.com/t0mg/eenky/releases
   One-click compile: open `build/full/book0X_full.ink` in eenky → produces `.eenk`
   (= standard ZIP containing `story.bin` (with 128B eenk header) + `story.media` + `.epdfont`), dithers +
